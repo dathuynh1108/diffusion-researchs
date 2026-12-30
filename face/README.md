@@ -1,33 +1,37 @@
-# ArcFace với diffusion trên đồ thị ảnh
+# ArcFace with graph diffusion
 
-Mục tiêu là đo xem quan hệ giữa các ảnh trong batch có giúp encoder xác minh **người chưa gặp khi train** bằng cosine tốt hơn không. Diffusion ở đây là bước đi Markov trên đồ thị embedding. Teacher dùng embedding hiện tại đã tách gradient và nhãn train. Không có mạng teacher riêng.
+Can an encoder learn from relationships among images in a training batch and improve cosine verification for **identities unseen during training**?
 
-**Trạng thái** — Đã viết mã cho A0–A7. Chưa chạy test, training hay benchmark. Các lệnh dưới đây dành cho giai đoạn thực nghiệm. Các thông số mặc định là điểm khởi đầu.
+Here, diffusion means a Markov walk on a graph of image embeddings. The teacher graph uses the current embeddings with gradients detached, plus the training identity labels. It requires no separate teacher network.
 
-## Tám thí nghiệm
+**Status** — A0–A7 are implemented. Tests, training, and benchmarks have yet to run. The commands below are for the experimental phase. The default settings are starting points.
 
-Mọi nhánh dùng cùng encoder, ArcFace head, bộ lấy mẫu P×K và quy trình đánh giá. Loss tổng là `ArcFace + beta × auxiliary`. Ở A0 hoặc khi `beta=0`, trainer bỏ hẳn phần đồ thị.
+## Experiments
 
-| ID | Loss phụ | So sánh cần xem |
+All eight experiments use the same encoder, ArcFace head, P×K sampler, and verification protocol. The total loss is `ArcFace + beta × auxiliary`. For A0 and whenever `beta=0`, the trainer skips graph construction entirely.
+
+| ID | Auxiliary loss | What the comparison tests |
 | --- | --- | --- |
-| A0 | Không có | Mốc ArcFace |
-| A1 | SupCon với cosine và nhiệt độ ε/2 | Hiệu quả khi kéo từng positive lại gần |
-| A2 | Soft Nearest Neighbor, −log m₁ | Tối ưu tổng xác suất cùng người ở một bước |
-| A3 | Trung bình có trọng số của −log mₜ | A3 so với A2 đo tác động của nhiều bước |
-| A4 | KL(Uᵗ ‖ Pₓᵗ), U chọn đều ảnh cùng người | A4 so với A5 tách ảnh hưởng của trọng số theo embedding |
-| A5 | KL(Pᵧᵗ ‖ Pₓᵗ), γ = 0 | A5 so với A3 kiểm tra giá trị của phân phối nội lớp |
-| A6 | KL(Pᵧᵗ ‖ Pₓᵗ), 0 < γ < 1 | A6 so với A5 kiểm tra tác động của cạnh khác người |
-| A7 | KL(normalize(offdiag(Pᵧᵗ)) ‖ Pₓ), γ = 0 | Đo khả năng chuyển quan hệ nhiều bước sang cosine trực tiếp |
+| A0 | None | ArcFace baseline |
+| A1 | Cosine SupCon at temperature ε/2 | Does pulling each positive closer improve verification? |
+| A2 | Soft Nearest Neighbor, −log m₁ | Does maximizing the total one-step probability of reaching the same identity help? |
+| A3 | Weighted mean of −log mₜ | A3 vs. A2 isolates the effect of longer walks. |
+| A4 | KL(Uᵗ ‖ Pₓᵗ), where U samples uniformly within an identity | A4 vs. A5 tests whether embedding-based teacher weights matter. |
+| A5 | KL(Pᵧᵗ ‖ Pₓᵗ), γ = 0 | A5 vs. A3 tests the value of matching the distribution within each identity. |
+| A6 | KL(Pᵧᵗ ‖ Pₓᵗ), 0 < γ < 1 | A6 vs. A5 tests whether retaining edges between identities helps. |
+| A7 | KL(normalize(offdiag(Pᵧᵗ)) ‖ Pₓ), γ = 0 | Can a one-step student learn multi-hop relationships and improve direct cosine scores? |
 
-Với embedding đã chuẩn hoá, trọng số cạnh là `exp(-(2 - 2*cosine)/epsilon)`. Đồ thị student Pₓ chỉ dùng đặc trưng. Teacher Pᵧ nhân trọng số cạnh khác người với γ trước khi tính lại bậc và chuẩn hoá từng hàng. Hai đồ thị dùng chung quy tắc đường chéo. Mặc định bỏ self-loop, α = 0 và không dùng lazy walk. Tất cả phép tính trên đồ thị dùng FP32, trừ test tham chiếu FP64.
+### How the graphs work
 
-Ở bước t, mₜ là tổng xác suất student kết thúc đúng danh tính, kể cả quay về ảnh gốc. Với hard teacher, KL tách thành −log mₜ cộng KL có điều kiện trong cùng danh tính. Hai số hạng này giúp phân biệt tác dụng của việc chọn đúng người với tác dụng của phân bố giữa các ảnh của người đó. Ở t = 1 và cấu hình mặc định, số hạng thứ hai bằng 0.
+For normalized embeddings, the edge weight is `exp(-(2 - 2*cosine)/epsilon)`. The student graph Pₓ uses features alone. The teacher graph Pᵧ scales cross-identity edges by γ before recomputing degrees and normalizing each row. Both graphs use the same diagonal policy. By default, α = 0, self-loops are excluded, and the lazy walk is disabled. Training uses FP32 for graph operations. Reference tests and the validation probe use FP64.
 
-A3–A6 mặc định lấy trung bình các bước 1, 2, 3, 4. A7 bỏ t = 1 và chuẩn hoá lại trọng số còn lại. Nếu teacher chỉ quay về chính ảnh gốc, A7 loại hàng đó và ghi số lượng. Để so sánh A5 với A7 ở đúng cùng độ dài, đặt `--set 'graph.steps=[2,3,4]'` cho cả hai. Với K = 2 và chỉ dùng bước chẵn, hard teacher không self-loop luôn quay về điểm xuất phát, nên A7 từ chối cấu hình đó.
+At step t, mₜ is the probability that the student walk ends at an image of the starting identity, including a return to the starting image. With a hard teacher, KL decomposes into −log mₜ plus the conditional KL within that identity. The first term measures whether the walk reaches the right person. The second measures how the probability is distributed across that person's images. At t = 1 with the default settings, the second term is zero.
 
-## Chuẩn bị
+A3–A6 average steps 1, 2, 3, and 4 by default. A7 drops t = 1 and renormalizes the remaining weights. At each step, A7 removes the teacher diagonal, renormalizes each row, and counts and skips rows with negligible probability left. To compare A5 and A7 at identical walk lengths, set `--set 'graph.steps=[2,3,4]'` for both. With K = 2, no self-loops, and no lazy walk, the hard teacher always returns to the starting image at even steps. A7 therefore rejects that configuration if only even steps carry weight.
 
-Các lệnh PowerShell chạy từ thư mục gốc repo. Dùng Python 3.11+ và bản PyTorch phù hợp thiết bị. Mã không tự tải dữ liệu hay trọng số.
+## Setup
+
+Run the PowerShell commands from the repository root. Use Python 3.11 or later and a PyTorch build compatible with your device. The code does not automatically download datasets or weights.
 
 ```powershell
 python -m venv .venv
@@ -37,9 +41,9 @@ python -m face list
 python -m pytest -q face/tests
 ```
 
-### Kiểm tra luồng bằng dữ liệu synthetic
+### Check the pipeline with synthetic data
 
-[synthetic.json](configs/synthetic.json) tạo các mẫu màu theo ID kèm nhiễu, dùng backbone nhỏ. Kết quả chỉ phục vụ kiểm tra kỹ thuật.
+[synthetic.json](configs/synthetic.json) uses a small backbone and generates a distinct color pattern for each identity with noise added to each image. Use these results only to check the pipeline.
 
 ```powershell
 python -m face train --config face/configs/synthetic.json --experiments all --seeds 42 --device cpu --output runs/synthetic
@@ -47,9 +51,9 @@ $models = (Get-ChildItem runs/synthetic -Recurse -Filter best.pt).FullName
 python -m face evaluate @models --test --device cpu --output runs/synthetic/check.json
 ```
 
-### Ảnh thật đã căn chỉnh
+### Prepare aligned face images
 
-Chỉ dùng dữ liệu được phép. Mỗi thư mục con mang một ID duy nhất toàn bộ dataset. Lưu ảnh RGB 112×112 đã căn chỉnh theo cấu trúc sau.
+Use only data you are authorized to process. Give each person a unique identity directory across the entire dataset. Store aligned 112×112 RGB images in this layout.
 
 ```text
 data/face/
@@ -65,12 +69,12 @@ data/face/
     ...
 ```
 
-- Các tập không được trùng người. Loader kiểm tra tên ID và hash của pixel RGB sau giải mã. Cần kiểm tra riêng trường hợp cùng người mang nhiều ID, ảnh gần trùng hoặc ảnh đã nén lại.
-- Mỗi ảnh được chuyển sang CHW và chuẩn hoá bằng `(pixel - 127.5) / 127.5`. Chỉ train có thể lật ngang ngẫu nhiên. `data.resize=true` chỉ thay đổi kích thước, không phát hiện hay căn chỉnh khuôn mặt.
-- [pilot.json](configs/pilot.json) mặc định P = 16, K = 8 ảnh khác nhau trên mỗi rank. Train cần ít nhất 16 ID có từ 8 ảnh trở lên. Các ID thiếu ảnh bị loại khỏi cả sampler và classifier, có thống kê trong `run.json`. Có thể giảm P, K cho tập nhỏ. Mỗi tập đánh giá cần cả cặp cùng người lẫn cặp khác người.
-- Training chỉ đọc train và val. Khi đánh giá với `--test`, loader kiểm tra cả ba tập. Giữ nguyên đường dẫn dữ liệu và nội dung train/val khi tiếp tục hoặc đánh giá.
+- **Split integrity.** Each person must appear in only one split. The loader checks identity directory names and hashes decoded RGB pixels. Audit aliases, near duplicates, and recompressed images separately.
+- **Preprocessing.** The loader converts each image to CHW format and scales pixels with `(pixel - 127.5) / 127.5`. Only training supports random horizontal flips. Setting `data.resize=true` resizes images without detecting or aligning faces.
+- **Batch composition.** [pilot.json](configs/pilot.json) samples P = 16 identities and K = 8 distinct images per identity on each rank. Training requires at least 16 identities with 8 or more images each. Both the sampler and classifier exclude identities with fewer than K images. The trainer records the counts in `run.json`. Reduce P or K for smaller datasets. Each evaluation split needs both genuine and impostor pairs.
+- **Split access.** Training reads only `train` and `val`. Evaluation with `--test` checks all three splits. Keep the dataset path and the contents of `train` and `val` unchanged when resuming or evaluating.
 
-## Huấn luyện và tiếp tục
+## Train and resume
 
 ```powershell
 python -m face train --config face/configs/pilot.json --experiments all --seeds 42 43 44 --output runs/pilot
@@ -78,32 +82,36 @@ python -m face train --config face/configs/pilot.json --experiments A5 A7 --seed
 python -m face train --config face/configs/pilot.json --experiments A6 --set graph.gamma=0.1 --set graph.beta=0.05 --set 'data.root=D:\datasets\aligned' --output runs/soft
 ```
 
-Mỗi tổ hợp ID và seed có thư mục riêng. Trainer từ chối thư mục đã tồn tại. Chỉ tiếp tục một lần huấn luyện bị gián đoạn bằng `last.pt` của lần đó.
+Each experiment and seed combination gets its own directory. The trainer refuses to overwrite an existing run. To resume an interrupted run, use its own `last.pt`.
 
 ```powershell
 python -m face resume runs/pilot/A5/seed-42/last.pt
 ```
 
-Trên máy có nhiều GPU, có thể dùng `torchrun` với cùng số rank khi tiếp tục.
+For multi-GPU training, launch with `torchrun`. Keep the same number of ranks when resuming.
 
 ```powershell
 torchrun --standalone --nproc-per-node=2 -m face train --config face/configs/pilot.json --experiments A0 A5 --output runs/ddp
 ```
 
-Pilot dùng iResNet-18 dạng preactivation, 512 chiều, ArcFace trên tất cả lớp đủ ảnh, SGD với cosine annealing và giới hạn gradient norm 5. Không dùng PartialFC. Bộ nhớ classifier tăng theo số ID. AMP chỉ bật khi dùng CUDA. DDP đồng bộ gradient, giữ đồ thị cục bộ P×K và dùng BatchNorm riêng trên mỗi rank. Nếu thiếu P × world_size ID hợp lệ, các rank có thể lấy trùng người. So sánh các lần chạy cùng số rank, seed và cấu hình dữ liệu.
+### Pilot settings
 
-`graph.start_epoch=2` nghĩa là hai epoch đầu chỉ dùng ArcFace. Từ epoch thứ ba, beta tăng tuyến tính trong `warmup_epochs` epoch. A0 dùng beta bằng 0 suốt quá trình. Mọi nhánh dùng cùng cửa sổ chọn checkpoint, bắt đầu từ epoch thứ ba trong pilot. Seed được đặt lại theo epoch và rank để phục hồi thứ tự batch cùng tăng cường dữ liệu. Phép toán GPU có thể không tái lập từng bit.
+The pilot uses a preactivation iResNet-18 encoder with 512-dimensional embeddings, an ArcFace head over all eligible classes, and SGD with cosine annealing. The trainer clips the gradient norm at 5. The full classifier uses memory proportional to the number of identities. PartialFC is outside the scope of this pilot.
 
-| Tệp trong `runs/pilot/A5/seed-42/` | Nội dung |
+Automatic mixed precision (AMP) is available on CUDA. Distributed data parallel (DDP) synchronizes gradients. Each rank builds its own P×K graph and computes local BatchNorm statistics. Ranks may sample overlapping identities if fewer than P × world_size identities qualify. Match the number of ranks, seeds, and data settings across experiments.
+
+With `graph.start_epoch=2`, the first two epochs use ArcFace alone. Starting in the third epoch, beta increases linearly over `warmup_epochs` epochs. A0 keeps beta at zero throughout training. All experiments use the same checkpoint selection window, beginning in the third epoch of the pilot. The trainer resets seeds by epoch and rank to reproduce batch order and augmentation on resume. GPU operations may still vary at the bit level.
+
+| File in `runs/pilot/A5/seed-42/` | Contents |
 | --- | --- |
-| `run.json` | Cấu hình đã áp dụng, phiên bản, thiết bị, hash từng tập, số ID hợp lệ |
-| `epoch-0001.json` | Loss, gradient norm, tỉ lệ bỏ bước AMP, tốc độ, bộ nhớ CUDA trên rank 0, chẩn đoán đồ thị và kết quả validation |
-| `last.pt` | Encoder, head, optimizer, scheduler, scaler và số epoch hoàn thành để resume |
-| `best.pt` | Encoder cùng metadata ở epoch có validation EER thấp nhất trong cửa sổ chọn |
+| `run.json` | Resolved configuration, software versions, device, split fingerprints, and eligible identity counts |
+| `epoch-0001.json` | Loss, gradient norm, AMP skip rate, throughput, rank 0 CUDA memory usage, graph diagnostics, and validation results |
+| `last.pt` | Encoder, head, optimizer, scheduler, scaler, and completed epoch count for resuming training |
+| `best.pt` | Encoder and metadata from the eligible epoch with the lowest validation equal error rate (EER) |
 
-## So sánh và đánh giá cuối
+## Compare models and evaluate the final selection
 
-Chọn cấu hình dựa trên val. Chỉ thêm `--test` sau khi chốt cấu hình và danh sách checkpoint.
+Choose settings on the validation split. Add `--test` only after you have finalized the configuration and checkpoint list.
 
 ```powershell
 $models = (Get-ChildItem runs/pilot -Recurse -Filter best.pt).FullName
@@ -111,22 +119,24 @@ python -m face evaluate @models --output runs/pilot/validation.json
 python -m face evaluate @models --test --bootstrap 500 --output runs/pilot/final.json
 ```
 
-- Verification dùng cosine trực tiếp trên mọi cặp ảnh khác nhau của từng tập. Mỗi ngưỡng được chọn trên val để FAR không vượt mức yêu cầu, sau đó giữ cố định trên test. Báo cáo có số cặp, số false accept, TAR, FAR thực tế, EER, ROC rút gọn và các phân vị cosine. Không dùng đồ thị trên test.
-- Mặc định bỏ qua mức FAR nếu `target_far × số cặp impostor < 10` ở bất kỳ tập được dùng. Giới hạn mặc định 5 triệu cặp mỗi tập sẽ loại FAR 10⁻⁶. Nếu nâng `eval.max_pairs`, cần dự trù RAM cho ma trận cosine và các mảng sắp xếp cỡ O(N²). Số cặp lớn không bảo đảm độc lập thống kê.
-- `--bootstrap` lấy mẫu theo ID, đặt lại ngưỡng trên mỗi mẫu val và báo khoảng percentile 95% cho từng mô hình. Dùng cùng seed bootstrap cho các phương pháp. Khoảng này không đo độ bất định của chênh lệch giữa hai mô hình.
-- `summary` báo trung bình và độ lệch chuẩn qua seed. Khi hai nhánh dùng cùng tập seed, `mean_delta_vs_A3` của A5 là trung bình của A5 trừ A3 theo từng seed. `stdev_delta_vs_A3` đo độ phân tán của các chênh lệch đó. Đối chiếu với A0 và các cặp A2–A1, A3–A2, A5–A1/A3/A4, A6–A5, A7–A5. TAR tăng và EER giảm là hướng cải thiện. Cần đọc TAR cùng FAR thực tế.
-- `val_probe` dùng cùng mẫu validation và ε = 0.25 ở mọi nhánh. Xem `self_mass`, `nonself_positive`, `positive_coverage_1pct`, `first_exit`, `leak` và `effective_rank`. KL nhỏ trong khi xác suất quay về gần 1 có thể là dấu hiệu cụm ảnh bị chia nhỏ. Các chỉ số này chỉ dùng để chẩn đoán.
+### Interpreting the report
 
-## Xuất encoder
+- **Verification.** The evaluator scores every distinct image pair within each split using cosine similarity. It selects each threshold on validation to stay at or below the target false accept rate (FAR), then applies that threshold unchanged to the test split. Reports include pair counts, false accepts, true accept rate (TAR), observed FAR, EER, a compact ROC curve, and cosine quantiles. The test split never uses a graph.
+- **Low FAR.** By default, the evaluator skips an operating point if `target_far × impostor_pair_count < 10` in any evaluated split. The default cap of five million pairs per split rules out FAR 10⁻⁶. If you raise `eval.max_pairs`, budget O(N²) memory for the cosine matrix and sorting arrays. Pairs that share identities can remain statistically dependent even in large datasets.
+- **Uncertainty.** `--bootstrap` resamples identities, recalibrates thresholds on each validation draw, and reports 95% percentile intervals for each model. Use the same bootstrap seed across methods. These intervals do not estimate uncertainty in differences between models.
+- **Paired comparisons.** `summary` reports means and standard deviations across seeds. For matching seed sets, A5's `mean_delta_vs_A3` averages A5 minus A3 within each seed. `stdev_delta_vs_A3` gives the standard deviation of those differences. The report compares each variant with A0 and includes A2 vs. A1, A3 vs. A2, A5 vs. A1/A3/A4, A6 vs. A5, and A7 vs. A5. Higher TAR and lower EER indicate improvement. Read TAR alongside the observed FAR.
+- **Graph diagnostics.** `val_probe` uses the same validation sample and ε = 0.25 across methods. Inspect `self_mass`, `nonself_positive`, `positive_coverage_1pct`, `first_exit`, `leak`, and `effective_rank`. Low KL with a return probability near 1 can indicate that images of one person have fragmented into small clusters. These diagnostics do not affect verification scores.
+
+## Export the encoder
 
 ```powershell
 python -m face export runs/pilot/A5/seed-42/best.pt --output runs/pilot/A5-encoder.pt
 ```
 
-Nạp bằng `torch.jit.load`. Input là tensor float RGB đã chuẩn hoá `[N,3,112,112]`, output mặc định là vector chuẩn L2 `[N,512]`. Bản xuất không chứa classifier, nhãn hoặc đồ thị. Đây là model nghiên cứu riêng. Không sử dụng để thay thế checkpoint production hay trộn vector từ các encoder khác nhau.
+Load the exported model with `torch.jit.load`. It takes normalized RGB float tensors of shape `[N,3,112,112]` and returns L2-normalized vectors of shape `[N,512]` by default. The export excludes the classifier, labels, and graph. Keep this research model separate from production checkpoints and avoid mixing embeddings from different encoders.
 
-## Mã nguồn và tài liệu
+## Source code and references
 
-- [Danh mục và cấu hình](experiments.py) · [Dữ liệu](data.py) · [Encoder và ArcFace](models.py) · [Training](train.py)
-- [Đồ thị](graph.py) · [Loss](losses.py) · [Probe](probe.py) · [Đánh giá](evaluate.py) · [Metrics](metrics.py) · [Xuất model](artifacts.py)
-- Tham khảo [ArcFace](https://openaccess.thecvf.com/content_CVPR_2019/html/Deng_ArcFace_Additive_Angular_Margin_Loss_for_Deep_Face_Recognition_CVPR_2019_paper.html), [Soft Nearest Neighbor](https://proceedings.mlr.press/v97/frosst19a.html), [SupCon](https://arxiv.org/abs/2004.11362), [CCLP](https://proceedings.mlr.press/v80/kamnitsas18a.html) và [OBD-SD](https://doi.org/10.1007/s44267-024-00051-0). Các thí nghiệm A3–A7 dùng định nghĩa trong bảng trên.
+- [Experiment registry and configuration](experiments.py) · [Data](data.py) · [Encoder and ArcFace](models.py) · [Training](train.py)
+- [Graphs](graph.py) · [Losses](losses.py) · [Validation probe](probe.py) · [Evaluation](evaluate.py) · [Metrics](metrics.py) · [Model export](artifacts.py)
+- Related work includes [ArcFace](https://openaccess.thecvf.com/content_CVPR_2019/html/Deng_ArcFace_Additive_Angular_Margin_Loss_for_Deep_Face_Recognition_CVPR_2019_paper.html), [Soft Nearest Neighbor](https://proceedings.mlr.press/v97/frosst19a.html), [SupCon](https://arxiv.org/abs/2004.11362), [CCLP](https://proceedings.mlr.press/v80/kamnitsas18a.html), and [OBD-SD](https://doi.org/10.1007/s44267-024-00051-0). A3–A7 follow the definitions in the experiment table above.

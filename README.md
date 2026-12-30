@@ -1,7 +1,7 @@
 # Diffusion research
 
-| Thư mục | Câu hỏi nghiên cứu | Trạng thái |
+| Project | Research question | Status |
 | --- | --- | --- |
-| [face/](face/README.md) | Đồ thị nhiều bước có cải thiện cosine giữa ảnh của những người chưa gặp khi train không? | Đã viết A0–A7 trên ArcFace. Chưa chạy thí nghiệm. |
+| [Face verification](face/README.md) | Can multi-hop graph diffusion improve cosine verification for identities unseen during training? | ArcFace experiments A0–A7 are implemented. No experiments have been run. |
 
-Mỗi nghiên cứu có cấu hình, hướng dẫn và test riêng. Không đưa ảnh, vector nhận diện, trọng số hoặc kết quả chạy cục bộ lên Git.
+Each project has its own configuration, instructions, and tests. Keep images, face embeddings, model weights, and local run results out of Git.
