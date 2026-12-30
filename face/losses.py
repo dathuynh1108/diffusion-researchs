@@ -1,0 +1,133 @@
+"""Training-only face objectives. All walks are local to the current batch/rank."""
+
+import torch
+from torch import Tensor
+
+from .experiments import scales
+from .graph import first_exit, log_affinity, powers, teacher_transition, transition
+
+MODES = {"supcon", "mass", "uniform", "align", "direct"}
+_FLOOR = 1e-12
+
+
+def row_kl(student: Tensor, teacher: Tensor) -> Tensor:
+    """KL(teacher || student) per row. Forbidden teacher edges have zero mass."""
+    teacher = teacher.detach()
+    log_ratio = teacher.clamp_min(_FLOOR).log() - student.clamp_min(_FLOOR).log()
+    return (teacher * log_ratio).sum(-1)
+
+
+def _mean(rows: Tensor, valid: Tensor) -> Tensor:
+    # A batch with no eligible anchors contributes a differentiable zero.
+    return rows.masked_fill(~valid, 0).sum() / valid.sum().clamp_min(1)
+
+
+def _counts(valid: Tensor) -> dict[str, Tensor]:
+    n = valid.sum()
+    return {
+        "valid_anchors": n,
+        "invalid_anchors": len(valid) - n,
+        "no_valid_batch": (n == 0).float(),
+    }
+
+
+@torch.no_grad()
+def _diagnostics(
+    student: Tensor,
+    same: Tensor,
+    positive: Tensor,
+    exits: Tensor,
+    valid: Tensor,
+) -> dict[str, Tensor]:
+    """Measure the feature-only student walk, never the hard teacher's zero leakage."""
+    entropy = -(student * student.clamp_min(_FLOOR).log()).sum(-1)
+    rows = {
+        "entropy": entropy,
+        "effective_neighbors": entropy.exp(),
+        "self_mass": student.diagonal(),
+        "leak": student.masked_fill(same, 0).sum(-1),
+        "first_exit": exits,
+        "nonself_positive": student.masked_fill(~positive, 0).sum(-1),
+        "below_floor_mass": student.masked_fill(student >= _FLOOR, 0).sum(-1),
+    }
+    return {name: _mean(values, valid) for name, values in rows.items()}
+
+
+def auxiliary(z: Tensor, labels: Tensor, cfg: dict) -> tuple[Tensor, dict[str, Tensor]]:
+    """Return the unscaled A1–A7 loss and detached aggregate diagnostics.
+
+    The trainer handles A0, the global beta and the zero-beta bypass.
+    """
+    if z.ndim != 2 or len(z) == 0 or labels.shape != (len(z),) or z.device != labels.device:
+        raise ValueError("expected features [B,D] and labels [B] on one device, B > 0")
+    if cfg["mode"] not in MODES:
+        raise ValueError(f"unknown auxiliary mode: {cfg['mode']}")
+    with torch.autocast(device_type=z.device.type, enabled=False):
+        return _batch_loss(z, labels, cfg)
+
+
+def _batch_loss(z: Tensor, labels: Tensor, cfg: dict) -> tuple[Tensor, dict[str, Tensor]]:
+    mode = cfg["mode"]
+    eps = cfg.get("epsilon", 0.25)
+    eye = torch.eye(len(z), dtype=torch.bool, device=z.device)
+    same = labels[:, None] == labels[None, :]
+    positive = same & ~eye
+    valid = positive.any(-1)
+    if mode == "supcon":
+        # A1: log K_ij = cosine_ij / (epsilon/2) + const. Self is excluded.
+        logits = log_affinity(z, eps).masked_fill(~valid[:, None], 0)
+        logs = logits.log_softmax(-1).masked_fill(~positive, 0)
+        return _mean(-logs.sum(-1) / positive.sum(-1).clamp_min(1), valid), _counts(valid)
+
+    steps, weights = scales(cfg)
+    gamma = cfg.get("gamma", 0.0)
+    graph = {"alpha": cfg.get("alpha", 0.0), "lazy": cfg.get("lazy", False)}
+    log_k = log_affinity(z, eps, self_loops=cfg.get("self_loops", False))
+    px = transition(log_k, **graph)
+    # A7 needs higher-order student powers for diagnostics only.
+    student = powers(px.detach() if mode == "direct" else px, steps)
+    exits = first_exit(px.detach(), same, steps)
+    if mode != "mass":
+        py = teacher_transition(log_k, same, gamma=gamma, uniform=mode == "uniform", **graph)
+        teacher = powers(py, steps)
+
+    stats = {}
+    total = px.new_zeros(())
+    eligible = torch.zeros_like(valid)
+    for t, weight in zip(steps, weights, strict=True):
+        s = student[t]
+        active = valid
+        diagnostics = _diagnostics(s, same, positive, exits[t], valid)
+        if mode == "mass":
+            # A2/A3: same identity includes returning to the anchor at t > 1.
+            rows = -s.masked_fill(~same, 0).sum(-1).clamp_min(_FLOOR).log()
+        else:
+            target = teacher[t]
+            prediction = s
+            if mode == "direct":
+                # A7: remove the teacher diagonal before matching the one-hop
+                # student. A two-node teacher can return entirely to itself.
+                target = target.masked_fill(eye, 0)
+                mass = target.sum(-1, keepdim=True)
+                active = valid & (mass[:, 0] > _FLOOR)
+                target = target / mass.clamp_min(_FLOOR)
+                prediction = px
+            rows = row_kl(prediction, target)
+            diagnostics["clamped_teacher_mass"] = _mean(
+                target.masked_fill(prediction.detach() >= _FLOOR, 0).sum(-1), active
+            )
+            if mode == "uniform" or (gamma == 0 and mode == "align"):
+                # KL(T || S) = -log S(same) + KL(T || S conditioned on same).
+                same_mass = s.detach().masked_fill(~same, 0).sum(-1)
+                diagnostics["conditional_kl"] = _mean(
+                    rows.detach() + same_mass.clamp_min(_FLOOR).log(), active
+                )
+        term = _mean(rows, active)
+        total = total + weight * term
+        if weight > 0:
+            eligible |= active
+        diagnostics["loss"] = term.detach()
+        diagnostics.update(_counts(active))
+        stats.update({f"t{t}/{key}": value for key, value in diagnostics.items()})
+    stats.update(_counts(eligible))
+    return total, stats

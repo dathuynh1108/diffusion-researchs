@@ -1,0 +1,36 @@
+{
+  "data": {
+    "kind": "folder",
+    "root": "data/face",
+    "flip": true,
+    "resize": false
+  },
+  "model": {
+    "backbone": "iresnet18",
+    "dimension": 512,
+    "margin": 0.5,
+    "scale": 64.0
+  },
+  "train": {
+    "p": 16,
+    "k": 8,
+    "batches_per_epoch": 200,
+    "epochs": 20,
+    "lr": 0.05,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "workers": 4,
+    "amp": true
+  },
+  "graph": {
+    "epsilon": 0.25,
+    "gamma": 0.02,
+    "alpha": 0.0,
+    "self_loops": false,
+    "lazy": false,
+    "steps": [1, 2, 3, 4],
+    "beta": 0.05,
+    "start_epoch": 2,
+    "warmup_epochs": 2
+  }
+}

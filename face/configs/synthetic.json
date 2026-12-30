@@ -1,0 +1,22 @@
+{
+  "data": {
+    "kind": "synthetic",
+    "seed": 123,
+    "train_ids": 8,
+    "val_ids": 6,
+    "test_ids": 6,
+    "images_per_id": 4
+  },
+  "model": {"backbone": "tiny", "dimension": 512},
+  "train": {
+    "p": 4,
+    "k": 4,
+    "epochs": 2,
+    "batches_per_epoch": 3,
+    "lr": 0.01,
+    "workers": 0,
+    "amp": false
+  },
+  "graph": {"steps": [1, 2, 3, 4], "beta": 0.05},
+  "eval": {"fars": [0.1], "bootstrap": 0}
+}
