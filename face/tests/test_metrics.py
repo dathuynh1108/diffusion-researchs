@@ -1,3 +1,4 @@
+import itertools
 import json
 
 import pytest
@@ -10,6 +11,30 @@ def _separated(n=3):
     embeddings = torch.eye(n).repeat_interleave(2, dim=0)
     labels = torch.arange(n).repeat_interleave(2)
     return embeddings, labels
+
+
+def test_balanced_accuracy_uses_validation_only_and_equal_pair_classes():
+    val = _separated()
+    test = (torch.ones_like(val[0]), val[1] + 20)
+    basic = verify(val, test, fars=[0.25], min_false_accepts=1)
+    scored = verify(val, test, fars=[0.25], min_false_accepts=1, balanced=True)
+    assert "balanced_accuracy" not in basic
+    point = scored["balanced_accuracy"]
+    assert point["threshold"] == verify(val, balanced=True)["balanced_accuracy"]["threshold"]
+    assert point["val"]["accuracy"] == 1
+    assert point["test"]["true_accepts"] == 3
+    assert point["test"]["false_accepts"] == 12
+    assert point["test"]["accuracy"] == 0.5
+    assert scored["operating_points"] == basic["operating_points"]
+
+
+def test_balanced_accuracy_prefers_highest_cutoff_at_a_tie():
+    z = torch.ones((6, 3))
+    labels = torch.arange(3).repeat_interleave(2)
+    point = verify((z, labels), balanced=True)["balanced_accuracy"]
+    assert point["val"]["accuracy"] == 0.5
+    assert point["val"]["false_accepts"] == 0
+    assert point["val"]["true_accepts"] == 0
 
 
 def test_ties_are_not_split_and_test_never_recalibrates():
@@ -40,7 +65,7 @@ def test_counts_cosine_normalization_and_roc_endpoints():
     roc = report["val"]["roc"]
     assert roc[0]["tar"] == roc[0]["far"] == 0
     assert roc[-1]["tar"] == roc[-1]["far"] == 1
-    assert all(a["threshold"] > b["threshold"] for a, b in zip(roc[:-1], roc[1:], strict=True))
+    assert all(a["threshold"] > b["threshold"] for a, b in itertools.pairwise(roc))
 
 
 def test_skip_unsupported_far_if_either_split_is_too_small():
@@ -54,7 +79,7 @@ def test_skip_unsupported_far_if_either_split_is_too_small():
 def test_identity_bootstrap_reproducible():
     val = _separated(8)
     test = (val[0], val[1] + 100)
-    kwargs = dict(fars=[0.2], bootstrap=30, seed=19)
+    kwargs = {"fars": [0.2], "bootstrap": 30, "seed": 19}
     result = verify(val, test, **kwargs)
     assert result == verify(val, test, **kwargs)
     assert result["bootstrap"]["valid_draws"] > 1

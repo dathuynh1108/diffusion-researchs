@@ -160,6 +160,27 @@ def _bootstrap(splits, points, draws, seed):
     }
 
 
+def _balanced_accuracy(splits):
+    """Maximize validation (TAR + 1 - FAR) / 2. Resolve ties conservatively."""
+    val = splits["val"]
+    # With a >= decision rule the highest cutoff for each nonzero true-accept
+    # count is a genuine score. Also consider rejecting the entire split.
+    reject = nextafter(float(max(val.genuine[-1], val.impostor[-1])), inf)
+    candidates = np.r_[val.genuine, reject]
+    pos, neg = len(val.genuine), len(val.impostor)
+    accepted = pos - val.genuine.searchsorted(candidates)
+    rejected = val.impostor.searchsorted(candidates)
+    # Integer objective avoids rounding errors when two cutoffs tie.
+    score = accepted.astype(np.int64) * neg + rejected.astype(np.int64) * pos
+    threshold = float(candidates[-1 - score[::-1].argmax()])
+    result = {"threshold": threshold}
+    for name, pairs in splits.items():
+        _, (rates,) = _rates(pairs, None, [threshold])
+        rates["accuracy"] = (rates["tar"] + 1.0 - rates["far"]) / 2.0
+        result[name] = rates
+    return result
+
+
 def verify(
     val: tuple[Tensor, Tensor],
     test: tuple[Tensor, Tensor] | None = None,
@@ -169,6 +190,7 @@ def verify(
     seed=0,
     max_pairs=5_000_000,
     min_false_accepts=10,
+    balanced=False,
 ) -> dict:
     """Calibrate on val only. Caller must ensure identity-disjoint splits.
 
@@ -187,6 +209,8 @@ def verify(
         if val[0].shape[1] != test[0].shape[1]:
             raise ValueError("validation and test embedding dimensions differ")
         splits["test"], report["test"] = _score(test, max_pairs)
+    if balanced:
+        report["balanced_accuracy"] = _balanced_accuracy(splits)
 
     points, supported = [], []
     for target in fars:

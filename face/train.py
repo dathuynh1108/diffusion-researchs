@@ -75,6 +75,7 @@ def _train_epoch(model, loader, class_index, cfg, epoch, optimizer, scaler, devi
         stats.update(
             loss=loss.detach(),
             grad_norm=norm.new_zeros(()) if skipped else norm,
+            grad_clip_rate=((norm > 5.0) & torch.isfinite(norm)).float(),
             amp_skip_rate=loss.new_tensor(float(skipped)),
         )
         for key, value in stats.items():
@@ -114,10 +115,20 @@ def _manifest(cfg, data, sampler, device, world, amp) -> dict:
 
 
 def train(
-    cfg: dict, directory: Path, device: torch.device, *, data=None, resume: dict | None = None
+    cfg: dict,
+    directory: Path,
+    device: torch.device,
+    *,
+    data=None,
+    resume: dict | None = None,
+    end_epoch: int | None = None,
 ) -> None:
     rank, world = (dist.get_rank(), dist.get_world_size()) if dist.is_initialized() else (0, 1)
     params = cfg["train"]
+    # A shared ArcFace prefix must keep the full schedule's cosine horizon.
+    limit = params["epochs"] if end_epoch is None else end_epoch
+    if not 1 <= limit <= params["epochs"]:
+        raise ValueError("end_epoch is outside the training schedule")
     seed = cfg["seed"]
     _seed(seed)  # Before constructing any weights. Matched initialization for A0-A7.
     if data is None:
@@ -178,7 +189,7 @@ def train(
     if world > 1:
         ids = [device.index] if device.type == "cuda" else None
         model = DistributedDataParallel(module, device_ids=ids)
-    for epoch in range(first, params["epochs"]):
+    for epoch in range(first, limit):
         # Recreate RNG streams at epoch boundaries. DataLoader workers inherit
         # the same per-epoch seed on uninterrupted and resumed runs.
         _seed(seed + 1 + epoch * world + rank)

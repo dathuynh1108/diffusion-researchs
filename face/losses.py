@@ -1,5 +1,7 @@
 """Training-only face objectives. All walks are local to the current batch/rank."""
 
+import math
+
 import torch
 from torch import Tensor
 
@@ -54,7 +56,7 @@ def _diagnostics(
 
 
 def auxiliary(z: Tensor, labels: Tensor, cfg: dict) -> tuple[Tensor, dict[str, Tensor]]:
-    """Return the unscaled A1–A7 loss and detached aggregate diagnostics.
+    """Return the unscaled auxiliary loss and detached aggregate diagnostics.
 
     The trainer handles A0, the global beta and the zero-beta bypass.
     """
@@ -68,6 +70,12 @@ def auxiliary(z: Tensor, labels: Tensor, cfg: dict) -> tuple[Tensor, dict[str, T
 
 def _batch_loss(z: Tensor, labels: Tensor, cfg: dict) -> tuple[Tensor, dict[str, Tensor]]:
     mode = cfg["mode"]
+    gamma = cfg.get("gamma", 0.0)
+    multiplier = cfg.get("conditional_multiplier", 1.0)
+    if type(multiplier) not in (int, float) or not math.isfinite(multiplier) or multiplier < 0:
+        raise ValueError("conditional_multiplier must be a finite nonnegative number")
+    if multiplier != 1 and (mode != "align" or gamma != 0):
+        raise ValueError("conditional_multiplier requires a hard align teacher (gamma=0)")
     eps = cfg.get("epsilon", 0.25)
     eye = torch.eye(len(z), dtype=torch.bool, device=z.device)
     same = labels[:, None] == labels[None, :]
@@ -80,7 +88,6 @@ def _batch_loss(z: Tensor, labels: Tensor, cfg: dict) -> tuple[Tensor, dict[str,
         return _mean(-logs.sum(-1) / positive.sum(-1).clamp_min(1), valid), _counts(valid)
 
     steps, weights = scales(cfg)
-    gamma = cfg.get("gamma", 0.0)
     graph = {"alpha": cfg.get("alpha", 0.0), "lazy": cfg.get("lazy", False)}
     log_k = log_affinity(z, eps, self_loops=cfg.get("self_loops", False))
     px = transition(log_k, **graph)
@@ -118,10 +125,17 @@ def _batch_loss(z: Tensor, labels: Tensor, cfg: dict) -> tuple[Tensor, dict[str,
             )
             if mode == "uniform" or (gamma == 0 and mode == "align"):
                 # KL(T || S) = -log S(same) + KL(T || S conditioned on same).
-                same_mass = s.detach().masked_fill(~same, 0).sum(-1)
-                diagnostics["conditional_kl"] = _mean(
-                    rows.detach() + same_mass.clamp_min(_FLOOR).log(), active
-                )
+                # Only A5v2 needs the mass term on the backward path.
+                source = s if multiplier != 1 else s.detach()
+                mass_nll = -source.masked_fill(~same, 0).sum(-1).clamp_min(_FLOOR).log()
+                diagnostics["conditional_kl"] = _mean(rows.detach() - mass_nll.detach(), active)
+                if multiplier != 1:
+                    # In the standard one-hop case the conditional KL vanishes.
+                    # Avoid amplifying cancellation error from the two estimates.
+                    if t == 1 and graph["alpha"] == 0 and not graph["lazy"]:
+                        rows = mass_nll
+                    else:
+                        rows = mass_nll + multiplier * (rows - mass_nll)
         term = _mean(rows, active)
         total = total + weight * term
         if weight > 0:

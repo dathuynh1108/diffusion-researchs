@@ -8,7 +8,7 @@ from face.data import PKBatchSampler, build_data
 
 
 def test_synthetic_split_labels_and_reproducibility():
-    cfg = dict(kind="synthetic", train_ids=3, val_ids=2, test_ids=2, images_per_id=4)
+    cfg = {"kind": "synthetic", "train_ids": 3, "val_ids": 2, "test_ids": 2, "images_per_id": 4}
     data = build_data(cfg, 12, validate_test=True)
     assert set(data["train"].labels) == {0, 1, 2}
     assert set(data["val"].labels) == {3, 4}
@@ -33,7 +33,7 @@ def folder(tmp_path):
     _write(tmp_path, "train/a/sample.png", (255, 0, 128))
     _write(tmp_path, "train/b/sample.png", (0, 255, 128))
     _write(tmp_path, "val/c/sample.png", (0, 0, 255))
-    return dict(kind="folder", root=tmp_path, flip=True)
+    return {"kind": "folder", "root": tmp_path, "flip": True}
 
 
 def test_folder_preprocessing_fingerprint_and_test_isolation(folder):
@@ -55,6 +55,17 @@ def test_folder_identity_and_pixel_leakage(folder):
     _write(folder["root"], "val/A/other.png", (80, 0, 0))
     with pytest.raises(ValueError, match="Duplicate identity"):
         build_data(folder, 1)
+
+
+def test_folder_cache_preserves_inputs_and_fingerprint(folder):
+    reference = build_data(folder, 1)
+    cached = build_data({**folder, "cache_rgb": True}, 1)
+    for name, split in reference.items():
+        expected = split[0]
+        assert cached[name].fingerprint == split.fingerprint
+        split.paths[0].unlink()
+        for _ in range(2):
+            torch.testing.assert_close(cached[name][0], expected)
 
 
 def test_folder_detects_same_pixels_across_formats(folder):

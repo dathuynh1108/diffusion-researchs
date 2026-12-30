@@ -20,12 +20,17 @@ EXPERIMENTS = {
     "A7": ("direct", "ArcFace + multi-hop teacher to one-hop student"),
 }
 
+# Optional fields stay out of legacy configs, including checkpoint metadata.
+_DECAY_FIELDS = {"decay_start_epoch", "decay_end_epoch", "decay_floor_ratio"}
+_GRAPH_OPTIONS = _DECAY_FIELDS | {"conditional_multiplier"}
+
 DEFAULTS: dict[str, dict[str, Any]] = {
     "data": {
         "kind": "folder",
         "root": "data/face",
         "flip": False,
         "resize": False,
+        "cache_rgb": False,
         "seed": 123,
         "train_ids": 16,
         "val_ids": 8,
@@ -69,19 +74,23 @@ DEFAULTS: dict[str, dict[str, Any]] = {
 
 def read_config(path: Path, overrides: Sequence[str] = ()) -> dict:
     cfg = deepcopy(DEFAULTS)
+    fields = {section: set(values) for section, values in DEFAULTS.items()}
+    fields["graph"].update(_GRAPH_OPTIONS)
     supplied = json.loads(path.read_text(encoding="utf-8-sig"))
     for section, values in supplied.items():
         if section not in cfg or not isinstance(values, dict):
             raise ValueError(f"Invalid config section: {section}")
-        unknown = values.keys() - cfg[section].keys()
+        unknown = values.keys() - fields[section]
         if unknown:
             raise ValueError(f"Unknown {section} keys: {sorted(unknown)}")
         cfg[section].update(values)
     for override in overrides:
         key, sep, raw = override.partition("=")
-        section, _, field = key.partition(".")
-        if not sep or field not in cfg.get(section, {}):
+        section, dot, field = key.partition(".")
+        if not sep or not dot or not section or not field:
             raise ValueError(f"Expected section.key=value, got {override!r}")
+        if field not in fields.get(section, ()):
+            raise ValueError(f"Unknown config key: {key}")
         try:
             cfg[section][field] = json.loads(raw)
         except json.JSONDecodeError:
@@ -115,6 +124,7 @@ def _validate(cfg: dict) -> None:
         raise ValueError("Require alpha and gamma in [0,1] and epsilon > 0")
     if min(graph["start_epoch"], graph["warmup_epochs"], graph["beta"]) < 0:
         raise ValueError("Auxiliary schedule must be nonnegative")
+    _validate_graph_options(graph, train["epochs"])
     scales(graph)
     if (
         min(evaluation["batch_size"], evaluation["max_pairs"], evaluation["min_false_accepts"]) < 1
@@ -124,6 +134,30 @@ def _validate(cfg: dict) -> None:
         or not all(0 < f < 1 for f in evaluation["fars"])
     ):
         raise ValueError("Invalid evaluation settings")
+
+
+def _validate_graph_options(graph: dict, epochs: int) -> None:
+    multiplier = graph.get("conditional_multiplier", 1.0)
+    if type(multiplier) not in (int, float) or not math.isfinite(multiplier) or multiplier < 0:
+        raise ValueError("graph.conditional_multiplier must be a finite nonnegative number")
+    if _DECAY_FIELDS.isdisjoint(graph):
+        return
+    start = graph.get("decay_start_epoch")
+    end = graph.get("decay_end_epoch")
+    floor = graph.get("decay_floor_ratio", 0.0)
+    if type(start) is not int or type(end) is not int:
+        raise ValueError(
+            "Specify both graph.decay_start_epoch and graph.decay_end_epoch as integers"
+        )
+    if graph["beta"] <= 0:
+        raise ValueError("Cosine decay requires graph.beta > 0")
+    if type(floor) not in (float, int) or not 0 <= floor < 1:
+        raise ValueError("graph.decay_floor_ratio must be in [0, 1)")
+    if not graph["start_epoch"] + graph["warmup_epochs"] < start < end < epochs:
+        raise ValueError(
+            "Require start_epoch + warmup_epochs < decay_start_epoch < decay_end_epoch "
+            "< train.epochs to retain a full-strength plateau and a final floor epoch"
+        )
 
 
 def scales(graph: dict) -> tuple[list[int], list[float]]:
@@ -158,6 +192,13 @@ def resolve(cfg: dict, name: str, seed: int) -> dict:
         raise ValueError("A6 requires a soft teacher: 0 < graph.gamma < 1")
     if name == "A0":
         g["beta"] = 0.0
+        # Matched runs construct the shared ArcFace prefix from the same config.
+        for key in _GRAPH_OPTIONS:
+            g.pop(key, None)
+    else:
+        _validate_graph_options(g, run["train"]["epochs"])
+        if name != "A5" and g.pop("conditional_multiplier", 1.0) != 1:
+            raise ValueError("A non-unit graph.conditional_multiplier requires hard teacher A5")
     if name in {"A0", "A1", "A2"}:
         g.update(steps=[1], weights=[1.0], alpha=0.0, self_loops=False, lazy=False)
     else:
@@ -182,9 +223,23 @@ def resolve(cfg: dict, name: str, seed: int) -> dict:
 
 
 def coefficient(graph: dict, epoch: int, batch: int, batches: int) -> float:
-    """Linear ramp from the first active optimizer step. All indices are zero-based."""
-    if epoch < graph["start_epoch"]:
+    """Zero-based, stateless schedule, including after a shared prefix or resume.
+
+    Linear warmup uses batch steps. Optional cosine decay uses whole epochs so
+    the first epoch at zero skips the graph for every batch on every rank.
+    """
+    if epoch < graph["start_epoch"] or graph["beta"] == 0 or graph.get("mode") == "none":
         return 0.0
+    start = graph.get("decay_start_epoch")
+    if start is not None and epoch >= start:
+        end = graph["decay_end_epoch"]
+        floor = graph.get("decay_floor_ratio", 0.0)
+        if epoch >= end:
+            return graph["beta"] * floor
+        # [start, end) lies between the last full epoch and the first floor epoch.
+        progress = (epoch - start + 1) / (end - start + 1)
+        cosine = 0.5 * (1 + math.cos(math.pi * progress))
+        return graph["beta"] * (floor + (1 - floor) * cosine)
     duration = graph["warmup_epochs"] * batches
     active = (epoch - graph["start_epoch"]) * batches + batch + 1
     return graph["beta"] * (min(1.0, active / duration) if duration else 1.0)

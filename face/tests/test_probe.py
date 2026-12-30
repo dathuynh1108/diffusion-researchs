@@ -27,7 +27,7 @@ def test_fragmentation_remains_visible_when_leak_is_small():
     # Four views per identity, split into two isolated pairs.
     embeddings = torch.eye(8).repeat_interleave(2, dim=0)
     labels = torch.arange(4).repeat_interleave(4)
-    args: dict = dict(p=3, k=4, epsilon=0.1)
+    args: dict = {"p": 3, "k": 4, "epsilon": 0.1}
     result = probe(embeddings, labels, **args)
     assert result == probe(embeddings, labels + 10, **args)
     assert result["effective_rank"] == pytest.approx(5)

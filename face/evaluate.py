@@ -38,7 +38,17 @@ def extract(model: Embedding, dataset, device: torch.device, batch_size: int):
 def validate(model, data, cfg: dict, device: torch.device) -> dict:
     options: dict = dict(cfg["eval"], bootstrap=0)
     split = extract(Embedding(model.encoder), data["val"], device, options.pop("batch_size"))
-    return verify(split, **options)
+    result = verify(split, **options)
+    if cfg.get("trace_geometry"):
+        # A fixed validation panel tracks all arms, including zero-beta epochs.
+        from .geometry import graph_panel, panel_indices
+        from .probe import _effective_rank
+
+        z, labels = split
+        ids = panel_indices(labels.tolist(), 300, 10, 412)
+        result["geometry"] = graph_panel(z[ids], labels[ids], epsilons=(0.25,))
+        result["geometry"]["effective_rank"] = _effective_rank(z[ids].double())
+    return result
 
 
 def _summary(reports: list[dict], split: str) -> dict:
@@ -79,7 +89,14 @@ def _summary(reports: list[dict], split: str) -> dict:
     return summary
 
 
-def evaluate(checkpoints: list[Path], device: torch.device, *, test=False, bootstrap=None) -> dict:
+def evaluate(
+    checkpoints: list[Path],
+    device: torch.device,
+    *,
+    test=False,
+    bootstrap=None,
+    data_root: Path | None = None,
+) -> dict:
     """Keep embeddings in memory only. No graph is used to score any pair."""
     reports = []
     data = None
@@ -87,12 +104,17 @@ def evaluate(checkpoints: list[Path], device: torch.device, *, test=False, boots
     for path in checkpoints:
         state = load_snapshot(path)
         cfg = state["config"]
+        data_cfg = cfg["data"].copy()
+        if data_root is not None:
+            if data_cfg["kind"] != "folder":
+                raise ValueError("--data-root requires a folder dataset")
+            data_cfg["root"] = str(data_root.expanduser().resolve())
         options = cfg["eval"].copy()
         if bootstrap is not None:
             options["bootstrap"] = bootstrap
         batch_size = options.pop("batch_size")
         current = (
-            cfg["data"],
+            data_cfg,
             cfg["train"],
             cfg["model"],
             options,
@@ -102,7 +124,7 @@ def evaluate(checkpoints: list[Path], device: torch.device, *, test=False, boots
         )
         if data is None:
             protocol = current
-            data = build_data(cfg["data"], cfg["data"]["seed"], validate_test=test)
+            data = build_data(data_cfg, data_cfg["seed"], validate_test=test)
             for name in ("val", "test") if test else ("val",):
                 check_split(data[name], options["max_pairs"])
         elif protocol != current:

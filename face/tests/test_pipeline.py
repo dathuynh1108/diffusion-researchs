@@ -5,11 +5,14 @@ from pathlib import Path
 
 import pytest
 import torch
+from PIL import Image
 
 import face.train as training
 from face.artifacts import export, inference_model, load_snapshot
+from face.data import build_data
 from face.evaluate import _summary, evaluate
 from face.experiments import EXPERIMENTS, coefficient, read_config, resolve
+from face.matched import branch, make_prefix
 
 SYNTHETIC = Path(__file__).parents[1] / "configs" / "synthetic.json"
 CPU = torch.device("cpu")
@@ -119,6 +122,27 @@ def test_all_trials_to_report_and_standalone_export(config, tmp_path):
         export(paths[5], output)
 
 
+def test_evaluate_relocated_folder_checks_fingerprints(config, tmp_path):
+    root = tmp_path / "original"
+    for label in range(4):
+        folder = root / ("train" if label < 2 else "val") / str(label)
+        folder.mkdir(parents=True)
+        for index in range(3):
+            Image.new("RGB", (112, 112), (label * 60, index * 80, 120)).save(
+                folder / f"{index}.png"
+            )
+    config["data"].update(kind="folder", root=str(root))
+    config["train"]["epochs"] = 1
+    training.train(resolve(config, "A0", 42), tmp_path / "run", CPU)
+    checkpoints = [tmp_path / "run" / "best.pt"]
+    expected = evaluate(checkpoints, CPU)
+    moved = root.rename(tmp_path / "relocated")
+    assert evaluate(checkpoints, CPU, data_root=moved) == expected
+    Image.new("RGB", (112, 112), (13, 34, 56)).save(moved / "train" / "1" / "2.png")
+    with pytest.raises(ValueError, match="train data changed"):
+        evaluate(checkpoints, CPU, data_root=moved)
+
+
 def test_resume_replays_next_epoch_after_stabilization(config, tmp_path, monkeypatch):
     config["data"]["flip"] = True
     config["graph"]["start_epoch"] = 1
@@ -146,3 +170,29 @@ def test_resume_replays_next_epoch_after_stabilization(config, tmp_path, monkeyp
     assert load_snapshot(partial / "best.pt")["epoch"] == 2
     with pytest.raises(ValueError, match="finished"):
         training.resume_training(partial / "last.pt", CPU)
+
+
+def test_matched_prefix_reproduces_baseline_and_treatment(config, tmp_path):
+    config["train"]["epochs"] = 4
+    config["graph"].update(start_epoch=2, warmup_epochs=1)
+    config["data"]["flip"] = True
+    data = build_data(config["data"], config["data"]["seed"])
+    prefix = tmp_path / "prefix"
+    make_prefix(resolve(config, "A0", 42), prefix, CPU, data)
+    assert not (prefix / "best.pt").exists()
+    for name in ["A0", "A5", "A7"]:
+        cfg = resolve(config, name, 42)
+        reference = tmp_path / f"reference-{name}"
+        fork = tmp_path / f"fork-{name}"
+        training.train(cfg, reference, CPU, data=data)
+        branch(cfg, prefix, fork, CPU, data)
+        a = load_snapshot(reference / "last.pt")
+        b = load_snapshot(fork / "last.pt")
+        for key in ("encoder", "head", "optimizer", "scheduler", "scaler", "best_eer"):
+            torch.testing.assert_close(a[key], b[key], rtol=0, atol=0)
+        assert b["epoch"] == 4 and b["config"] == cfg
+        for epoch in (1, 2):
+            log = f"epoch-{epoch:04d}.json"
+            assert (prefix / log).read_bytes() == (fork / log).read_bytes()
+    with pytest.raises(ValueError, match="does not match"):
+        branch(resolve(config, "A5", 43), prefix, tmp_path / "bad", CPU, data)

@@ -77,10 +77,12 @@ class _Folder(_Images):
         resize: bool,
         seen_ids: set[str],
         seen_images: set[bytes],
+        cache_rgb: bool = False,
     ):
         super().__init__(flip)
         self.resize = resize
         self.paths: list[Path] = []
+        self.cache: list[np.ndarray] | None = [] if cache_rgb else None
         digest = hashlib.sha256(f"aligned-v1:{first_id}:{flip}:{resize}".encode())
         identities = sorted(
             p for p in directory.iterdir() if p.is_dir() and not p.name.startswith(".")
@@ -102,16 +104,21 @@ class _Folder(_Images):
             for path in files:
                 # Hash the actual model input before random augmentation, not the
                 # container bytes. Metadata or a changed filename cannot hide a duplicate.
-                content = hashlib.sha256(_read_rgb(path, resize).tobytes()).digest()
+                pixels = _read_rgb(path, resize)
+                content = hashlib.sha256(pixels.tobytes()).digest()
                 if content in seen_images:
                     raise ValueError(f"Duplicate RGB image in or across splits at {directory.name}")
                 seen_images.add(content)
                 digest.update(path.relative_to(directory).as_posix().encode() + b"\0" + content)
                 self.paths.append(path)
                 self.labels.append(label)
+                if self.cache is not None:
+                    self.cache.append(pixels)
         self.fingerprint = digest.hexdigest()
 
     def _pixels(self, index: int) -> np.ndarray:
+        if self.cache is not None:
+            return self.cache[index]
         return _read_rgb(self.paths[index], self.resize)
 
 
@@ -141,6 +148,7 @@ def build_data(cfg: dict, seed: int, *, validate_test: bool = False) -> dict[str
                 cfg.get("resize", False),
                 seen_ids,
                 seen_images,
+                cache_rgb=cfg.get("cache_rgb", False),
             )
         else:
             raise ValueError("data.kind must be 'synthetic' or 'folder'")

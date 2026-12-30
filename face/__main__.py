@@ -23,6 +23,9 @@ def parser():
     evaluate = commands.add_parser("evaluate", help="Compare selected checkpoints on val or test")
     evaluate.add_argument("checkpoints", nargs="+", type=Path)
     evaluate.add_argument(
+        "--data-root", type=Path, help="Local copy of the same fingerprinted folder dataset"
+    )
+    evaluate.add_argument(
         "--test", action="store_true", help="Also evaluate held-out test identities"
     )
     evaluate.add_argument(
@@ -98,7 +101,13 @@ def main():
 
         if args.output.exists():
             raise FileExistsError(args.output)
-        result = evaluate(args.checkpoints, device, test=args.test, bootstrap=args.bootstrap)
+        result = evaluate(
+            args.checkpoints,
+            device,
+            test=args.test,
+            bootstrap=args.bootstrap,
+            data_root=args.data_root,
+        )
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as file:
             json.dump(result, file, allow_nan=False, indent=2)

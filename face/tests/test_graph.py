@@ -18,6 +18,36 @@ def batch():
     return z, torch.arange(2).repeat_interleave(4)
 
 
+def test_direct_teacher_reduces_to_supcon_for_uniform_positive_geometry():
+    # All A7 off-diagonal targets are uniform here. Matching gradients do
+    # not imply matching scalar losses because of target entropy.
+    y = torch.arange(3).repeat_interleave(4)
+    z = torch.eye(12, dtype=torch.float64, requires_grad=True)
+    common = {"epsilon": 0.25, "steps": [2, 3, 4]}
+    direct, _ = auxiliary(z, y, {**common, "mode": "direct"})
+    supcon, _ = auxiliary(z, y, {**common, "mode": "supcon"})
+    assert float((supcon - direct).detach()) == pytest.approx(math.log(3))
+    g1 = torch.autograd.grad(direct, z)[0]
+    g2 = torch.autograd.grad(supcon, z)[0]
+    torch.testing.assert_close(g1, g2, rtol=1e-10, atol=1e-12)
+
+
+def test_conditional_term_vanishes_with_constant_retention_and_no_returns():
+    # Same-ID transition weights need not be uniform. Loss of mass to an
+    # absorbing outside state scales the whole block by a constant.
+    teacher = torch.tensor([[0, 0.2, 0.8], [0.4, 0, 0.6], [0.7, 0.3, 0]], dtype=torch.float64)
+    student = torch.zeros(4, 4, dtype=torch.float64)
+    student[:3, :3] = 0.9 * teacher
+    student[:3, 3] = 0.1
+    student[3, 3] = 1
+    for step in range(1, 5):
+        target = torch.linalg.matrix_power(teacher, step)
+        block = torch.linalg.matrix_power(student, step)[:3, :3]
+        conditional = block / block.sum(1, keepdim=True)
+        torch.testing.assert_close(conditional, target)
+        torch.testing.assert_close(row_kl(block, target), -block.sum(1).log())
+
+
 @pytest.mark.parametrize("alpha", [0.0, 0.5, 1.0])
 @pytest.mark.parametrize("self_loops,lazy", [(False, False), (True, False), (False, True)])
 def test_reference_degrees_and_teacher_mask(batch, alpha, self_loops, lazy):
@@ -50,15 +80,15 @@ def test_reference_degrees_and_teacher_mask(batch, alpha, self_loops, lazy):
 
 def test_one_hop_identity_value_and_gradient(batch):
     z, y = batch
-    kl, _ = auxiliary(z, y, dict(mode="align", steps=[1]))
-    nll, _ = auxiliary(z, y, dict(mode="mass", steps=[1]))
+    kl, _ = auxiliary(z, y, {"mode": "align", "steps": [1]})
+    nll, _ = auxiliary(z, y, {"mode": "mass", "steps": [1]})
     torch.testing.assert_close(kl, nll)
     torch.testing.assert_close(torch.autograd.grad(kl, z)[0], torch.autograd.grad(nll, z)[0])
 
 
 def test_identical_teacher_gives_zero_alignment_and_gradient(batch):
     z, y = batch
-    loss, _ = auxiliary(z, y, dict(mode="align", gamma=1.0, alpha=0.5))
+    loss, _ = auxiliary(z, y, {"mode": "align", "gamma": 1.0, "alpha": 0.5})
     assert abs(loss.item()) < 1e-12
     assert torch.autograd.grad(loss, z)[0].abs().max() < 1e-12
 
@@ -83,17 +113,17 @@ def test_supcon_and_uniform_walk_are_distinct_controls(batch):
     scores = scores.masked_fill(torch.eye(len(z), dtype=torch.bool), -torch.inf)
     same = y[:, None] == y
     positive = same & scores.isfinite()
-    supcon, _ = auxiliary(z, y, dict(mode="supcon", epsilon=0.5))
+    supcon, _ = auxiliary(z, y, {"mode": "supcon", "epsilon": 0.5})
     torch.testing.assert_close(supcon, -scores.log_softmax(-1)[positive].mean())
     p = scores.softmax(-1)
     u = positive.to(z.dtype) / 3
-    uniform, _ = auxiliary(z, y, dict(mode="uniform", epsilon=0.5, steps=[2]))
+    uniform, _ = auxiliary(z, y, {"mode": "uniform", "epsilon": 0.5, "steps": [2]})
     torch.testing.assert_close(uniform, row_kl(p @ p, u @ u).mean())
 
 
 def test_multi_scale_conditional_kl_decomposition(batch):
     z, y = batch
-    cfg = dict(steps=[1, 3], weights=[0.2, 0.8])
+    cfg = {"steps": [1, 3], "weights": [0.2, 0.8]}
     kl, stats = auxiliary(z, y, dict(mode="align", **cfg))
     mass, _ = auxiliary(z, y, dict(mode="mass", **cfg))
     assert stats["t1/conditional_kl"].abs() < 1e-12
@@ -107,18 +137,18 @@ def test_direct_renormalizes_teacher_and_matches_one_hop(batch):
     teacher = teacher_transition(log_k, y[:, None] == y)
     target = (teacher @ teacher).fill_diagonal_(0)
     target = target / target.sum(-1, keepdim=True)
-    loss, _ = auxiliary(z, y, dict(mode="direct", steps=[2], epsilon=0.5))
+    loss, _ = auxiliary(z, y, {"mode": "direct", "steps": [2], "epsilon": 0.5})
     torch.testing.assert_close(loss, row_kl(p, target).mean())
 
 
 def test_direct_skips_pure_returns_and_singletons(batch):
     z, _ = batch
     y = torch.tensor([0, 0, 1, 1, 2, 2, 3, 4])
-    loss, stats = auxiliary(z, y, dict(mode="direct", steps=[2]))
+    loss, stats = auxiliary(z, y, {"mode": "direct", "steps": [2]})
     assert stats["t2/invalid_anchors"] == len(z)
     assert stats["no_valid_batch"] == 1
     assert loss == 0 and torch.autograd.grad(loss, z)[0].abs().max() == 0
-    _, stats = auxiliary(z, y, dict(mode="direct", steps=[2, 3]))
+    _, stats = auxiliary(z, y, {"mode": "direct", "steps": [2, 3]})
     assert stats["t3/valid_anchors"] == stats["valid_anchors"] == 6
 
 
@@ -139,7 +169,7 @@ def test_fragmented_identity_can_have_near_zero_alignment():
     z = math.sqrt(0.3) * torch.eye(64, 512, dtype=torch.float64)
     z[torch.arange(64), 64 + torch.arange(64) // 2] = math.sqrt(0.7)
     y = torch.arange(16).repeat_interleave(4)
-    loss, stats = auxiliary(z, y, dict(mode="align", epsilon=0.1, steps=[1, 2, 4]))
+    loss, stats = auxiliary(z, y, {"mode": "align", "epsilon": 0.1, "steps": [1, 2, 4]})
     assert loss.item() == pytest.approx(0.00011641062, abs=1e-9)
     assert stats["t4/self_mass"] > 0.999
     assert stats["t4/nonself_positive"] < 1e-4
@@ -148,7 +178,7 @@ def test_fragmented_identity_can_have_near_zero_alignment():
 @pytest.mark.parametrize("mode", sorted(MODES))
 def test_permutation_relabeling_and_gradient(batch, mode):
     z, y = batch
-    cfg = dict(mode=mode, steps=[1, 2, 3], epsilon=0.5)
+    cfg = {"mode": mode, "steps": [1, 2, 3], "epsilon": 0.5}
     perm = torch.tensor([3, 7, 1, 2, 0, 4, 6, 5])
     loss, stats = auxiliary(z, y, cfg)
     permuted, _ = auxiliary(z[perm], 9 - y[perm], cfg)
@@ -162,7 +192,7 @@ def test_permutation_relabeling_and_gradient(batch, mode):
 def test_degenerate_batches_under_autocast(labels):
     z = torch.ones(len(labels), 5, dtype=torch.bfloat16, requires_grad=True)
     with torch.autocast("cpu", dtype=torch.bfloat16):
-        loss, stats = auxiliary(z, torch.tensor(labels), dict(mode="align", epsilon=1e-5))
+        loss, stats = auxiliary(z, torch.tensor(labels), {"mode": "align", "epsilon": 1e-5})
     assert loss.dtype == torch.float32 and torch.isfinite(loss)
     assert stats["invalid_anchors"] == sum(labels.count(label) == 1 for label in labels)
     assert torch.isfinite(torch.autograd.grad(loss, z)[0]).all()
@@ -171,4 +201,4 @@ def test_degenerate_batches_under_autocast(labels):
 @pytest.mark.parametrize("steps,weights", [([], None), ([0], None), ([1, 2], [1]), ([1], [-1])])
 def test_reject_invalid_scales(steps, weights):
     with pytest.raises(ValueError):
-        scales(dict(steps=steps, weights=weights))
+        scales({"steps": steps, "weights": weights})
