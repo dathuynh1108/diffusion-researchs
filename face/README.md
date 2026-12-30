@@ -4,7 +4,12 @@ Can an encoder learn from relationships among images in a training batch and imp
 
 Here, diffusion means a Markov walk on a graph of image embeddings. The teacher graph uses the current embeddings with gradients detached, plus the training identity labels. It requires no separate teacher network.
 
-**Status** — A0–A7 are implemented. Tests, training, and benchmarks have yet to run. The commands below are for the experimental phase. The default settings are starting points.
+**Status** — The A0–A7 comparison and a longer five-method follow-up are complete on a DigiFace subset. The scheduled diffusion study is ready for a controlled trial.
+
+- [Inspect the results and vector diagnostics](reports/digiface/README.md)
+- [Preview or run Dynamic Diffusion Regularization](DYNAMIC.md)
+- [Reproduce the fixed 30- and 77-epoch evaluation](studies/README.md)
+- [Move private data and checkpoints to another machine](TRANSFER.md)
 
 ## Experiments
 
@@ -72,7 +77,70 @@ data/face/
 - **Split integrity.** Each person must appear in only one split. The loader checks identity directory names and hashes decoded RGB pixels. Audit aliases, near duplicates, and recompressed images separately.
 - **Preprocessing.** The loader converts each image to CHW format and scales pixels with `(pixel - 127.5) / 127.5`. Only training supports random horizontal flips. Setting `data.resize=true` resizes images without detecting or aligning faces.
 - **Batch composition.** [pilot.json](configs/pilot.json) samples P = 16 identities and K = 8 distinct images per identity on each rank. Training requires at least 16 identities with 8 or more images each. Both the sampler and classifier exclude identities with fewer than K images. The trainer records the counts in `run.json`. Reduce P or K for smaller datasets. Each evaluation split needs both genuine and impostor pairs.
-- **Split access.** Training reads only `train` and `val`. Evaluation with `--test` checks all three splits. Keep the dataset path and the contents of `train` and `val` unchanged when resuming or evaluating.
+- **Split access.** Training reads only `train` and `val`. Evaluation with `--test` checks all three splits. Keep the dataset path unchanged for resume. When evaluating downloaded checkpoints, use `--data-root data/face-pilot-v1` to point to the matching local copy. Evaluation verifies the training and validation fingerprints.
+
+### DigiFace pilot
+
+Obtain the first 72-image-per-identity archive from [Microsoft DigiFace-1M](https://github.com/microsoft/DigiFace1M) under its research agreement. Place `subjects_0-1999_72_imgs.zip` in `data/digiface1m/archives/`. The following preparation command checks the archive against the local pilot digest, checks for duplicate RGB images, and writes a split manifest. Run it only once per output directory.
+
+```powershell
+python -m face.prepare_digiface --seed 2026
+python -m face train --config face/configs/pilot.json --experiments A0 A5 --seeds 42 --device cuda --set data.root=data/face-pilot-v1 --set data.cache_rgb=true --set train.workers=0 --set train.batches_per_epoch=150 --set train.epochs=12 --output runs/first-shot
+python -m face evaluate runs/first-shot/A0/seed-42/best.pt runs/first-shot/A5/seed-42/best.pt --device cuda --output runs/first-shot/validation.json
+```
+
+The pilot samples 32 images for each of 1,400 training identities and 10 images for each of 300 validation and 300 test identities. Sampling is balanced across four consecutive blocks of 18 source indices. Each model draws 230,400 training examples with replacement across batches. Select checkpoints by validation EER from epoch 3 onward. Leave the test identities unused for model selection.
+
+`data.cache_rgb=true` retains the original decoded pixels in host memory, about 1.68 GiB per worker process for the pilot training and validation images. Flips still happen at sampling time. Use zero loader workers on Windows to avoid copying the cache to spawned processes. Caching is disabled by default.
+
+### Matched comparison
+
+The full comparison uses 30 epochs of 150 batches, the same split for every method, and training seeds 42, 43 and 44. Each trial covers 576,000 sample draws including the two shared ArcFace epochs. Every batch still contains 16 identities with 8 images each. The model starts from scratch. A0 is the unmodified ArcFace objective with the same encoder, sampler, augmentation, optimizer and learning-rate schedule used in the other seven trials.
+
+On an eight-GPU Linux host, start one independent process per method from the repository root. Prepare the DigiFace split first. Use a new output directory for every comparison.
+
+```bash
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 CUBLAS_WORKSPACE_CONFIG=:4096:8
+mkdir -p runs/matched/logs
+for i in {0..7}; do
+  CUDA_VISIBLE_DEVICES=$i python -u -m face.matched \
+    --worker "A$i" --seeds 42 43 44 --config face/configs/pilot.json \
+    --set data.root=data/face-pilot-v1 --set data.cache_rgb=true --set train.workers=0 \
+    --set train.batches_per_epoch=150 --set train.epochs=30 --output runs/matched \
+    > "runs/matched/logs/A$i.log" 2>&1 &
+done
+wait
+```
+
+The first three workers each train one seed through epoch 2 with the full 30-epoch cosine schedule. Every worker verifies that seed's checkpoint digest and restores the same encoder, classifier, momentum, AMP scaler and scheduler before epoch 3. Each trial records the shared digest in `run.json` and includes the two original warmup logs. This matches the initial state while allowing GPU computations after the branch to differ. The remaining 28 epochs run independently. Validation EER selects from epochs 3–30, with ties going to the earliest eligible epoch. Final-epoch validation metrics provide a separate check of learning progress.
+
+The primary comparison is test TAR at thresholds selected on validation for FAR 0.1%. Report the measured test FAR alongside it. Secondary operating points use FAR 0.01% and 0.001%. Compare changes within each seed. The A7 versus A5 comparison also changes the walk lengths, so isolate that factor in a separate matched-steps run before making a causal claim about transfer to one hop.
+
+### Longer ArcFace comparison
+
+The [benchmark plan](BENCHMARK_PLAN.md) separates the synthetic study, transfer to real evaluation sets and a reproduction of the original ArcFace setup.
+
+The long study runs A0, A3, A5v2, A6 and A7 for seeds 42, 43 and 44. It uses the same pilot training data, initialization procedure, batch shape and starting learning rate. Every trial starts from a fresh two-epoch ArcFace prefix for that seed, using the full 77-epoch cosine schedule from step one. The earlier 30-epoch schedule has already reached zero learning rate.
+
+Each path has 77 × 150 batches × 128 images, equal to 33 times the size of the 44,800-image training set. This approximates the image exposure of the CASIA experiment in [ArcFace, Table 1 and training details](https://openaccess.thecvf.com/content_CVPR_2019/papers/Deng_ArcFace_Additive_Angular_Margin_Loss_for_Deep_Face_Recognition_CVPR_2019_paper.pdf#page=5). Sampling repeats images across batches. The dataset, model, optimizer steps and learning-rate schedule differ from those in the paper.
+
+For hard teacher T and student S at each step, let M be the negative log of S's mass on the anchor's identity. A5v2 uses M + 10 × (KL(T ‖ S) − M). This keeps the A3 mass coefficient intact and upweights the conditional KL. The outer weight still ramps to 0.05. Compare A5v2 against A3 to measure the additional geometry term. A5v2 belongs to this separate study, so the original A0–A7 panel is unchanged.
+
+Launch from the repository root on a host with a shared output filesystem. Each worker claims ready trials using exclusive file creation. Use a new directory for each study and set the worker count to the available GPUs.
+
+```bash
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 CUBLAS_WORKSPACE_CONFIG=:4096:8
+workers=8
+mkdir -p runs/face-long/logs
+for ((i=0; i<workers; i++)); do
+  CUDA_VISIBLE_DEVICES=$i python -u -m face.long_study \
+    --worker "$i" --workers "$workers" --data-root data/face-pilot-v1 \
+    --output runs/face-long/results > "runs/face-long/logs/worker$i.log" 2>&1 &
+done
+wait
+```
+
+Compare the exact final `last.pt` snapshots at epochs 77 and 30 on the same untouched evaluation identities. Keep the original per-epoch validation curves separate from final calibration and testing. Report the measured test FAR alongside TAR and compare each candidate with the matching 77-epoch A0. Use the existing `face resume` command for an interrupted branch with a complete `last.pt` and unchanged configuration. Resume does not recreate an external archive or change the training horizon.
 
 ## Train and resume
 
