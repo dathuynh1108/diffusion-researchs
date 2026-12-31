@@ -1,0 +1,192 @@
+{
+  "source": "https://fei.edu.br/~cet/facedatabase.html",
+  "archive_sha256": [
+    "1d0b0ebe94278a5677edc450251f91450dadb821d9774edc111ad1be0e7475ed",
+    "993c2a48ac38c64824c619cbcdb0700598786aa2fa20a76f4b199457c8662e69",
+    "65d282b338001e4ece78944b751d5d78d94eddfacf2c734cf8530bcd6435e252",
+    "dd82ed2b475781dd4e829fb964923eb3a69e6f413f0e05ae694e65fce9fbe44f"
+  ],
+  "buffalo_sc_sha256": "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72",
+  "ordered_rgb_hashes_sha256": "6014e13ef7a72dc5c894efb8b8d0606b75c6e1141629d91e1c08f7390ca9ba48",
+  "order": "Numeric subject then view, 1-based files, 0-based arrays",
+  "embedding": "A0 seed 43 epoch 77, 112x112 ArcFace similarity alignment, RGB (x-127.5)/127.5",
+  "detector": "det_500m 640 top-1, RGB (x-127.5)/128, zero bottom padding before normalization",
+  "threshold": 0.5,
+  "geometry": [
+    "top score",
+    "(nose x - eye midpoint x) / eye distance, positive image right"
+  ],
+  "failure": "Score < threshold, both embedding and proxy are zero",
+  "device": "cuda",
+  "versions": {
+    "torch": "2.16.0.dev20261011+cu134",
+    "cuda": "13.4",
+    "onnxruntime": "1.32.0",
+    "opencv": "5.1.0",
+    "numpy": "2.5.3"
+  },
+  "shape": [
+    200,
+    14,
+    512
+  ],
+  "sha256": "ae8a7fb201e65821c153224e5d98a686a5cf304bc7e319c591ea38b428b4607b",
+  "geometry_sha256": "6dcfc05e77822914fc1d7bedcad135466753ceae87856b7a70d10750ab566616",
+  "total": {
+    "accepted": 2778,
+    "failed": 22,
+    "mean_confidence_accepted": 0.8438920974731445,
+    "proxy_q10_median_q90": [
+      -0.5385248899459839,
+      0.004018484614789486,
+      0.4731684476137162
+    ]
+  },
+  "complete_people": 178,
+  "views": {
+    "1": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.7967750430107117,
+      "proxy_q10_median_q90": [
+        -1.6289231538772584,
+        -1.0879105925559998,
+        -0.749100935459137
+      ]
+    },
+    "2": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.824268102645874,
+      "proxy_q10_median_q90": [
+        -0.6463832318782806,
+        -0.5055915713310242,
+        -0.38599738776683806
+      ]
+    },
+    "3": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.84053635597229,
+      "proxy_q10_median_q90": [
+        -0.42979474663734435,
+        -0.3120781183242798,
+        -0.22540531754493714
+      ]
+    },
+    "4": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.845885157585144,
+      "proxy_q10_median_q90": [
+        -0.32327534854412077,
+        -0.24501053243875504,
+        -0.16328502893447877
+      ]
+    },
+    "5": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.8534940481185913,
+      "proxy_q10_median_q90": [
+        -0.15080566853284835,
+        -0.09854668378829956,
+        -0.04665479436516763
+      ]
+    },
+    "6": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.8564403057098389,
+      "proxy_q10_median_q90": [
+        0.021465758420526986,
+        0.08179056271910667,
+        0.13787211775779723
+      ]
+    },
+    "7": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.8535000085830688,
+      "proxy_q10_median_q90": [
+        0.15415944159030914,
+        0.22162871062755585,
+        0.3113723039627075
+      ]
+    },
+    "8": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.8474471569061279,
+      "proxy_q10_median_q90": [
+        0.20266777276992798,
+        0.3115779012441635,
+        0.41140701472759245
+      ]
+    },
+    "9": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.8407533764839172,
+      "proxy_q10_median_q90": [
+        0.3048005193471909,
+        0.44352440536022186,
+        0.5775439977645874
+      ]
+    },
+    "10": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.8085418939590454,
+      "proxy_q10_median_q90": [
+        0.7650641024112701,
+        1.0127370357513428,
+        1.5897002577781676
+      ]
+    },
+    "11": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.8619387745857239,
+      "proxy_q10_median_q90": [
+        -0.02693728096783161,
+        0.017898917198181152,
+        0.059580069035291665
+      ]
+    },
+    "12": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.8726045489311218,
+      "proxy_q10_median_q90": [
+        -0.02922975793480873,
+        0.0034831409575417638,
+        0.047873355820775024
+      ]
+    },
+    "13": {
+      "accepted": 200,
+      "failed": 0,
+      "mean_confidence_accepted": 0.8601653575897217,
+      "proxy_q10_median_q90": [
+        -0.03888076096773147,
+        -0.0004840939218411222,
+        0.03677925392985344
+      ]
+    },
+    "14": {
+      "accepted": 178,
+      "failed": 22,
+      "mean_confidence_accepted": 0.8531584739685059,
+      "proxy_q10_median_q90": [
+        -0.04058003835380077,
+        -0.004009677213616669,
+        0.03502731025218965
+      ]
+    }
+  },
+  "encoder": "A0_frozen",
+  "detector_device": "CPU",
+  "checkpoint_sha256": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94",
+  "valid_crop_sha256": "66d6f69ecb3ff2a3a67f751dfacc4fa94fad8426edfd07d9950fa81f0ceedabb"
+}

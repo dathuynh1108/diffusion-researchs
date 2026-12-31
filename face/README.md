@@ -6,6 +6,7 @@ Here, diffusion means a Markov walk on a graph of image embeddings. The teacher 
 
 **Status** — Keep ArcFace for single-image verification. The training studies and short update trials found no reliable advantage from selecting examples with diffusion. A separate gallery study tests when additional views can improve verification and when to fall back to cosine.
 
+- [Multi-view geometry on CFP, FEI and Pointing’04](reviews/manifold/README.md) · [What the third hop measures](reviews/manifold/mechanism.md) · [Pose literature](reviews/manifold/literature.md)
 - [E3–E5 on density, diffusion distance and coverage](reviews/distance/README.md) · [Counterfactual verification](reviews/distance/decisions/README.md) · [Real-image transfer pilot](reviews/distance/real/README.md)
 - [Review, literature and research direction](reviews/README.md) · [Gallery coverage experiment](reviews/intervention/README.md) · [Conditional use of reference views](reviews/routing/README.md)
 - [Paired updates and short training trials](reviews/transfer/README.md)

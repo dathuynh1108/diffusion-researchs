@@ -1,0 +1,11 @@
+{
+  "people": 200,
+  "increasing_steps": 1785,
+  "steps": 1800,
+  "fully_ordered": 186,
+  "arc_length": 4.384399222868288,
+  "permutation_expectation": 6.0963690318715384,
+  "shorter": 200,
+  "ratio_of_means": 0.7191820573765876,
+  "end_distance": 0.842608701058523
+}
