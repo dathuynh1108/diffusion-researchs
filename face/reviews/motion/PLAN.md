@@ -1,0 +1,17 @@
+# Does the signed change of view correct verification errors?
+
+Written before scoring this new panel. An exploratory, frozen-encoder follow-up to [the earlier CFP result](../manifold/mechanism.md). Keep model training on hold.
+
+## Primary comparison
+
+- Sample 2,000 further MS1MV2 labels from the E5 permutation starting at zero-based position 3,520, with replacements from the next 240 labels for rows that fail duplicate screening. Keep 16 different crops per label. Split by row **before** checking pose support. First 500 for choosing the coefficient, next 500 for calibration, last 1,000 for testing. No claim about separation from pretraining, capture session or the actual people behind different nominal labels.
+- Each side gets eight images in sample order. Independently pick the two extreme signed nose offsets in that half among detections with confidence at least 0.5. Require at least two detections and distinct offsets on both sides. Publish exclusions and the count that span both signs with each endpoint at least 0.05 from zero in both halves. Offset is measured in interocular distances. Validate ordering on separate pose data. No angle labels are assumed here.
+- Use exactly the same two selected photos on each side for baseline and intervention. For unit embeddings in increasing offset order define $m=\mathrm{unit}(x_1+x_2)$ and $d=\mathrm{unit}(x_2-x_1)$. Score each pair of templates with $m_A^\top m_B+\lambda d_A^\top d_B$. Choose the **smallest** coefficient in 0, .01, .025, .05, .1, .2, .4 giving the most accepted genuine pairs at a 0.1% impostor budget on fit labels only. Zero means keep the mean.
+- Primary encoder is the frozen WebFace600K MobileFaceNet. The local frozen A0 is a stress test. For each score use a separate cutoff with the same policy on calibration labels. Accept strictly above the first excluded impostor, conservatively rejecting ties at the boundary. Test once with fixed cutoffs. Count distinct genuine and impostor comparisons once across the two rosters. Report gains, harms, actual false accepts and paired uncertainty. Also compare at the same test impostor budget as a **descriptive ROC** result. It is unavailable to a deployed verifier.
+- Report identification both ways and a label-free shortlist where the top two mean candidates are separated by less than .005. Report the observed baseline. Reversing search does not double the number of independent people.
+
+## Attribution checks
+
+Record difference alone, corresponding endpoints, an order-free absolute difference score tuned on the same grid, direction reversals and wrong-person directions with the original means fixed. Compare a shared linear predictor of the direction from the template and its geometry fitted on the fit partition only. Report a fixed coefficient .1 as a diagnostic even if the selected coefficient is zero. Check whether eight-photo pooling is a stronger use of the same image budget. Keep any additional probes visibly exploratory.
+
+Independently test prediction of unseen views on Pointing’04 across series and on FEI across ordinal views. Use the existing CFP panel as secondary evidence only. Do not assume that repeatability, a better margin, or success on a weak encoder establishes a useful teacher. Require a gain over normalized means at comparable false accepts on a strong encoder, evidence of dependence on correct ordering and person, and a separate session-controlled replication before considering a training intervention.
