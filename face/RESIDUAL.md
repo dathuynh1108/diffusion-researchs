@@ -46,3 +46,18 @@ All intervals are pointwise percentiles from 1,000 paired identity resamples wit
 As a diagnostic, apply both weighting rules to **the same frozen embeddings** of the 300 development identities. Enumerate all 45 eight-image subsets per person. Combine each pair's two directed weights because cosine distance is symmetric. Pool all subset occurrences and normalize each rule to unit mass across the panel. The reported shares measure how much weight goes to pairs in different filename blocks. Uniform weighting would put 37/45, or 82.22%, on those pairs.
 
 The total variation distance between the two pooled weight distributions is half their absolute difference summed over all pair occurrences. Zero means the rules give identical normalized weights. The audit uses the final embeddings and has no access to the sequence of training batches. It cannot attribute a verification gain to a particular rendering factor.
+
+## Recheck the endpoints and probe gradients
+
+Run these checks after the benchmark. They only read the saved models. Use the same device and evaluation data as the main scorers.
+
+```sh
+python -m face.studies.residual_check --root runs/face-residual-v1 --seed 42 --device cuda --output runs/face-residual-v1/paired_errors.json
+python -m face.studies.residual_probe --root runs/face-residual-v1 --seed 42 --device cuda --output runs/face-residual-v1/frozen.csv
+```
+
+The independent check re-extracts the embeddings, builds the upper triangle of cosine scores, finds the first rejected impostor at each threshold and interpolates EER from sorted scores. It checks the point estimates against `benchmark/metrics.csv` and counts changes on the same pairs. The two implementations share the image loader and trained model. They use different scoring code. The check does not recompute bootstrap intervals.
+
+The gradient probe uses 16 fixed training batches from a separate sampler with seed 509, no flips, FP32 and training-mode batch statistics. The epoch-2 and epoch-30 snapshots are disposable copies. The probe uses β = 0.4 even on the shared snapshot, where training used zero. The reported changes are counterfactuals before momentum and weight decay. The reference is the full ArcFace parameter gradient including the classifier. A relative clipped change is the norm of the difference between the two norm-5-clipped gradients divided by the norm of the clipped reference.
+
+Two additional controls are evaluated without fitting. **Degree** targets positives in proportion to their total incident affinity, excluding the anchor from the destination distribution. **Matched** distributes each identity's Residual weight among that identity's pairs in Cosine proportions. If the latter distribution is undefined for a group, Matched keeps its Residual weights. The CSV records the fallback count. Pair counts here combine directions and use at most 448 unordered pairs per batch. The training log instead counts up to 896 directed pairs.
