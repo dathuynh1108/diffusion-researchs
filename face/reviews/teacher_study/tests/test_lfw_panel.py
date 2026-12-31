@@ -2,9 +2,8 @@
 
 import numpy as np
 import pytest
+from face.reviews.teacher_study.analysis.lfw_panel import load
 from numpy.testing import assert_allclose, assert_array_equal
-
-from analysis.lfw_panel import load
 
 
 def _arrays():

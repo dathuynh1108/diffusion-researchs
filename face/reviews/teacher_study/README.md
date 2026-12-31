@@ -4,9 +4,9 @@
 
 **Tín hiệu riêng của teacher A5v2 gần như biến mất cuối lịch, trong khi embedding vẫn phân biệt được người.** Nó chiếm 59,70% loss phụ ở epoch 3 và chỉ 0,00639% ở epoch 77. Với phép chuyển một bước, phần KL bên trong đúng lớp bằng 0 ngay từ đầu do cách dựng teacher. Với nhiều bước, quá trình học khiến hướng cập nhật ngày càng giống A3. Chưa thấy lợi ích xác minh ổn định trên người mới từ các cách khuếch đại tín hiệu này.
 
-**Hướng có bằng chứng thực nghiệm tốt hơn là dạy mô hình nhận biết khi nào kho ảnh phụ có thể dẫn đến nhận nhầm.** Một ảnh có thể có nhiều láng giềng giống nó dù chủ ảnh không hề có trong kho. Khi chỉ một người của cặp khác danh tính có mặt, cả hai đầu vẫn có thể cùng bị kéo về người đó. Trên CFP, ở ngưỡng chuyển nhắm 0,1% FMR và kho phủ gần một nửa, dự đoán trạng thái hiện diện cho từng đầu rồi kết hợp với điểm chéo giảm số nhận nhầm so cosine, còn số nhận đúng trung bình gần bằng. So với điểm chéo dùng cùng ảnh phụ, có đánh đổi. Không nên suy rộng sang kho phủ đủ hoặc FMR 0,01%.
+**Hướng luận án đã kiểm chứng trên hai benchmark.** Học độ tin cậy của lân cận khi kho phụ không có nhãn và chỉ phủ một phần danh tính. Ở ngưỡng khóa từ CFP, trên hai nửa LFW bù nhau, số nhận nhầm giảm 72,87% và 72,31% so với điểm chéo dùng cùng kho. Hai phương pháp cùng giữ 7.308/7.320 lượt đúng. Khi khớp số nhận nhầm, TAR trên LFW bằng nhau. Trên CFP chính diện–nghiêng, giữ độ tin cậy liên tục có lợi so với cắt cứng. Mã lân cận tĩnh cạnh tranh được với bản khuếch tán.
 
-[Thí nghiệm chính và biểu đồ](AGREEMENT.md) · [Tổng quan bài báo](SOURCES.md) · [Kết quả huấn luyện thử](PILOT.md) · [Tái lập](REPRODUCE.md)
+[**Mô hình, đối chứng và phạm vi đóng góp**](STATE.md) · [Hệ số đã khóa](results/state/heads.json) · [Chấm một cặp](REPRODUCE.md#state) · [Thử nghiệm nhị phân trước đó](AGREEMENT.md) · [Tổng quan bài báo](SOURCES.md) · [Kết quả huấn luyện thử](PILOT.md)
 
 ## 1. Phạm vi và cách đọc bằng chứng
 
@@ -15,7 +15,7 @@
 | Loại bằng chứng | Nguồn | Giới hạn |
 |---|---|---|
 | Lịch sử huấn luyện và xác minh | Mã, cấu hình, CSV, JSON, README và kiểm thử tại commit trên | Kiểm lại các phép tính có đầu vào công khai. Không có đầy đủ checkpoint, trạng thái optimizer và dữ liệu gốc để tái huấn luyện các nhánh 77 epoch. |
-| Phép tính mới trên người thật | Cache số của benchmark CFP được phép nghiên cứu, hai encoder đóng băng, chỉ giữ số tổng hợp | [Pilot](PILOT.md) có giao thức riêng. Có dùng lại người giữa các phân tích. Chưa loại trừ trùng danh tính với pretraining. |
+| Phép tính mới trên người thật | Cache số của hai benchmark CFP và LFW được phép nghiên cứu, hai encoder đóng băng, chỉ giữ số tổng hợp | [Pilot](PILOT.md) có giao thức riêng. Có dùng lại người giữa các phân tích. Chưa loại trừ trùng danh tính với pretraining. |
 | Mệnh đề và phản ví dụ | Chứng minh dưới giả thiết chỉ rõ, kiểm thử CPU và mô phỏng đối chứng | Có thể bác bỏ một cách giải thích quá rộng. Chưa đủ xác lập tính mới học thuật hay hiệu quả thực địa. |
 | Tổng quan có mục tiêu | Tài liệu gốc, kỷ yếu, trang nhà xuất bản và bản thảo đến cuối tháng 12/2026 | Ưu tiên bài gần nhất với cơ chế và đối chứng. Không phải tổng quan hệ thống có bảo đảm thu đủ mọi bài. |
 
@@ -136,12 +136,14 @@ Một đề tài nhất quán có thể đi từ phân rã teacher tự sinh, qu
 | Giao thức thay độ phủ trong khi giữ nguyên cặp | Đã đo trần do cổng, thay đổi loạt lỗi do ngưỡng và lỗi một phía, nhiều phép chia, hai encoder | Nếu mất hiệu ứng sau loại ảnh gần trùng và tách phiên thì phạm vi chỉ còn là tính chất của bộ dữ liệu. |
 | Dạy ước lượng trạng thái kho làm tín hiệu phụ | Tín hiệu giảm lỗi một phía ở ngưỡng chuyển và khi ghép FA, có đối chứng tráo | Nếu điểm chéo hoặc đối chứng phi tuyến đạt cùng phân bố lỗi và TAR dưới cùng điều kiện, không có lợi ích phương pháp riêng. Nếu ứng dụng coi mọi FA ngang nhau thì giảm riêng một nhóm khi tổng cố định không tự tạo lợi ích. |
 
-**Quyết định hiện tại.** Giữ A0 cho bài toán một ảnh không có kho. Giữ H2 và bổ sung phía đăng ký làm mốc khi có kho. Chưa có lý do chạy lại 77 epoch chỉ để đổi $\beta$, thời gian khuếch tán hoặc băng thông. Phần tính toán cần tiếp theo là xác nhận trên người và phiên độc lập, vẫn có thể làm với encoder đóng băng. Cần tách chi phí truy vấn kho và yêu cầu giữ ảnh phụ khi so với phương án chỉ cần hai ảnh.
+**Quyết định sau thử nghiệm nhị phân.** Giữ A0 cho bài toán một ảnh không có kho. Giữ H2 và bổ sung phía đăng ký làm mốc khi có kho. Chưa có lý do chạy lại 77 epoch chỉ để đổi $\beta$, thời gian khuếch tán hoặc băng thông. Phần tính toán cần tiếp theo là xác nhận trên người và phiên độc lập, vẫn có thể làm với encoder đóng băng. Cần tách chi phí truy vấn kho và yêu cầu giữ ảnh phụ khi so với phương án chỉ cần hai ảnh.
 
 * Khóa trước một cấu hình và một mốc vận hành. So với cosine, bổ sung phía F, điểm chéo, tương tác phi tuyến, H2 và H3 ở cùng thông tin. Báo số nhận nhầm theo 0/1/2 người có mặt và theo hồ sơ, số TA mất, mức bất định theo người và trường hợp xấu nhất. Tách cặp do một danh tính tạo ra khỏi độ phủ toàn kho. Đổi phiên, số ảnh và số người ngoài. Không chọn tiếp hệ số trên CFP này.
 * Chỉ mở **nhánh đồ thị nhiều bước** khi thay H2 bằng H3 cải thiện so với cả tâm và đối chứng tráo cạnh bảo toàn bậc dưới ngân sách và ngưỡng chuyển. Nếu tương đương, giữ giải pháp đơn giản. Khoảng cách khuếch tán sẽ là một đối chứng riêng.
 * Chỉ mở **nhánh teacher một ảnh** khi lợi ích còn sau khi bỏ kho ở suy luận, vượt A3 và đối chứng thấy cùng ảnh, không chỉ tăng biên trên người học. Nếu ứng dụng không có kho, kết quả hiện diện ở trên chỉ có giá trị chẩn đoán cho bài toán đó.
 * Chỉ đáng thuê GPU cho backbone sau khi các kiểm tra độc lập vượt mốc tương ứng, khoảng bất định ghép cặp phù hợp với lợi ích tối thiểu đã chọn và chi phí chạy ngắn đo được cho thấy MPS không đáp ứng. Không có bằng chứng đó trong lượt này. Không thuê GPU và không tải dữ liệu lên dịch vụ ngoài.
+
+**Cập nhật sau lần khóa chuyển miền.** [Thí nghiệm trạng thái tham chiếu](STATE.md) đã hoàn thành phần so sánh chuyển miền CFP sang LFW, cùng phép thử ngược và đối chứng tách hiện diện, vùng tham chiếu và khuếch tán. Hai benchmark vẫn có thể trùng danh tính. Phần xác nhận khác phiên trên người không trùng và mục tiêu một ảnh không có kho vẫn để mở.
 
 ## 8. Bản đồ tài liệu
 

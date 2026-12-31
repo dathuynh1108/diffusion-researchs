@@ -1,6 +1,6 @@
 # Tái lập các bảng kết quả
 
-Các lệnh dưới đây chạy trong cùng một phiên Bash hoặc Zsh, bắt đầu tại thư mục gốc của kho có `face/reviews/teacher_study`. Phạm vi là các phép tính trên đặc trưng CFP đã có và các kiểm thử đi kèm. Các báo cáo huấn luyện DigiFace có sẵn trong kho là nguồn đối chiếu riêng.
+Các lệnh dưới đây chạy trong cùng một phiên Bash hoặc Zsh, bắt đầu tại thư mục gốc của kho có `face/reviews/teacher_study`. Các phép tính dùng đặc trưng CFP đã có, riêng [mục 11](#state) dùng thêm LFW. Các báo cáo huấn luyện DigiFace có sẵn trong kho là nguồn đối chiếu riêng.
 
 ## 1. Môi trường và kiểm tra không cần dữ liệu CFP
 
@@ -187,6 +187,48 @@ Từ gốc kho, lệnh sau không cần cache.
 python -m pytest -q -p no:cacheprovider face/tests face/reviews/teacher_study/tests
 ~~~
 
-Trên môi trường nêu trên, 750 kiểm thử đạt, gồm 630 kiểm thử có trước và 120 kiểm thử bổ sung. Có 14 cảnh báo ngừng hỗ trợ TorchScript từ kiểm thử pipeline hiện hữu. Mã bổ sung cần SciPy. Không dùng kết quả trên đầu tuyến tính để xác nhận huấn luyện lại backbone.
+Trên môi trường nêu trên, 811 kiểm thử đạt, gồm 630 kiểm thử có trước, 120 kiểm thử của giai đoạn CFP và 61 kiểm thử bổ sung cho chuyển miền. Có 14 cảnh báo ngừng hỗ trợ TorchScript từ kiểm thử pipeline hiện hữu. Mã bổ sung cần SciPy. Không dùng kết quả trên đầu tuyến tính để xác nhận huấn luyện lại backbone.
 
-Đã chạy lại các phép tính trong 53 bảng tổng hợp. Ở lượt so đầu tiên, 48 trong 49 bảng trước thử nghiệm bỏ người trùng từng byte sau thống nhất xuống dòng. Riêng `screen/learn_teacher.csv` có sai số tối đa $6{,}39\cdot10^{-16}$ ở số thực, không có khác biệt số đếm. Hai bảng học bỏ người và đồng thuận khớp khi chạy lại. Với bảng đổi ngưỡng đã tính lại, 1.440 hàng khớp ở mọi cột cũ sau khi bổ sung hai cột FA một phía. Bảng chênh lệch tái tạo từ các hàng đó được kiểm tra trong `tests/test_budget.py`. Các thử nghiệm chỉ sử dụng vector benchmark CFP đã có sẵn tại máy, không có dữ liệu cá nhân trong đầu ra Git.
+Đã chạy lại các phép tính trong 53 bảng tổng hợp. Ở lượt so đầu tiên, 48 trong 49 bảng trước thử nghiệm bỏ người trùng từng byte sau thống nhất xuống dòng. Riêng `screen/learn_teacher.csv` có sai số tối đa $6{,}39\cdot10^{-16}$ ở số thực, không có khác biệt số đếm. Hai bảng học bỏ người và đồng thuận khớp khi chạy lại. Với bảng đổi ngưỡng đã tính lại, 1.440 hàng khớp ở mọi cột cũ sau khi bổ sung hai cột FA một phía. Bảng chênh lệch tái tạo từ các hàng đó được kiểm tra trong `tests/test_budget.py`. Các thử nghiệm ở mục 1–10 chỉ sử dụng vector benchmark CFP đã có sẵn tại máy, không có dữ liệu cá nhân trong đầu ra Git.
+
+<a id="state"></a>
+
+## 11. Mô hình trạng thái và chuyển miền
+
+Dùng môi trường, biến `CACHE`, `OUT` và thư mục làm việc ở mục 1–3. Đặt `LFW` là đường dẫn tuyệt đối tới bộ đặc trưng LFW được phép nghiên cứu. Thư mục `paired` bên dưới có 70 khối `block-*.npz`. Dùng `allow_pickle=False` với bốn mảng `labels`, `slots`, `cnn`, `vit`. Nhãn số chỉ có nghĩa trong từng bộ. Vị trí trong mỗi người liên tiếp từ 0 đến tối đa 3. Hai mảng vector cùng thứ tự, mỗi hàng 512 số thực, bộ nạp chuẩn hóa L2. Kiểm kê 8.938 hàng của 5.747 người với 4.067/779/291/610 người có lần lượt 1/2/3/4 vị trí sau giới hạn bốn ảnh. Bộ nạp dùng chung thứ tự người và ảnh cho hai encoder.
+
+Manifest cục bộ của CFP và LFW ghi cùng danh sách bốn dấu kiểm trọng số. Kiểm tra trùng vector chính xác không thấy bản sao giữa hai bộ. Điều này không loại trừ trùng người hay ảnh gần trùng. Không phát hành ảnh, vector, mã người hoặc điểm từng cặp. Các tệp JSON chứa hệ số logistic và ngưỡng tổng hợp. Người không có cache có thể kiểm tra toàn bộ bảng bằng pytest, dựng lại hình và gọi hàm chấm trên vector đơn vị có cùng hệ tọa độ.
+
+~~~bash
+shasum -a 256 -c results/state.sha256
+python -m analysis.state_trial "$CACHE" "$OUT/state"
+python -m analysis.state_freeze "$CACHE" "$OUT/state/heads.json"
+cmp results/state/heads.json "$OUT/state/heads.json"
+python -m analysis.state_transfer "$LFW" results/state/heads.json "$OUT/state"
+python -m analysis.state_reverse "$CACHE" "$LFW" results/state/heads.json "$OUT/state"
+python -m analysis.state_repeat "$LFW" results/state/heads.json "$OUT/state"
+MPLBACKEND=Agg python -m analysis.plot_state
+~~~
+
+`state_trial` tạo 17.280 hàng CFP phát triển. `state_freeze` học lại hệ số, so với [bản đã khóa](results/state/heads.json) trên cùng môi trường. Khi dùng nền tảng khác, số thực có thể khác ở chữ số cuối. `state_transfer` luôn dùng hệ số đã khóa cho sáu bảng của lần chuyển miền chính. `state_reverse` học lại trên LFW, chạy chiều ngược, thêm ba đối chứng hậu kiểm cho chiều chính và lưu `reverse_heads.json`. `state_repeat` kiểm tra 10 cách hoán vị, kể cả seed chính. Lệnh cuối chỉ dùng số đếm đã công bố, ghi hình `state.png`.
+
+`fixed` trong cột `rule` là ngưỡng khóa, `roc` dùng nhãn đánh giá để khớp trần FA, `equal_tar` đặt lại cả hai ngưỡng để khớp số TA thực của điểm chéo ở ngưỡng đã khóa. Hai luật đầu nhận khi lớn hơn ngưỡng, luật sau nhận cả điểm bằng ngưỡng. Các cột số `fixed` và `lost` đếm cặp thật sửa và mất so với `cross` ở cùng luật. `fa0/1/2` phân theo số người có mặt. Chênh lệch ghép cặp luôn là phương pháp chính trừ đối chứng. `tar_pp` dùng điểm phần trăm, `far_ppm` là chênh trên một triệu phép so khác người. Khi lấy mẫu lại, số dư TA có thể do nhiều bản sao của cùng người trong một lần rút. Các mốc đối chiếu và giả định ở [STATE.md](STATE.md).
+
+### Chấm một cặp với mô hình đã khóa
+
+Đầu vào `x`, `y` có dạng `(512,)`, `refs` có dạng `(m,512)`. Cả ba đã chuẩn hóa. Kho trong thí nghiệm có nhiều hơn 30 ảnh. Dùng đúng hệ số của encoder sinh ra các vector và không đưa ảnh đang so khớp vào kho. Hàm bên dưới trả về điểm thực và quyết định theo ngưỡng nghiên cứu, không phải xác suất cùng người.
+
+~~~python
+import json
+from pathlib import Path
+from analysis.state_model import verify
+
+heads = json.loads(Path("results/state/heads.json").read_text())
+
+def verify_pair(x, y, refs, encoder):
+    head = heads[encoder]  # "cnn" or "vit"
+    score = verify(x, y, refs, head)
+    return score, score > head["thresholds"]["1000"]["diffuse_bounded"]
+~~~
+
+`verify` dựng lại đồ thị để kiểm tra độc lập từng cặp. `predict` trong cùng mô-đun dùng chung đồ thị cho cả lô và trả thêm các đối chứng. Các phép thử dùng NumPy/SciPy trên CPU, không cần thuê GPU.

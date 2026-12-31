@@ -4,10 +4,9 @@ import json
 
 import numpy as np
 import pytest
+from face.reviews.teacher_study.analysis.cfp import unit
+from face.reviews.teacher_study.analysis.link_teacher import fit, predict
 from numpy.testing import assert_allclose
-
-from analysis.cfp import unit
-from analysis.link_teacher import fit, predict
 
 
 def _batches():

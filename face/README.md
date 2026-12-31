@@ -1,6 +1,6 @@
 # ArcFace with graph diffusion
 
-**[Teacher and gallery study](reviews/teacher_study/README.md)** — By epoch 77 the conditional term accounts for 0.00639% of the auxiliary loss. On CFP, estimating whether each person has reference images changes which impostor pairs are accepted. [Training probes](reviews/teacher_study/PILOT.md) · [Coverage experiment](reviews/teacher_study/AGREEMENT.md) · [Reproduce](reviews/teacher_study/REPRODUCE.md)
+**[Teacher and gallery study](reviews/teacher_study/README.md)** — By epoch 77 the conditional term accounts for 0.00639% of the auxiliary loss. On a custom LFW protocol with half the identities represented, a verifier frozen on CFP reduced false matches by 72–73% versus cross scoring at separately fixed thresholds. Both accepted the same genuine pairs. Static reference codes remained competitive. [Transfer results and limitations](reviews/teacher_study/STATE.md) · [Frozen heads](reviews/teacher_study/results/state/heads.json) · [Training probes](reviews/teacher_study/PILOT.md) · [Coverage experiment](reviews/teacher_study/AGREEMENT.md) · [Reproduce](reviews/teacher_study/REPRODUCE.md)
 
 Can an encoder learn from relationships among images in a training batch and improve cosine verification for **identities unseen during training**?
 
