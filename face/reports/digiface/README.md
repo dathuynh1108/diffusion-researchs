@@ -1,5 +1,7 @@
 # Does graph supervision add information beyond ArcFace?
 
+**Mechanism review.** [The combined audit](../../reviews/README.md) checks the math, training logs and reference dependence. [Paired encoder updates](../../reviews/transfer/README.md) test training transfer. [Conditional gallery use](../../reviews/routing/README.md) measures a separate inference setting.
+
 **Matched cosine study.** [E1 and E2](connectivity/README.md) compare indirect paths with observed cosine on the same triples. A weighted centroid beat the three-hop score in all 25 panels with additional views of both people. A separate crossover exposed sensitivity to which person had reference images.
 
 **Long positive weighting study.** [The 77-epoch comparison](positive77/README.md) includes a stationary control and a shared positive reference. On 1,000 reserved test identities, the extra genuine similarity came with a higher impostor cutoff. No method cleared the planned criterion against ArcFace.

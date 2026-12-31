@@ -106,6 +106,6 @@ python -m face.studies.connectivity_swap
 python face/reports/digiface/connectivity/plot.py
 ```
 
-Inference used one local RTX 5070, batch size 128, float32 inputs and outputs with cuDNN TF32 permitted. Matched scoring used float64 on CPU. The private cache lives under `runs/face-connectivity-v1`. Preparation checked 120,800 distinct decoded images and 7,000 source identities across the inventories. The final DigiFace archive with subjects 8000–9999 remains unused.
+Inference used one local RTX 5070, batch size 128, float32 inputs and outputs with cuDNN TF32 permitted. Matched scoring used float64 on CPU. The private cache lives under `runs/face-connectivity-v1`. Preparation checked 120,800 distinct decoded images and 7,000 source identities across the inventories. Subjects 8000–9999 were unused in E1/E2. A [later verification experiment](../../../reviews/ROUTING_REPLICATION.md) reserved subjects 8000–9599 for a separate fixed protocol.
 
 A second run reproduced the six primary CSVs byte for byte. An independent dense-matrix implementation reproduced the nearest and bracket results for cosine, common neighbors and H2–H4, plus the nearest weighted-centroid score. Independent scoring reproduced the unfiltered acceptance counts for direct cosine, H3 and the weighted centroid in both galleries. These checks test implementation consistency. Replication on another encoder and real imagery remains open.

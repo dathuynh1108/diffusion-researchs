@@ -1,0 +1,21 @@
+{
+  "shape": [
+    1000,
+    20,
+    512
+  ],
+  "dtype": "float32",
+  "ordered_rgb_sha256": "513adbd117142f4ea0c1c19cd71f6e8960c67c029fe578cb8f1d258e57590ced",
+  "sha256": "c11c8f068d9f529b37e389caf557f24fdf43a745b2b24436722aaf55d966429b",
+  "source_sha256": "0e0edb4f8ff7ddeced29aa3e1e734c62cc097b7a1f63eacbac09aa75f3fba989",
+  "checkpoint_sha256": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94",
+  "prior_split_seed": 2027,
+  "view_seed": 2029,
+  "panel_seed": 9941,
+  "identities_checked": 8000,
+  "unique_images_checked": 140800,
+  "device": "NVIDIA GeForce RTX 5070",
+  "torch": "2.16.0.dev20261011+cu134",
+  "numpy": "2.5.3",
+  "calibration_sha256": "5b73e36ee5d6a99f24599fbba9a8f04dd6951233221e10e6a2ef55dc31710e00"
+}

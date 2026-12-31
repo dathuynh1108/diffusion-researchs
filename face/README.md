@@ -4,8 +4,10 @@ Can an encoder learn from relationships among images in a training batch and imp
 
 Here, diffusion means a Markov walk on a graph of image embeddings. The teacher graph uses the current embeddings with gradients detached, plus the training identity labels. It requires no separate teacher network.
 
-**Status** — Five positive weighting arms completed 77 epochs on DigiFace. No method reliably improved on ArcFace on the reserved evaluation panel at this seed. The separate scheduled diffusion study remains untrained.
+**Status** — Keep ArcFace for single-image verification. The training studies and short update trials found no reliable advantage from selecting examples with diffusion. A separate gallery study tests when additional views can improve verification and when to fall back to cosine.
 
+- [Review, literature and research direction](reviews/README.md) · [Gallery coverage experiment](reviews/intervention/README.md) · [Conditional use of reference views](reviews/routing/README.md)
+- [Paired updates and short training trials](reviews/transfer/README.md)
 - [E1 and E2 on frozen embeddings](reports/digiface/connectivity/README.md) · [Matched cosine protocol](CONNECTIVITY.md)
 - [77-epoch results and score analysis](reports/digiface/positive77/README.md) · [Protocol](POSITIVE77.md) · [Literature review](POSITIVE_LITERATURE.md)
 - [Compare residual diffusion with a cosine-only control](reports/digiface/residual/README.md) · [Reproduce the experiment](RESIDUAL.md)

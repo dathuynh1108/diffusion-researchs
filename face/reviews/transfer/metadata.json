@@ -1,0 +1,20 @@
+{
+  "snapshots": {
+    "2": "e611fa3c038b5a2f77f6306717b22465777c86f776e20a17c40ab6930fd27559",
+    "30": "445535793eb7f9d1631e31d06a782c48ee56a0392899645b0f5fc94575f57795",
+    "77": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94"
+  },
+  "seed": 7513,
+  "episodes": 18,
+  "lr": 0.01,
+  "auxiliary_ratio": 0.1,
+  "device": "NVIDIA GeForce RTX 5070",
+  "torch": "2.16.0.dev20261011+cu134",
+  "numpy": "2.5.3",
+  "tf32": false,
+  "peak_allocated": 9206630912,
+  "splits": {
+    "train": "08c9a6ab5a4005bfecf6afed34a52eaa5536d8501610eca84e9841cb33b7e732",
+    "val": "1bd773c2949571fd5cf6fefc933f574c2f4e251a2f13df3ab7c2c2acb3ea7a9f"
+  }
+}
