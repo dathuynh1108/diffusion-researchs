@@ -1,0 +1,10 @@
+# Exploratory accumulation check
+
+Test whether the [one-update probe](TRANSFER_PLAN.md) misses small effects that accumulate. Use the historical seed 43 ArcFace endpoint of the 30-epoch pilot. This is a restart at a fixed low learning rate. The original schedule has ended. It does not extend the 77-epoch experiment.
+
+- Freeze the ten teachers or controls in the one-step design before training. Shuffle 16 distinct training identities at each step. Randomize views per person without replacement for eight endpoints and two disjoint reference sets of eight images each. A person or image can recur across steps. Use NumPy default_rng(9287), no flips. Use the same indices and teacher choices in every branch for the corresponding method.
+- Restore the same model, classifier, batch normalization and saved optimizer state before each branch. Run **60 consecutive SGD updates** at LR 0.001 with the same auxiliary gradient ratio 0.1 before joint clipping at 5. Repeat the plain ArcFace branch last to measure replay error. Keep all arms. No best-step selection, repeats for model selection or hyperparameter sweep.
+- Partition the 300 original development identities using default_rng(9288). Use the first 150 for calibration and the remaining 150 for evaluation, all ten views each. Evaluate only plain cosine at initialization and the end of each branch. Target FAR 0.1% separately per branch. Report TAR and actual FAR as well as a secondary same-budget ROC comparison using the evaluation scores. The latter is a ranking diagnostic with no deployed threshold.
+- Use 2,000 paired identity bootstrap draws (seed 9289) with recalibration and include differences against A0, direct hard selection, weighted centroid and the rewired control. The intervals are descriptive and conditional on this encoder, update stream and development data. Treat a gain over only one comparator or one operating point as insufficient for a longer campaign.
+
+The two development studies reuse people. Neither provides a new test estimate. The gallery intervention on disjoint people evaluates a different question and uses no student from this check.
