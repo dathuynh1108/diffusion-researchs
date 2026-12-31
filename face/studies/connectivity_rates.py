@@ -41,11 +41,14 @@ def _calibrate(tails, impostors):
 class RateCheck:
     """Stream one gallery condition, keeping only calibration tails and test counts."""
 
-    def __init__(self):
+    def __init__(self, methods=METHODS):
+        self._methods = tuple(methods)
+        if not self._methods or len(set(self._methods)) != len(self._methods):
+            raise ValueError("Expected distinct scoring methods")
         self._next = 0
-        self._tails = {method: [] for method in METHODS}
+        self._tails = {method: [] for method in self._methods}
         self._cutoffs = {}
-        self._counts = {method: Counter() for method in METHODS}
+        self._counts = {method: Counter() for method in self._methods}
         self._sizes = None
 
     def add(self, panel: int, scores: dict[str, np.ndarray], labels: np.ndarray):
@@ -59,7 +62,7 @@ class RateCheck:
         sizes = (int(positive.sum()), int(negative.sum()))
         if not all(sizes) or (self._sizes is not None and sizes != self._sizes):
             raise ValueError("Panels must have equal, nonzero genuine and impostor counts")
-        for key in METHODS:
+        for key in self._methods:
             if key not in scores or scores[key].shape != positive.shape:
                 raise ValueError(f"Missing or malformed score matrix for {key}")
             finite = np.isfinite(scores[key])
@@ -68,7 +71,7 @@ class RateCheck:
                 raise ValueError(f"Non-finite score in {key}")
         self._sizes = sizes
         total_negatives = CALIBRATION * sizes[1]
-        for key in METHODS:
+        for key in self._methods:
             matrix = scores[key]
             impostor = matrix[negative]
             if panel < CALIBRATION:

@@ -82,10 +82,14 @@ def _external(data, ids, pixels):
 
 
 def _fresh(archive, ids, pixels):
-    require(_digest(archive) == ARCHIVE_SHA256, "Changed DigiFace part 4 archive")
+    return read_views(archive, ids, pixels, FRESH, ARCHIVE_SHA256)
+
+
+def read_views(archive, ids, pixels, subjects, digest):
+    require(_digest(archive) == digest, "Changed DigiFace archive")
     panel = _Panel()
     with zipfile.ZipFile(archive) as z:
-        for subject in FRESH:
+        for subject in subjects:
             require(str(subject) not in ids, "Repeated subject")
             ids.add(str(subject))
             for index in indices(subject, range(72), 3):
