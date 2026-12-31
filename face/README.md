@@ -6,6 +6,7 @@ Here, diffusion means a Markov walk on a graph of image embeddings. The teacher 
 
 **Status** — The A0–A7 comparison, a longer five-method follow-up and a single-seed residual weighting pilot are complete on a DigiFace subset. The separate scheduled diffusion study is ready for a controlled trial.
 
+- [77-epoch positive weighting protocol](POSITIVE77.md) · [Literature review](POSITIVE_LITERATURE.md)
 - [Compare residual diffusion with a cosine-only control](reports/digiface/residual/README.md) · [Reproduce the experiment](RESIDUAL.md)
 - [Inspect the results and vector diagnostics](reports/digiface/README.md)
 - [Preview or run Dynamic Diffusion Regularization](DYNAMIC.md)
