@@ -1,0 +1,124 @@
+{
+  "holdout": {
+    "role": "test_only",
+    "source_sha256": "c07d6444e940ed3a1f59917195951acb1e5a4e7d55a8324382ef700876749e5f",
+    "checkpoint_sha256": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94",
+    "mbf_weights_sha256": "9cc6e4a75f0e2bf0b1aed94578f144d15175f357bdc05e815e5c4a02b319eb4f",
+    "buffalo_sc_sha256": "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72",
+    "sampling_seed": 7301,
+    "permutation_range": [
+      8000,
+      12000
+    ],
+    "reserve_range": [
+      12000,
+      12480
+    ],
+    "sampled_ids": 4000,
+    "views_per_id": 16,
+    "unique_images": 64000,
+    "prior_ordered_rgb_sha256": [
+      "5cf215ecb744c45f3af027f883f523f99a7fd7417d5050dfbb7a4be6a7368f10",
+      "5f6069d528875a40a9c6e0067b79f430b766d70a74a96bf9a3c9c9df37820e19"
+    ],
+    "cross_panel_exact_rgb_overlap": 0,
+    "ordered_rgb_sha256": "b006bdde69c5d054328c65bb3fa21c4abadd25bb106ffc07b5fc10630a205400",
+    "eligible_ids": 76229,
+    "skipped": {
+      "exact": 98,
+      "near": 9520,
+      "flat": 0,
+      "exhausted": 104
+    },
+    "prior_exact_skips_included_in_exact": 3,
+    "selection": "Eligible labels have >=20 images. Fill incomplete rows in place using the next test reserve. Exclude exact decoded RGB from both previous panels and the current draw. Within each row exclude flat or NCC >0.95 grayscale 16x16 views.",
+    "geometry": "SCRFD-500M score >=0.5 and signed offset in eye distances. Centered RGB on 160x160 black. Both values zero on failure.",
+    "accepted": 63821,
+    "failed": 179,
+    "a0": "A0_frozen epoch 77 seed 43 CUDA batch 128",
+    "mbf": "w600k_mbf CPU batch 16",
+    "versions": {
+      "torch": "2.16.0.dev20261011+cu134",
+      "numpy": "2.5.3",
+      "pillow": "12.3.0",
+      "onnxruntime": "1.32.0"
+    },
+    "geometry_sha256": "31f1bb69d29a74a4f906b32fd1415a0dbfc760b6b87694356f3be7196757d02f",
+    "mbf_sha256": "c2497beda1531cb9d94e9ecf86a935ba4a545a8ac831fd2e5c1195cac2f097a4",
+    "a0_sha256": "040e0821536662834db0472620f57d966cc56eb1a74d3ad7b815154c595e69e9"
+  },
+  "support": {
+    "fit": {
+      "total": 2000,
+      "kept": 2000,
+      "bracket_zero": 1948,
+      "median_range": 0.3866135887801647,
+      "probes": {
+        "turned": {
+          "median_absolute_offset": 0.26627692580223083,
+          "bracketed": 634,
+          "large": 792
+        },
+        "first": {
+          "median_absolute_offset": 0.08042948320508003,
+          "bracketed": 1541,
+          "large": 136
+        },
+        "front": {
+          "median_absolute_offset": 0.010482683777809143,
+          "bracketed": 1945,
+          "large": 0
+        }
+      }
+    },
+    "cal": {
+      "total": 2000,
+      "kept": 2000,
+      "bracket_zero": 1936,
+      "median_range": 0.38036659732460976,
+      "probes": {
+        "turned": {
+          "median_absolute_offset": 0.25458191335201263,
+          "bracketed": 629,
+          "large": 737
+        },
+        "first": {
+          "median_absolute_offset": 0.07438018918037415,
+          "bracketed": 1561,
+          "large": 125
+        },
+        "front": {
+          "median_absolute_offset": 0.010276900604367256,
+          "bracketed": 1937,
+          "large": 0
+        }
+      }
+    },
+    "test": {
+      "total": 4000,
+      "kept": 3999,
+      "bracket_zero": 3890,
+      "median_range": 0.39003635942935944,
+      "probes": {
+        "turned": {
+          "median_absolute_offset": 0.2615674138069153,
+          "bracketed": 1364,
+          "large": 1537
+        },
+        "first": {
+          "median_absolute_offset": 0.07697033882141113,
+          "bracketed": 3106,
+          "large": 262
+        },
+        "front": {
+          "median_absolute_offset": 0.011102299205958843,
+          "bracketed": 3874,
+          "large": 0
+        }
+      }
+    }
+  },
+  "device": "cuda",
+  "torch": "2.16.0.dev20261011+cu134",
+  "numpy": "2.5.3"
+}

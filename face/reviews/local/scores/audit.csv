@@ -1,0 +1,5 @@
+model,split,equivalence_error,outside_weight_fraction
+mbf,cal,1.9984014443252818e-15,0.0
+mbf,test,2.886579864025407e-15,0.0
+a0,cal,2.55351295663786e-15,0.0
+a0,test,2.4424906541753444e-15,0.0
