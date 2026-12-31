@@ -1,5 +1,7 @@
 # Does graph supervision add information beyond ArcFace?
 
+**Residual weighting pilot.** In [three matched 30-epoch runs](residual/README.md), both weighting rules improved test TAR over the local ArcFace baseline. The finite walk did not establish an advantage over the cosine-only control at this seed. The [audit](residual/AUDIT.md) covers the prior A0–A7 evidence, data integrity and alternative explanations.
+
 **Attribution study.** [All eight methods at the same 30-epoch endpoint](ATTRIBUTION.md) compares target weighting and hop count, controls for multiple comparisons and measures how closely simple alternatives reproduce the projection gradients.
 
 **Follow-up.** [Paired errors and frozen graph interventions](DEEP_INSPECTION.md) test whether the teacher fixes the same pairs across seeds, whether walks leave and return, and how harder class neighborhoods change the gradients.

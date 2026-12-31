@@ -4,8 +4,9 @@ Can an encoder learn from relationships among images in a training batch and imp
 
 Here, diffusion means a Markov walk on a graph of image embeddings. The teacher graph uses the current embeddings with gradients detached, plus the training identity labels. It requires no separate teacher network.
 
-**Status** — The A0–A7 comparison and a longer five-method follow-up are complete on a DigiFace subset. The scheduled diffusion study is ready for a controlled trial.
+**Status** — The A0–A7 comparison, a longer five-method follow-up and a single-seed residual weighting pilot are complete on a DigiFace subset. The separate scheduled diffusion study is ready for a controlled trial.
 
+- [Compare residual diffusion with a cosine-only control](reports/digiface/residual/README.md) · [Reproduce the experiment](RESIDUAL.md)
 - [Inspect the results and vector diagnostics](reports/digiface/README.md)
 - [Preview or run Dynamic Diffusion Regularization](DYNAMIC.md)
 - [Reproduce the fixed 30- and 77-epoch evaluation](studies/README.md)
