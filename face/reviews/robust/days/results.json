@@ -1,0 +1,466 @@
+{
+  "archive": "237c0bd75bd5454b53c8c5b1cacccd73813e8e0475907a0624cdc547dd085482",
+  "versions": {
+    "torch": "2.16.0.dev20261011+cu134",
+    "opencv": "5.1.0",
+    "ort": "1.32.0",
+    "numpy": "2.5.3"
+  },
+  "models": {
+    "MBF": "9cc6e4a75f0e2bf0b1aed94578f144d15175f357bdc05e815e5c4a02b319eb4f",
+    "A0": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94"
+  },
+  "people": 15,
+  "probes": 414,
+  "impostors": 5796,
+  "median_absolute_enrollment_angles": [
+    4.237975106081464,
+    29.725579160937453
+  ],
+  "bootstrap_draws": 2000,
+  "pair_draws": 100,
+  "MBF": {
+    "fixed": {
+      "mean": {
+        "cutoff": 0.220787836767221,
+        "fa": 57,
+        "ta": 414,
+        "tar": 1.0,
+        "macro_tar": 1.0,
+        "rank1": 1.0,
+        "margin": 0.5584766953704521,
+        "fixed_template_auc": 1.0
+      },
+      "mean_c": {
+        "cutoff": 0.1512589349571386,
+        "fa": 57,
+        "ta": 414,
+        "tar": 1.0,
+        "macro_tar": 1.0,
+        "rank1": 1.0,
+        "margin": 0.5592276650557776,
+        "fixed_template_auc": 1.0
+      },
+      "mean_axis": {
+        "cutoff": 0.2225708367678312,
+        "fa": 57,
+        "ta": 414,
+        "tar": 1.0,
+        "macro_tar": 1.0,
+        "rank1": 1.0,
+        "margin": 0.5641062048760991,
+        "fixed_template_auc": 1.0
+      },
+      "full": {
+        "cutoff": 0.15507883948102028,
+        "fa": 57,
+        "ta": 414,
+        "tar": 1.0,
+        "macro_tar": 1.0,
+        "rank1": 1.0,
+        "margin": 0.5649139683118938,
+        "fixed_template_auc": 1.0
+      }
+    },
+    "paired": {
+      "mean_c_vs_mean": {
+        "gained": 0,
+        "lost": 0,
+        "tar": {
+          "delta": 0.0,
+          "people_up": 0,
+          "people_down": 0,
+          "bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "rank1": {
+          "delta": 0.0,
+          "people_up": 0,
+          "people_down": 0,
+          "bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "margin": {
+          "delta": 0.0007509696853254755,
+          "people_up": 9,
+          "people_down": 6,
+          "bounds": [
+            -0.003954977384656766,
+            0.005392890547578576
+          ]
+        }
+      },
+      "mean_axis_vs_mean": {
+        "gained": 0,
+        "lost": 0,
+        "tar": {
+          "delta": 0.0,
+          "people_up": 0,
+          "people_down": 0,
+          "bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "rank1": {
+          "delta": 0.0,
+          "people_up": 0,
+          "people_down": 0,
+          "bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "margin": {
+          "delta": 0.005629509505647164,
+          "people_up": 12,
+          "people_down": 3,
+          "bounds": [
+            0.002076972041725986,
+            0.009303030311058736
+          ]
+        }
+      },
+      "full_vs_mean": {
+        "gained": 0,
+        "lost": 0,
+        "tar": {
+          "delta": 0.0,
+          "people_up": 0,
+          "people_down": 0,
+          "bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "rank1": {
+          "delta": 0.0,
+          "people_up": 0,
+          "people_down": 0,
+          "bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "margin": {
+          "delta": 0.006437272941441796,
+          "people_up": 9,
+          "people_down": 6,
+          "bounds": [
+            -0.0012366103404880867,
+            0.014012312233109163
+          ]
+        }
+      },
+      "full_vs_mean_c": {
+        "gained": 0,
+        "lost": 0,
+        "tar": {
+          "delta": 0.0,
+          "people_up": 0,
+          "people_down": 0,
+          "bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "rank1": {
+          "delta": 0.0,
+          "people_up": 0,
+          "people_down": 0,
+          "bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "margin": {
+          "delta": 0.005686303256116321,
+          "people_up": 13,
+          "people_down": 2,
+          "bounds": [
+            0.0021424816632204663,
+            0.00941389137270967
+          ]
+        }
+      }
+    },
+    "different_early_pairs": {
+      "mean_c_vs_mean": {
+        "tar_delta": -2.4154589371980676e-05,
+        "ta_delta_q05_q95": [
+          0.0,
+          0.0
+        ],
+        "draws_up": 0,
+        "draws_down": 1,
+        "rank1_delta": 0.0,
+        "margin_delta": -6.093082476472556e-05
+      },
+      "mean_axis_vs_mean": {
+        "tar_delta": 0.0,
+        "ta_delta_q05_q95": [
+          0.0,
+          0.0
+        ],
+        "draws_up": 1,
+        "draws_down": 1,
+        "rank1_delta": 0.0,
+        "margin_delta": 0.00794826507100419
+      },
+      "full_vs_mean": {
+        "tar_delta": 0.0,
+        "ta_delta_q05_q95": [
+          0.0,
+          0.0
+        ],
+        "draws_up": 0,
+        "draws_down": 0,
+        "rank1_delta": 0.0,
+        "margin_delta": 0.0078245751322277
+      },
+      "full_vs_mean_c": {
+        "tar_delta": 2.4154589371980676e-05,
+        "ta_delta_q05_q95": [
+          0.0,
+          0.0
+        ],
+        "draws_up": 1,
+        "draws_down": 0,
+        "rank1_delta": 0.0,
+        "margin_delta": 0.007885505956992426
+      }
+    },
+    "draw_mean_tar": {
+      "mean": 0.99987922705314,
+      "mean_c": 0.9998550724637681,
+      "mean_axis": 0.99987922705314,
+      "full": 0.99987922705314
+    }
+  },
+  "A0": {
+    "fixed": {
+      "mean": {
+        "cutoff": 0.5927275855575844,
+        "fa": 57,
+        "ta": 242,
+        "tar": 0.5845410628019324,
+        "macro_tar": 0.5281670679967894,
+        "rank1": 0.8487479319213066,
+        "margin": 0.10271317664151855,
+        "fixed_template_auc": 0.9474326932034686
+      },
+      "mean_c": {
+        "cutoff": 0.5380167267181896,
+        "fa": 57,
+        "ta": 245,
+        "tar": 0.5917874396135265,
+        "macro_tar": 0.5486446508427932,
+        "rank1": 0.855617884580733,
+        "margin": 0.10378238637495538,
+        "fixed_template_auc": 0.9474326932034686
+      },
+      "mean_axis": {
+        "cutoff": 0.6160317280928337,
+        "fa": 57,
+        "ta": 237,
+        "tar": 0.572463768115942,
+        "macro_tar": 0.5328924435271185,
+        "rank1": 0.8473360689304962,
+        "margin": 0.09844453774529277,
+        "fixed_template_auc": 0.938916191622644
+      },
+      "full": {
+        "cutoff": 0.5670323644721691,
+        "fa": 57,
+        "ta": 222,
+        "tar": 0.5362318840579711,
+        "macro_tar": 0.4994484577456714,
+        "rank1": 0.8372748046587056,
+        "margin": 0.0978650393654687,
+        "fixed_template_auc": 0.938916191622644
+      }
+    },
+    "paired": {
+      "mean_c_vs_mean": {
+        "gained": 8,
+        "lost": 5,
+        "tar": {
+          "delta": 0.007246376811594124,
+          "people_up": 5,
+          "people_down": 3,
+          "bounds": [
+            -0.040783514492753636,
+            0.050000000000000044
+          ]
+        },
+        "rank1": {
+          "delta": 0.006869952659426356,
+          "people_up": 4,
+          "people_down": 4,
+          "bounds": [
+            -0.019576719576719363,
+            0.03656349206349206
+          ]
+        },
+        "margin": {
+          "delta": 0.0010692097334367946,
+          "people_up": 8,
+          "people_down": 7,
+          "bounds": [
+            -0.005776438165416639,
+            0.007404010058743389
+          ]
+        }
+      },
+      "mean_axis_vs_mean": {
+        "gained": 9,
+        "lost": 14,
+        "tar": {
+          "delta": -0.012077294685990392,
+          "people_up": 5,
+          "people_down": 6,
+          "bounds": [
+            -0.10049190765691748,
+            0.024457853793691326
+          ]
+        },
+        "rank1": {
+          "delta": -0.0014118629908103568,
+          "people_up": 3,
+          "people_down": 5,
+          "bounds": [
+            -0.03485143414090783,
+            0.03618403648008906
+          ]
+        },
+        "margin": {
+          "delta": -0.004268638896225818,
+          "people_up": 7,
+          "people_down": 8,
+          "bounds": [
+            -0.009894511706308099,
+            0.0010901287713194403
+          ]
+        }
+      },
+      "full_vs_mean": {
+        "gained": 7,
+        "lost": 27,
+        "tar": {
+          "delta": -0.048309178743961345,
+          "people_up": 3,
+          "people_down": 7,
+          "bounds": [
+            -0.12376893939393946,
+            0.02290200769302925
+          ]
+        },
+        "rank1": {
+          "delta": -0.011473127262600942,
+          "people_up": 3,
+          "people_down": 7,
+          "bounds": [
+            -0.04759304511278199,
+            0.026548906989696454
+          ]
+        },
+        "margin": {
+          "delta": -0.004848137276049884,
+          "people_up": 7,
+          "people_down": 8,
+          "bounds": [
+            -0.014343446100753084,
+            0.004022002683481332
+          ]
+        }
+      },
+      "full_vs_mean_c": {
+        "gained": 3,
+        "lost": 26,
+        "tar": {
+          "delta": -0.05555555555555547,
+          "people_up": 2,
+          "people_down": 10,
+          "bounds": [
+            -0.12011914262911876,
+            0.010204081632653073
+          ]
+        },
+        "rank1": {
+          "delta": -0.018343079922027297,
+          "people_up": 4,
+          "people_down": 6,
+          "bounds": [
+            -0.04527032859927629,
+            0.009134642160958033
+          ]
+        },
+        "margin": {
+          "delta": -0.005917347009486678,
+          "people_up": 5,
+          "people_down": 10,
+          "bounds": [
+            -0.011079790554594357,
+            -0.0009431279327662171
+          ]
+        }
+      }
+    },
+    "different_early_pairs": {
+      "mean_c_vs_mean": {
+        "tar_delta": 0.009879227053140096,
+        "ta_delta_q05_q95": [
+          -7.0,
+          16.0
+        ],
+        "draws_up": 64,
+        "draws_down": 30,
+        "rank1_delta": 0.005856829983455369,
+        "margin_delta": 0.0008114119552961215
+      },
+      "mean_axis_vs_mean": {
+        "tar_delta": 0.01427536231884058,
+        "ta_delta_q05_q95": [
+          -10.0,
+          31.0
+        ],
+        "draws_up": 63,
+        "draws_down": 32,
+        "rank1_delta": 0.0038920684063099022,
+        "margin_delta": 0.005106178371147279
+      },
+      "full_vs_mean": {
+        "tar_delta": 0.017922705314009663,
+        "ta_delta_q05_q95": [
+          -10.05,
+          29.099999999999994
+        ],
+        "draws_up": 68,
+        "draws_down": 29,
+        "rank1_delta": 0.006100241617114684,
+        "margin_delta": 0.005173675060508705
+      },
+      "full_vs_mean_c": {
+        "tar_delta": 0.008043478260869565,
+        "ta_delta_q05_q95": [
+          -12.0,
+          23.0
+        ],
+        "draws_up": 60,
+        "draws_down": 36,
+        "rank1_delta": 0.00024341163365931506,
+        "margin_delta": 0.0043622631052125825
+      }
+    },
+    "draw_mean_tar": {
+      "mean": 0.6691062801932367,
+      "mean_c": 0.6789855072463767,
+      "mean_axis": 0.6833816425120773,
+      "full": 0.6870289855072464
+    }
+  }
+}

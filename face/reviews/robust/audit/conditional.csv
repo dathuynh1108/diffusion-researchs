@@ -1,0 +1,4 @@
+method,queries,per_template,fa,tar,correct,fix,broken,labels_better,labels_worse
+mean,32000,3,12000,0.97665625,31253,0,0,0,0
+spread,32000,3,12000,0.97665625,31253,0,0,0,0
+full,32000,3,12000,0.9773125,31274,54,33,47,31

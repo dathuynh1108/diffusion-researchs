@@ -1,0 +1,10 @@
+method,templates,minimum_per_person,clean_both,mixed_both
+mean,3999,1,5,3715
+mean,3999,4,0,2698
+mean,3999,8,0,467
+spread,3999,1,3,3905
+spread,3999,4,0,3332
+spread,3999,8,0,1106
+full,3999,1,3,3965
+full,3999,4,0,3688
+full,3999,8,0,2034

@@ -1,0 +1,18 @@
+{
+  "seed": 1443,
+  "draws": 4000,
+  "labels": 4000,
+  "queries": 32000,
+  "mean_correct": 31253,
+  "correct": 31274,
+  "fix": 54,
+  "broken": 33,
+  "labels_better": 47,
+  "labels_worse": 31,
+  "delta": 0.0006562500000000249,
+  "interval_95": [
+    -0.0001875,
+    0.0014375
+  ],
+  "bootstrap_median": 0.00059375
+}

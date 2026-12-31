@@ -1,0 +1,17 @@
+control,exclusion,scenarios,people_left,false_accepts,net_min,net_max,negative_scenarios,losing_draws_min,losing_draws_max
+mean,none,1,447,19,-154,-154,1,19,19
+mean,any_one,447,446,19,-165,-140,447,19,19
+mean,top1_full_fa,1,446,19,-144,-144,1,19,19
+mean,top5_full_fa,1,442,19,-139,-139,1,18,18
+mean,top10_full_fa,1,437,19,-91,-91,1,17,17
+mean,top1_lost,1,446,19,-148,-148,1,19,19
+mean,top5_lost,1,442,19,-140,-140,1,19,19
+mean,top10_lost,1,437,19,-124,-124,1,18,18
+mean_c,none,1,447,19,-151,-151,1,19,19
+mean_c,any_one,447,446,19,-155,-136,447,19,20
+mean_c,top1_full_fa,1,446,19,-143,-143,1,19,19
+mean_c,top5_full_fa,1,442,19,-128,-128,1,19,19
+mean_c,top10_full_fa,1,437,19,-80,-80,1,18,18
+mean_c,top1_lost,1,446,19,-146,-146,1,19,19
+mean_c,top5_lost,1,442,19,-133,-133,1,19,19
+mean_c,top10_lost,1,437,19,-107,-107,1,18,18

@@ -81,6 +81,24 @@ class Tail:
         self._ready()
         return float(self._prefix(threshold) / self.total)
 
+    def by_template(self, threshold):
+        """Count accepted impostors by enrolled column at one pooled cutoff."""
+        self._ready()
+        return np.bincount(self._j[: self._prefix(threshold)], minlength=self.n)
+
+    def narrower(self, far):
+        """Reuse a completed, wider tail for a smaller false-accept budget."""
+        self._ready()
+        if not 0 <= far <= self.far:
+            raise ValueError("Expected a narrower FAR")
+        part = Tail(self.n, self.probes, far)
+        part._genuine = self._genuine
+        part._added = self._added
+        part._cost = self._cost[: part._keep]
+        part._i = self._i[: part._keep]
+        part._j = self._j[: part._keep]
+        return part
+
     def _boundary(self, w, pairs):
         mass = np.cumsum(w[self._i] * w[self._j])
         allowed = int(self.far * (pairs * self.probes))
@@ -92,14 +110,16 @@ class Tail:
         return (self._genuine > threshold).sum(axis=0) @ w / self._genuine.size
 
 
-def compare(cal_base, cal_alt, test_base, test_alt, *, repeats=2000, seed=317):
-    """Pointwise 95% intervals for alternate minus baseline as fractions.
+def compare(cal_base, cal_alt, test_base, test_alt, *, repeats=2000, seed=317, alpha=0.05):
+    """Paired percentile intervals for alternate minus baseline as fractions.
 
     Draw disjoint calibration and test rosters independently. Within each
     split, each resampled identity carries all its probes and its template
     across both methods. ROC uses the test budget. TAR and FAR use cutoffs
     refitted on each calibration draw.
     """
+    if not 0 < alpha < 1:
+        raise ValueError("Expected 0 < alpha < 1")
     if not isinstance(repeats, (int, np.integer)) or repeats < 1:
         raise ValueError("Expected a positive integer repeat count")
     for base, alt in ((cal_base, cal_alt), (test_base, test_alt)):
@@ -125,7 +145,7 @@ def compare(cal_base, cal_alt, test_base, test_alt, *, repeats=2000, seed=317):
                 test._tar(wt, fixed),
                 (mass[stop - 1] if stop else 0) / (nt * test.probes),
             )
-    limits = np.quantile(rates[:, 1] - rates[:, 0], [0.025, 0.975], axis=0)
+    limits = np.quantile(rates[:, 1] - rates[:, 0], [alpha / 2, 1 - alpha / 2], axis=0)
     return {
         f"{metric}_{bound}": float(limits[i, j])
         for i, bound in enumerate(("low", "high"))

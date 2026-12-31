@@ -1,0 +1,38 @@
+{
+  "model": "mbf",
+  "selection": "extent",
+  "dimension": 512,
+  "fit_labels": 2000,
+  "fit_mean_cosine": 0.4634275480656479,
+  "kappa": 648.7765589494834,
+  "max_abs_log_ratio_error_on_513_checks": 6.680822561833111e-12,
+  "calibration_labels": 2000,
+  "audit_labels": 4000,
+  "panels": [
+    {
+      "permutation_range": [
+        3520,
+        5520
+      ],
+      "geometry_sha256": "38fe4d89ab2175ee47cf2f4d949d07fbd8b01f703f75d856298480d5ce0ecc1f",
+      "mbf_sha256": "178c53dfd177a9f2f528d1d14c0981c39a48f7ef1204e306821c63a016099e46"
+    },
+    {
+      "permutation_range": [
+        5760,
+        7760
+      ],
+      "geometry_sha256": "cb091bf23fbaf6c2e16a0e549af56fa116826f3ad51e1be2b30339ee9bb22639",
+      "mbf_sha256": "396a1800fcd50c357a7acfb0db0f4b81efb60f6a64c91b737cd67a2c2430731f"
+    },
+    {
+      "permutation_range": [
+        16960,
+        20960
+      ],
+      "geometry_sha256": "ba8d3be917d7463069bd845912d7a72fb62383a66957465bbb4b46f0c35d48f6",
+      "mbf_sha256": "6359f83109da2fa2bbf553eb61d77087e83bfecfb0aea74296d63f0c5894bda8"
+    }
+  ],
+  "numpy": "2.5.3"
+}
