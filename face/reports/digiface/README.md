@@ -1,5 +1,7 @@
 # Does graph supervision add information beyond ArcFace?
 
+**Matched cosine study.** [E1 and E2](connectivity/README.md) compare indirect paths with observed cosine on the same triples. A weighted centroid beat the three-hop score in all 25 panels with additional views of both people. A separate crossover exposed sensitivity to which person had reference images.
+
 **Long positive weighting study.** [The 77-epoch comparison](positive77/README.md) includes a stationary control and a shared positive reference. On 1,000 reserved test identities, the extra genuine similarity came with a higher impostor cutoff. No method cleared the planned criterion against ArcFace.
 
 **Residual weighting pilot.** In [three matched 30-epoch runs](residual/README.md), both weighting rules improved test TAR over the local ArcFace baseline. The finite walk did not establish an advantage over the cosine-only control at this seed. The [audit](residual/AUDIT.md) covers the prior A0–A7 evidence, data integrity and alternative explanations.

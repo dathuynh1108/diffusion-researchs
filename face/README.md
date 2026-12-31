@@ -6,6 +6,7 @@ Here, diffusion means a Markov walk on a graph of image embeddings. The teacher 
 
 **Status** — Five positive weighting arms completed 77 epochs on DigiFace. No method reliably improved on ArcFace on the reserved evaluation panel at this seed. The separate scheduled diffusion study remains untrained.
 
+- [E1 and E2 on frozen embeddings](reports/digiface/connectivity/README.md) · [Matched cosine protocol](CONNECTIVITY.md)
 - [77-epoch results and score analysis](reports/digiface/positive77/README.md) · [Protocol](POSITIVE77.md) · [Literature review](POSITIVE_LITERATURE.md)
 - [Compare residual diffusion with a cosine-only control](reports/digiface/residual/README.md) · [Reproduce the experiment](RESIDUAL.md)
 - [Inspect the results and vector diagnostics](reports/digiface/README.md)
