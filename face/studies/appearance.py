@@ -16,8 +16,8 @@ from .paired_test import METHODS
 from .score import SEEDS, TRAINING, checked_snapshot, panel
 
 
-def teacher_mass(cos, match):
-    """Expected same-block weight across all K=8 subsets of each 10-view identity."""
+def teacher_views(cos, match):
+    """Compute the fixed teacher targets on all K=8 subsets of ten views."""
     subsets = torch.tensor(list(combinations(range(10), 8)))
     a, b = subsets[:, :, None], subsets[:, None, :]
     eye = torch.eye(8, dtype=torch.bool)
@@ -31,12 +31,18 @@ def teacher_mass(cos, match):
     for _ in range(3):
         walk = walk @ t
         direct += F.normalize(walk.masked_fill(eye, 0), p=1, dim=-1) / 3
+    return within, (~eye).double() / 7, t, stationary, direct
+
+
+def teacher_mass(cos, match):
+    """Expected same-block weight across all K=8 subsets of each 10-view identity."""
+    within, uniform, t, stationary, direct = teacher_views(cos, match)
 
     def mass(matrix):
         return (matrix * within).sum(-1).mean((1, 2))
 
     return {
-        "uniform": mass((~eye).double() / 7),
+        "uniform": mass(uniform),
         "one_hop": mass(t),
         "degree": mass(stationary),
         "a7": mass(direct),

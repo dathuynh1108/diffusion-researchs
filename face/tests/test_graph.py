@@ -178,7 +178,8 @@ def test_fragmented_identity_can_have_near_zero_alignment():
 @pytest.mark.parametrize("mode", sorted(MODES))
 def test_permutation_relabeling_and_gradient(batch, mode):
     z, y = batch
-    cfg = {"mode": mode, "steps": [1, 2, 3], "epsilon": 0.5}
+    steps = [2, 3] if mode == "residual" else [1, 2, 3]
+    cfg = {"mode": mode, "steps": steps, "epsilon": 0.5}
     perm = torch.tensor([3, 7, 1, 2, 0, 4, 6, 5])
     loss, stats = auxiliary(z, y, cfg)
     permuted, _ = auxiliary(z[perm], 9 - y[perm], cfg)

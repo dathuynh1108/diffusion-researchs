@@ -3,12 +3,13 @@
 import math
 
 import torch
+import torch.nn.functional as F
 from torch import Tensor
 
 from .experiments import scales
 from .graph import first_exit, log_affinity, powers, teacher_transition, transition
 
-MODES = {"supcon", "mass", "uniform", "align", "direct"}
+MODES = {"supcon", "mass", "uniform", "align", "direct", "residual", "cosine_residual"}
 _FLOOR = 1e-12
 
 
@@ -81,6 +82,8 @@ def _batch_loss(z: Tensor, labels: Tensor, cfg: dict) -> tuple[Tensor, dict[str,
     same = labels[:, None] == labels[None, :]
     positive = same & ~eye
     valid = positive.any(-1)
+    if mode in {"residual", "cosine_residual"}:
+        return _residual_loss(z, positive, cfg)
     if mode == "supcon":
         # A1: log K_ij = cosine_ij / (epsilon/2) + const. Self is excluded.
         logits = log_affinity(z, eps).masked_fill(~valid[:, None], 0)
@@ -145,3 +148,42 @@ def _batch_loss(z: Tensor, labels: Tensor, cfg: dict) -> tuple[Tensor, dict[str,
         stats.update({f"t{t}/{key}": value for key, value in diagnostics.items()})
     stats.update(_counts(eligible))
     return total, stats
+
+
+def _residual_loss(z: Tensor, positive: Tensor, cfg: dict) -> tuple[Tensor, dict[str, Tensor]]:
+    """Attract positives that receive extra mass relative to one-hop similarity.
+
+    The cosine-only control replaces the multi-hop destination distribution
+    with a uniform positive target. Both weight matrices are stop-gradient.
+    """
+    if any(cfg.get(k, 0) for k in ("gamma", "alpha", "lazy", "self_loops")):
+        raise ValueError("Residual objectives require a hard teacher and no self loops")
+    unit = F.normalize(z if z.dtype == torch.float64 else z.float(), dim=1)
+    distance = 1 - (unit @ unit.T).clamp(-1, 1)
+    with torch.no_grad():
+        valid = positive.sum(1) >= 2
+        logits = log_affinity(z, cfg.get("epsilon", 0.25))
+        one = transition(logits.masked_fill(~positive, -torch.inf))
+        if cfg["mode"] == "residual":
+            steps, weights = scales(cfg)
+            if min(steps) < 2:
+                raise ValueError("Residual target requires depths above one")
+            walk = powers(one, steps)
+            target = torch.zeros_like(one)
+            for t, weight in zip(steps, weights, strict=True):
+                endpoints = walk[t].masked_fill(~positive, 0)
+                target.add_(F.normalize(endpoints, p=1, dim=1), alpha=weight)
+        else:
+            target = F.normalize(positive.to(unit.dtype), p=1, dim=1)
+        delta = target - one
+        # Mask roundoff at tied affinity rows before normalizing a tiny mass.
+        w = torch.where(valid[:, None] & positive & (delta > 1e-7), delta, 0)
+        total = w.sum()
+        active = w.sum(1) > 0
+        stats = _counts(active)
+        stats.update(
+            positive_gain=total / len(z),
+            weighted_pairs=(w > 0).sum().float(),
+            effective_pairs=total.square() / w.square().sum().clamp_min(_FLOOR),
+        )
+    return (w * distance).sum() / total.clamp_min(_FLOOR), stats
