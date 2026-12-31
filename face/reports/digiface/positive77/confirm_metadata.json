@@ -1,0 +1,80 @@
+{
+  "panel": "confirm",
+  "seed": 43,
+  "epoch": 77,
+  "target_far": 0.001,
+  "draws": 1000,
+  "training_runtime": {
+    "device": "NVIDIA GeForce RTX 5070",
+    "python": "3.14.7",
+    "numpy": "2.5.3",
+    "torch": "2.16.0.dev20261011+cu134",
+    "cuda": "13.4",
+    "world_size": 1,
+    "amp_enabled": true
+  },
+  "training_fingerprints": {
+    "train": "08c9a6ab5a4005bfecf6afed34a52eaa5536d8501610eca84e9841cb33b7e732",
+    "val": "1bd773c2949571fd5cf6fefc933f574c2f4e251a2f13df3ab7c2c2acb3ea7a9f"
+  },
+  "shared_arcface_prefix": {
+    "epochs": 2,
+    "sha256": "e611fa3c038b5a2f77f6306717b22465777c86f776e20a17c40ab6930fd27559"
+  },
+  "checkpoint_sha256": {
+    "A0": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94",
+    "Cosine": "0801e6b0dac8f2f5f0dddf87168073b587e2e12c8de91b36cae42d97ac1ed64a",
+    "Residual": "b8cef549e03bf2b90f926d87b7a32e4cd6e0c0ee8553a38348898af66ae60434",
+    "Degree": "261ae5a9448621ee33cc9d47fe3bf2d1168279552e64e7833ad5ea2472eac186",
+    "Pooled": "12d4bef954a819875bb7a513cbfc06cf32fc6d86f29ed0d4b56868eb995ff326"
+  },
+  "evaluation_device": "cuda",
+  "fingerprints": {
+    "val": "19e54ee96a7594c179ea6d79b519e2d2d37ecedc0dae39057ac8e192724dd000",
+    "test": "636f41cb69e5526c4d81657649344235bd7c01ac4670357cc6b49eabfaa45805"
+  },
+  "identities_per_split": 1000,
+  "views_per_identity": 10,
+  "arms": [
+    "A0",
+    "Cosine",
+    "Residual",
+    "Degree",
+    "Pooled"
+  ],
+  "contrasts_method_minus_control": [
+    [
+      "Residual",
+      "Degree"
+    ],
+    [
+      "Pooled",
+      "Cosine"
+    ],
+    [
+      "Residual",
+      "Cosine"
+    ],
+    [
+      "Cosine",
+      "A0"
+    ],
+    [
+      "Residual",
+      "A0"
+    ],
+    [
+      "Degree",
+      "A0"
+    ],
+    [
+      "Pooled",
+      "A0"
+    ]
+  ],
+  "bootstrap_seed": 101,
+  "intervals": "Pointwise 95% percentile intervals conditional on one training seed. Identity draws are independent between splits and shared across arms. Calibrate per arm on each validation draw, then apply to its test draw.",
+  "simultaneous95": "Seven TAR contrasts on this panel only. Half-width is the 95th percentile (higher) of each draw's maximum absolute deviation from observed deltas.",
+  "simultaneous95_half_width": 0.004844444444444429,
+  "metrics": "Rates and deltas are fractions. FAR is achieved test FAR. Equal-budget TAR and EER describe the test ROC only. Within and across refer to filename blocks of 18 views."
+}
