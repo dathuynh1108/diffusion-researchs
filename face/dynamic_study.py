@@ -14,16 +14,23 @@ from .long_study import config, trial
 from .matched import branch, make_prefix
 
 
-def exposure(cfg):
-    """Sum beta across attempted steps. This does not match realized gradients."""
+def exposure(cfg, *, lr_weighted=False):
+    """Sum scheduled beta or LR × beta across attempted steps."""
     t = cfg["train"]
     n = t["batches_per_epoch"]
+    epochs = t["epochs"]
+
+    def epoch_weight(e):
+        # train.py steps CosineAnnealingLR after each epoch, with eta_min=0.
+        return t["lr"] * (1 + math.cos(math.pi * e / epochs)) / 2 if lr_weighted else 1.0
+
     return math.fsum(
-        coefficient(cfg["graph"], e, b, n) for e in range(t["epochs"]) for b in range(n)
+        epoch_weight(e) * math.fsum(coefficient(cfg["graph"], e, b, n) for b in range(n))
+        for e in range(epochs)
     )
 
 
-def variants(base, seed):
+def variants(base, seed, *, match_lr=False):
     """Use A3 as the mass-only control for the hard-teacher recipe."""
     plans = {}
     for m in ("A0", "A3", "A5v2"):
@@ -40,13 +47,19 @@ def variants(base, seed):
     weak["experiment"] = "A5v2-weak"
     weak["graph"]["beta"] *= exposure(plans["A5v2-early"]) / exposure(weak)
     plans[weak["experiment"]] = weak
+    if match_lr:
+        matched = deepcopy(plans["A5v2"])
+        matched["experiment"] = "A5v2-lr-matched"
+        target = exposure(plans["A5v2-early"], lr_weighted=True)
+        matched["graph"]["beta"] *= target / exposure(matched, lr_weighted=True)
+        plans[matched["experiment"]] = matched
     return plans
 
 
-def design(base, seed):
-    for label, cfg in variants(base, seed).items():
+def design(base, seed, *, match_lr=False):
+    for label, cfg in variants(base, seed, match_lr=match_lr).items():
         batches = cfg["train"]["batches_per_epoch"]
-        yield {
+        row = {
             "arm": label,
             "seed": seed,
             "peak_beta": cfg["graph"]["beta"],
@@ -56,12 +69,20 @@ def design(base, seed):
                 for e in range(cfg["train"]["epochs"])
             ),
         }
+        if match_lr:
+            row["lr_beta_sum"] = exposure(cfg, lr_weighted=True)
+        yield row
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data-root", type=Path, default=Path("data/face-pilot-v1"))
     p.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
+    p.add_argument(
+        "--match-lr",
+        action="store_true",
+        help="Add an A5v2 control matching the early arm's sum of LR × beta.",
+    )
     p.add_argument(
         "--output",
         type=Path,
@@ -72,7 +93,8 @@ def main():
     cfg = config(args.data_root)
     if len(set(args.seeds)) != len(args.seeds):
         p.error("Use distinct seeds")
-    print(json.dumps([row for s in args.seeds for row in design(cfg, s)], indent=2))
+    rows = [row for s in args.seeds for row in design(cfg, s, match_lr=args.match_lr)]
+    print(json.dumps(rows, indent=2))
     if args.output is None:
         return
     if args.output.exists():
@@ -84,7 +106,7 @@ def main():
         raise ValueError("Expected the DigiFace pilot split")
     args.output.mkdir(parents=True, exist_ok=False)
     for seed in args.seeds:
-        arms = variants(cfg, seed)
+        arms = variants(cfg, seed, match_lr=args.match_lr)
         folder = f"seed-{seed}"
         prefix = args.output / "warmup" / folder
         make_prefix(arms["A0"], prefix, device, data)

@@ -49,6 +49,12 @@ python -m face train --config face/configs/pilot.json --experiments A5 --seeds 4
 
 The configuration uses zero-based epoch indices. Let s and d be the start and end indices and f the optional `graph.decay_floor_ratio` (default 0). For s ≤ e < d, the multiplier is `f + (1 − f) × (1 + cos(π × (e − s + 1) / (d − s + 1))) / 2`. From index d it is exactly f. Omitting both decay keys keeps the legacy schedule. The coefficient is stateless across epoch-boundary resumes.
 
+## Optional learning-rate control
+
+Run `python -m face.dynamic_study --seeds 42 --match-lr` to preview a seventh arm, **A5v2-lr-matched**. Add the same flag to the training command to include it. The flag adds `lr_beta_sum` to each row, summing LR × β over attempted batches. The cosine scheduler advances after each epoch, so zero-based epoch e uses `0.05 × (1 + cos(πe/77)) / 2`.
+
+The early and weak arms both sum to 127.525 in β, yet their LR-weighted sums are 5.94683 and 3.10233. The new arm keeps the original ramp and then holds β at 0.02202167 to match the early arm's 5.94683. This planned exposure excludes changing gradient directions and norms, momentum, clipping and skipped AMP updates.
+
 ## Decision rule
 
 Compare fixed final checkpoints on the same identities and report actual FAR. On development, inspect the early arm against A0, full A5v2, weak A5v2 and A3-early. Check all seeds, the low tail of genuine similarities, impostor extremes and wall time. An advantage over full A5v2 alone cannot distinguish timing from a smaller total weight. An advantage over A0 without an advantage over A3-early cannot establish a contribution from teacher geometry.
