@@ -80,7 +80,7 @@ def read_data(root, cutoffs):
     return views, thresholds
 
 
-def measure(views, thresholds):
+def measure(views, thresholds, *, methods=METHODS, scorer=scores):
     rows = []
     labels = np.repeat(np.arange(80), 12)
     diff = labels[:, None] != labels
@@ -97,9 +97,9 @@ def measure(views, thresholds):
             ref = views[people, 12:].reshape(-1, 512).astype(np.float64)
             use = support(q, ref) >= GATE
             routed = use[:, None] & use[None, :]
-            values, _ = scores(q, ref)
+            values, _ = scorer(q, ref)
             direct = values["cosine"] >= thresholds["cosine"]
-            for name in METHODS:
+            for name in methods:
                 score = values[name]
                 fixed = decision(use, score >= thresholds[name], direct, same, diff, True)
                 if name == "cosine":
@@ -125,9 +125,9 @@ def measure(views, thresholds):
     return rows
 
 
-def aggregate(rows):
+def aggregate(rows, methods=METHODS):
     for pool in POOLS:
-        for method in METHODS:
+        for method in methods:
             group = [r for r in rows if r["pool"] == pool and r["method"] == method]
             totals = {
                 k: sum(row[k] for row in group)

@@ -1,0 +1,36 @@
+{
+  "shape": [
+    1600,
+    20,
+    512
+  ],
+  "dtype": "float32",
+  "sha256": "4ac9273dca2e599fac2a295c14be85a16038c39d5f003440ef83f869915ba6f7",
+  "embeddings_sha256": "ce1fde32f5ab311a653e16cf900a27418864b07810cb365b74a66106898ad768",
+  "ordered_rgb_sha256": "b36c27ec09c19d445d083f8def4b5c4d1cbe656cf6f441ebfa1ef33b63ef82d2",
+  "source_sha256": "9510e30f07eb3ec523df95cf83fa5401a3a8fd0c9c0970fbb548d1d2718b9651",
+  "archive": "subjects_8000-9999_72_imgs.zip",
+  "checkpoint_sha256": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94",
+  "training_fingerprints": {
+    "train": "08c9a6ab5a4005bfecf6afed34a52eaa5536d8501610eca84e9841cb33b7e732",
+    "val": "1bd773c2949571fd5cf6fefc933f574c2f4e251a2f13df3ab7c2c2acb3ea7a9f"
+  },
+  "training_seed": 43,
+  "epoch": 77,
+  "experiment": "A0",
+  "view_seed": 2029,
+  "first_id": 8000,
+  "last_id": 9599,
+  "identities_checked": 9600,
+  "unique_images_checked": 172800,
+  "device": "cuda",
+  "threads": 5,
+  "batch_size": 128,
+  "memory_format": "contiguous",
+  "numpy": "2.5.3",
+  "python": "3.14.7",
+  "torch": "2.16.0.dev20261011+cu134",
+  "gpu": "NVIDIA GeForce RTX 5070",
+  "cudnn_tf32": true,
+  "matmul_tf32": false
+}
