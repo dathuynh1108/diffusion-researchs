@@ -1,5 +1,7 @@
 # When do extra views improve face verification?
 
+**[Teacher signal and gallery coverage](teacher_study/README.md).** New CFP probes test what a student can learn from additional views. When only one person in a pair has references, both endpoints can still pass the support gate. [Matched thresholds](teacher_study/AGREEMENT.md) · [Earlier controls](teacher_study/GALLERY.md) · [Related work](teacher_study/SOURCES.md)
+
 **[Independent audit of two-photo scoring](robust/README.md).** On 32,000 fresh probes the gain repeated at a fixed pooled budget. False accepts more than doubled in the fifth with the least similar enrollment photos. At a fixed allowance per template, the scalar term had no effect and the remaining +21 was uncertain. [Geometry](robust/GEOMETRY.md) · [Profile failures](robust/profile/README.md) · [Reproduce](robust/REPRODUCE.md)
 
 **[Two-photo verification](local/README.md).** On 31,992 fresh MS1MV2 probes, the full score recovered 63 genuine accepts at the same 12,790 false accepts as the mean. Using just the similarity between enrollment photos recovered 49. The extra gain from the direction remained uncertain, and [CFP profile verification](local/axis_cfp/README.md) regressed at the strict operating point.

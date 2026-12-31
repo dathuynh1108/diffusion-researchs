@@ -1,0 +1,345 @@
+query,rank,record,published,title,url
+A1,1,2612.44538v2,2026-12-28,InvFace: Privacy-Preserving Face Recognition Using Identity-Distilling Inversion,https://arxiv.org/abs/2612.44538v2
+A1,2,2612.38595v1,2026-12-23,CCBA: Controllable Composite Backdoor Attack Against Face Recognition Systems,https://arxiv.org/abs/2612.38595v1
+A1,3,2612.18253v1,2026-12-11,Transforming Commodity IP Cameras into Smart Biometric Vision Nodes: A Production Hybrid Edge-Cloud Architecture for Real-Time Face Recognition,https://arxiv.org/abs/2612.18253v1
+A1,4,2612.07396v1,2026-12-04,Gaining Trust in Automatic Face Recognition through Visualization,https://arxiv.org/abs/2612.07396v1
+A1,5,2610.24832v1,2026-10-17,VTF900: A 900-Subject Visible-Thermal Face Recognition Dataset and Benchmark,https://arxiv.org/abs/2610.24832v1
+A1,6,2610.16849v1,2026-10-12,A Multi-Task Deep Learning Framework for Pose-Invariant Face Recognition and Facial Landmark Localization,https://arxiv.org/abs/2610.16849v1
+A1,7,2609.23596v2,2026-09-20,StyleAT: Defending Face Recognition Against Semantic Attacks,https://arxiv.org/abs/2609.23596v2
+A1,8,2608.16791v2,2026-08-17,Steering the Flow: Inverting Face Recognition Models via Gradient-Guided Flow Matching,https://arxiv.org/abs/2608.16791v2
+A1,9,2608.08521v2,2026-08-09,A Combined Feature-Based Framework for Disguise and Spoofing Detection in Face Recognition Systems,https://arxiv.org/abs/2608.08521v2
+A1,10,2608.06580v1,2026-08-06,Improving Low-Resolution Face Recognition under Limited Data: How Synthetic Data Generation Can Close the Domain Gap,https://arxiv.org/abs/2608.06580v1
+A1,11,2607.27764v1,2026-07-30,Private Face Recognition Training Dataset Publication via Identity-Decoupled and Geometry-Preserving Face Distillation,https://arxiv.org/abs/2607.27764v1
+A1,12,2607.15084v1,2026-07-16,Quantifying Training Membership Information in the Hyperspherical Embedding Geometry of Face Recognition Models,https://arxiv.org/abs/2607.15084v1
+A1,13,2606.32040v1,2026-06-30,FaceMoE: Mixture of Experts for Low-Resolution Face Recognition,https://arxiv.org/abs/2606.32040v1
+A1,14,2606.15355v1,2026-06-13,Sustainable Face Recognition on Low-Power Devices with VQ-VAE Embeddings,https://arxiv.org/abs/2606.15355v1
+A1,15,2606.12074v2,2026-06-10,Non-frontal face recognition using GANs and memristor-based classifiers,https://arxiv.org/abs/2606.12074v2
+A1,16,2606.09353v1,2026-06-08,Beyond Humans: Multispecies Animal Face Recognition Using Transfer Learning,https://arxiv.org/abs/2606.09353v1
+A1,17,2605.07766v1,2026-05-08,Head Similarity: Modeling Structured Whole-Head Appearance Beyond Face Recognition,https://arxiv.org/abs/2605.07766v1
+A1,18,2605.01217v1,2026-05-02,Asymmetric Invertible Threat: Learning Reversible Privacy Defense for Face Recognition,https://arxiv.org/abs/2605.01217v1
+A1,19,2602.02914v4,2026-02-02,FaceLinkGen: A Re-evaluation of Identity Leakage in Privacy-Preserving Face Recognition and Face Anonymization Systems Using Simple Distillation,https://arxiv.org/abs/2602.02914v4
+A1,20,2601.16440v1,2026-01-23,Masked Face Recognition under Different Backbones,https://arxiv.org/abs/2601.16440v1
+A1,21,2512.05928v1,2025-12-05,A Comparative Study on Synthetic Facial Data Generation Techniques for Face Recognition,https://arxiv.org/abs/2512.05928v1
+A1,22,2509.23198v1,2025-09-27,Real-World Transferable Adversarial Attack on Face-Recognition Systems,https://arxiv.org/abs/2509.23198v1
+A1,23,2508.11376v1,2025-08-15,Unified Knowledge Distillation Framework: Fine-Grained Alignment and Geometric Relationship Preservation for Deep Face Recognition,https://arxiv.org/abs/2508.11376v1
+A1,24,2508.11334v2,2025-08-15,GANDiff FR: Hybrid GAN Diffusion Synthesis for Causal Bias Attribution in Face Recognition,https://arxiv.org/abs/2508.11334v2
+A1,25,2508.02034v1,2025-08-04,Protego: User-Centric Pose-Invariant Privacy Protection Against Face Recognition-Induced Digital Footprint Exposure,https://arxiv.org/abs/2508.02034v1
+A1,26,2507.16790v1,2025-07-22,Enhancing Domain Diversity in Synthetic Data Face Recognition with Dataset Fusion,https://arxiv.org/abs/2507.16790v1
+A1,27,2507.15961v2,2025-07-21,A Lightweight Face Quality Assessment Framework to Improve Face Verification Performance in Real-Time Screening Applications,https://arxiv.org/abs/2507.15961v2
+A1,28,2506.19533v1,2025-06-24,Identifying Physically Realizable Triggers for Backdoored Face Recognition Networks,https://arxiv.org/abs/2506.19533v1
+A1,29,2506.09777v1,2025-06-11,Inverting Black-Box Face Recognition Systems via Zero-Order Optimization in Eigenface Space,https://arxiv.org/abs/2506.09777v1
+A1,30,2506.04496v1,2025-06-04,Towards Large-Scale Pose-Invariant Face Recognition Using Face Defrontalization,https://arxiv.org/abs/2506.04496v1
+A1,31,2505.16412v1,2025-05-22,Pose-invariant face recognition via feature-space pose frontalization,https://arxiv.org/abs/2505.16412v1
+A1,32,2505.09256v1,2025-05-14,Test-Time Augmentation for Pose-invariant Face Recognition,https://arxiv.org/abs/2505.09256v1
+A1,33,2504.18015v4,2025-04-25,DiffMI: Breaking Face Recognition Privacy via Diffusion-Driven Training-Free Model Inversion,https://arxiv.org/abs/2504.18015v4
+A1,34,2504.00430v1,2025-04-01,Data Synthesis with Diverse Styles for Face Recognition via 3DMM-Guided Diffusion,https://arxiv.org/abs/2504.00430v1
+A1,35,2412.20768v1,2024-12-30,Sample Correlation for Fingerprinting Deep Face Recognition,https://arxiv.org/abs/2412.20768v1
+A1,36,2412.17038v4,2024-12-22,ErasableMask: A Robust and Erasable Privacy Protection Scheme against Black-box Face Recognition Models,https://arxiv.org/abs/2412.17038v4
+A1,37,2412.12031v1,2024-12-16,RepFace: Refining Closed-Set Noise with Progressive Label Correction for Face Recognition,https://arxiv.org/abs/2412.12031v1
+A1,38,2412.01383v2,2024-12-02,Second FRCSyn-onGoing: Winning Solutions and Post-Challenge Analysis to Improve Face Recognition with Synthetic Data,https://arxiv.org/abs/2412.01383v2
+A1,39,2411.13886v1,2024-11-21,CLFace: A Scalable and Resource-Efficient Continual Learning Framework for Lifelong Face Recognition,https://arxiv.org/abs/2411.13886v1
+A1,40,2411.08470v2,2024-11-13,HyperFace: Generating Synthetic Face Recognition Datasets by Exploring Face Embedding Hypersphere,https://arxiv.org/abs/2411.08470v2
+A1,41,2410.16317v1,2024-10-10,A Survey on Physical Adversarial Attacks against Face Recognition Systems,https://arxiv.org/abs/2410.16317v1
+A1,42,2409.12385v1,2024-09-19,Look Through Masks: Towards Masked Face Recognition with De-Occlusion Distillation,https://arxiv.org/abs/2409.12385v1
+A1,43,2409.11786v1,2024-09-18,Efficient Low-Resolution Face Recognition via Bridge Distillation,https://arxiv.org/abs/2409.11786v1
+A1,44,2409.08345v2,2024-09-12,SIG: A Synthetic Identity Generation Pipeline for Generating Evaluation Datasets for Face Recognition,https://arxiv.org/abs/2409.08345v2
+A1,45,2409.06371v1,2024-09-10,Distilling Generative-Discriminative Representations for Very Low-Resolution Face Recognition,https://arxiv.org/abs/2409.06371v1
+A1,46,2409.02049v1,2024-09-03,Low-Resolution Face Recognition via Adaptable Instance-Relation Distillation,https://arxiv.org/abs/2409.02049v1
+A1,47,2408.17399v1,2024-08-30,How Knowledge Distillation Mitigates the Synthetic Gap in Fair Face Recognition,https://arxiv.org/abs/2408.17399v1
+A1,48,2408.16563v1,2024-08-29,MST-KD: Multiple Specialized Teachers Knowledge Distillation for Fair Face Recognition,https://arxiv.org/abs/2408.16563v1
+A1,49,2408.12312v1,2024-08-22,MakeupAttack: Feature Space Black-box Backdoor Attack on Face Recognition via Makeup Transfer,https://arxiv.org/abs/2408.12312v1
+A1,50,2407.13922v3,2024-07-18,CounterFace: A Synthetic Face Dataset for Fine-Grained Counterfactual Evaluation of Face Recognition Systems,https://arxiv.org/abs/2407.13922v3
+A1,51,2407.08640v1,2024-07-11,Modality Agnostic Heterogeneous Face Recognition with Switch Style Modulators,https://arxiv.org/abs/2407.08640v1
+A1,52,2407.08514v1,2024-07-11,Rethinking the Threat and Accessibility of Adversarial Attacks against Face Recognition Systems,https://arxiv.org/abs/2407.08514v1
+A1,53,2407.01332v1,2024-07-01,AdaDistill: Adaptive Knowledge Distillation for Deep Face Recognition,https://arxiv.org/abs/2407.01332v1
+A1,54,2406.04129v2,2024-06-06,An End-to-End Optimized Lensless System for Privacy-Preserving Face Verification,https://arxiv.org/abs/2406.04129v2
+A1,55,2405.16761v1,2024-05-27,Masked Face Recognition with Generative-to-Discriminative Representations,https://arxiv.org/abs/2405.16761v1
+A1,56,2405.05900v1,2024-05-09,"A Comprehensive Survey of Masked Faces: Recognition, Detection, and Unmasking",https://arxiv.org/abs/2405.05900v1
+A1,57,2405.01273v2,2024-05-02,Towards Inclusive Face Recognition Through Synthetic Ethnicity Alteration,https://arxiv.org/abs/2405.01273v2
+A1,58,2404.18890v1,2024-04-29,Hide and Seek: How Does Watermarking Impact Face Recognition?,https://arxiv.org/abs/2404.18890v1
+A1,59,2404.14343v1,2024-04-22,Heterogeneous Face Recognition Using Domain Invariant Units,https://arxiv.org/abs/2404.14343v1
+A1,60,2404.10378v1,2024-04-16,Second Edition FRCSyn Challenge at CVPR 2024: Face Recognition Challenge in the Era of Synthetic Data,https://arxiv.org/abs/2404.10378v1
+A1,61,2403.14852v1,2024-03-21,KeyPoint Relative Position Encoding for Face Recognition,https://arxiv.org/abs/2403.14852v1
+A1,62,2403.12457v1,2024-03-19,Privacy-Preserving Face Recognition Using Trainable Feature Subtraction,https://arxiv.org/abs/2403.12457v1
+A1,63,2403.10558v2,2024-03-14,Adaptive Hybrid Masking Strategy for Privacy-Preserving Face Recognition Against Model Inversion Attack,https://arxiv.org/abs/2403.10558v2
+A1,64,2403.06529v2,2024-03-11,Confidence-Aware RGB-D Face Recognition via Virtual Depth Synthesis,https://arxiv.org/abs/2403.06529v2
+A1,65,2401.13386v1,2024-01-24,Privacy-Preserving Face Recognition in Hybrid Frequency-Color Domain,https://arxiv.org/abs/2401.13386v1
+A1,66,2401.11598v2,2024-01-21,TetraLoss: Improving the Robustness of Face Recognition against Morphing Attacks,https://arxiv.org/abs/2401.11598v2
+A1,67,2401.03037v1,2024-01-05,CATFace: Cross-Attribute-Guided Transformer with Self-Attention Distillation for Low-Quality Face Recognition,https://arxiv.org/abs/2401.03037v1
+A1,68,2312.09367v1,2023-12-14,Text-Guided Face Recognition using Multi-Granularity Cross-Modal Contrastive Learning,https://arxiv.org/abs/2312.09367v1
+A1,69,2312.01367v1,2023-12-03,DiFace: Cross-Modal Face Recognition through Controlled Diffusion,https://arxiv.org/abs/2312.01367v1
+A1,70,2311.17332v1,2023-11-29,NeRFTAP: Enhancing Transferability of Adversarial Patches on Face Recognition using Neural Radiance Fields,https://arxiv.org/abs/2311.17332v1
+A1,71,2311.15326v1,2023-11-26,Lightweight Face Recognition: An Improved MobileFaceNet Model,https://arxiv.org/abs/2311.15326v1
+A1,72,2311.10476v1,2023-11-17,FRCSyn Challenge at WACV 2024:Face Recognition Challenge in the Era of Synthetic Data,https://arxiv.org/abs/2311.10476v1
+A1,73,2311.07475v2,2023-11-13,Masked Face Dataset Generation and Masked Face Recognition,https://arxiv.org/abs/2311.07475v2
+A1,74,2310.16364v1,2023-10-25,Towards Large-scale Masked Face Recognition,https://arxiv.org/abs/2310.16364v1
+A1,75,2310.09563v1,2023-10-14,Learning Unified Representations for Multi-Resolution Face Recognition,https://arxiv.org/abs/2310.09563v1
+A1,76,2309.09480v1,2023-09-18,Stealthy Physical Masked Face Recognition Attack via Adversarial Style Optimization,https://arxiv.org/abs/2309.09480v1
+A1,77,2308.14852v1,2023-08-28,SynthDistill: Face Recognition with Knowledge Distillation from Synthetic Data,https://arxiv.org/abs/2308.14852v1
+A1,78,2308.10461v1,2023-08-21,Privacy-Preserving Face Recognition Using Random Frequency Components,https://arxiv.org/abs/2308.10461v1
+A1,79,2308.09234v1,2023-08-18,Deep Boosting Multi-Modal Ensemble Face Recognition with Sample-Level Weighting,https://arxiv.org/abs/2308.09234v1
+A1,80,2308.09230v1,2023-08-18,CCFace: Classification Consistency for Low-Resolution Face Recognition,https://arxiv.org/abs/2308.09230v1
+A1,81,2308.05441v1,2023-08-10,Benchmarking Algorithmic Bias in Face Recognition: An Experimental Approach Using Synthetic Faces and Human Evaluation,https://arxiv.org/abs/2308.05441v1
+A1,82,2307.02679v1,2023-07-05,A Study on the Impact of Face Image Quality on Face Recognition in the Wild,https://arxiv.org/abs/2307.02679v1
+A1,83,2306.14662v1,2023-06-26,Cross Architecture Distillation for Face Recognition,https://arxiv.org/abs/2306.14662v1
+A1,84,2305.19962v1,2023-05-31,GANDiffFace: Controllable Generation of Synthetic Datasets for Face Recognition with Realistic Variations,https://arxiv.org/abs/2305.19962v1
+A1,85,2305.13605v1,2023-05-23,Adaptive Face Recognition Using Adversarial Information Network,https://arxiv.org/abs/2305.13605v1
+A1,86,2305.04426v1,2023-05-08,Improving 2D face recognition via fine-level facial depth generation and RGB-D complementary feature learning,https://arxiv.org/abs/2305.04426v1
+A1,87,2305.01058v1,2023-05-01,semantic neural model approach for face recognition from sketch,https://arxiv.org/abs/2305.01058v1
+A1,88,2304.11685v1,2023-04-23,Child Face Recognition at Scale: Synthetic Data Generation and Performance Benchmark,https://arxiv.org/abs/2304.11685v1
+A1,89,2304.10066v1,2023-04-20,Recognizability Embedding Enhancement for Very Low-Resolution Face Recognition and Quality Estimation,https://arxiv.org/abs/2304.10066v1
+A1,90,2304.09818v2,2023-04-17,"What Should Be Balanced in a ""Balanced"" Face Recognition Dataset?",https://arxiv.org/abs/2304.09818v2
+A1,91,2304.06249v1,2023-04-13,Set-Based Face Recognition Beyond Disentanglement: Burstiness Suppression With Variance Vocabulary,https://arxiv.org/abs/2304.06249v1
+A1,92,2304.04462v1,2023-04-10,Grouped Knowledge Distillation for Deep Face Recognition,https://arxiv.org/abs/2304.04462v1
+A1,93,2303.13006v2,2023-03-23,Controllable Inversion of Black-Box Face Recognition Models via Diffusion,https://arxiv.org/abs/2303.13006v2
+A1,94,2303.08665v2,2023-03-15,Cross-resolution Face Recognition via Identity-Preserving Network and Knowledge Distillation,https://arxiv.org/abs/2303.08665v2
+A1,95,2303.04681v2,2023-03-08,Enhancing Low-resolution Face Recognition with Feature Similarity Knowledge Distillation,https://arxiv.org/abs/2303.04681v2
+A1,96,2303.00491v2,2023-03-01,Pose Impact Estimation on Face Recognition using 3D-Aware Synthetic Data with Application to Quality Assessment,https://arxiv.org/abs/2303.00491v2
+A1,97,2301.06083v2,2022-12-19,Discrete Point-wise Attack Is Not Enough: Generalized Manifold Adversarial Attack for Face Recognition,https://arxiv.org/abs/2301.06083v2
+A1,98,2211.09350v1,2022-11-17,Learning Domain and Pose Invariance for Thermal-to-Visible Face Recognition,https://arxiv.org/abs/2211.09350v1
+A1,99,2211.06408v1,2022-11-11,Physically-Based Face Rendering for NIR-VIS Face Recognition,https://arxiv.org/abs/2211.06408v1
+A1,100,2211.02952v1,2022-11-05,A Comparative Analysis of the Face Recognition Methods in Video Surveillance Scenarios,https://arxiv.org/abs/2211.02952v1
+A1,101,2210.16117v4,2022-10-28,Improving the Transferability of Adversarial Attacks on Face Recognition with Beneficial Perturbation Feature Augmentation,https://arxiv.org/abs/2210.16117v4
+A1,102,2210.08178v1,2022-10-15,Is Face Recognition Safe from Realizable Attacks?,https://arxiv.org/abs/2210.08178v1
+A1,103,2210.02579v1,2022-10-05,DigiFace-1M: 1 Million Digital Face Images for Face Recognition,https://arxiv.org/abs/2210.02579v1
+A1,104,2209.14498v1,2022-09-29,Teaching Where to Look: Attention Similarity Knowledge Distillation for Low Resolution Face Recognition,https://arxiv.org/abs/2209.14498v1
+A1,105,2209.07001v1,2022-09-15,Pose Attention-Guided Profile-to-Frontal Face Recognition,https://arxiv.org/abs/2209.07001v1
+A1,106,2209.04920v2,2022-09-11,Vec2Face-v2: Unveil Human Faces from their Blackbox Features via Attention-based Network in Face Recognition,https://arxiv.org/abs/2209.04920v2
+A1,107,2209.03456v1,2022-09-07,Information Maximization for Extreme Pose Face Recognition,https://arxiv.org/abs/2209.03456v1
+A1,108,2209.01115v1,2022-09-02,Distilling Facial Knowledge With Teacher-Tasks: Semantic-Segmentation-Features For Pose-Invariant Face-Recognition,https://arxiv.org/abs/2209.01115v1
+A1,109,2208.04040v2,2022-08-08,"Eight Years of Face Recognition Research: Reproducibility, Achievements and Open Issues",https://arxiv.org/abs/2208.04040v2
+A1,110,2206.02325v1,2022-06-06,Evaluation-oriented Knowledge Distillation for Deep Face Recognition,https://arxiv.org/abs/2206.02325v1
+A1,111,2205.13937v1,2022-05-27,Deep face recognition with clustering based domain adaptation,https://arxiv.org/abs/2205.13937v1
+A1,112,2205.12010v1,2022-05-24,SFace: Sigmoid-Constrained Hypersphere Loss for Robust Face Recognition,https://arxiv.org/abs/2205.12010v1
+A1,113,2205.02496v1,2022-05-05,Are GAN-based Morphs Threatening Face Recognition?,https://arxiv.org/abs/2205.02496v1
+A1,114,2204.11434v1,2022-04-25,Joint Feature Distribution Alignment Learning for NIR-VIS and VIS-VIS Face Recognition,https://arxiv.org/abs/2204.11434v1
+A1,115,2204.05502v2,2022-04-12,CoupleFace: Relation Matters for Face Recognition Distillation,https://arxiv.org/abs/2204.05502v2
+A1,116,2202.10320v1,2022-02-18,Resurrecting Trust in Facial Recognition: Mitigating Backdoor Attacks in Face Recognition to Prevent Potential Privacy Breaches,https://arxiv.org/abs/2202.10320v1
+A1,117,2201.12467v1,2022-01-29,Improving Federated Learning Face Recognition via Privacy-Agnostic Clusters,https://arxiv.org/abs/2201.12467v1
+A1,118,2201.09089v1,2022-01-22,A Comprehensive Study on Occlusion Invariant Face Recognition under Face Mask Occlusion,https://arxiv.org/abs/2201.09089v1
+A1,119,2201.00509v1,2022-01-03,Local Gradient Hexa Pattern: A Descriptor for Face Recognition and Retrieval,https://arxiv.org/abs/2201.00509v1
+A1,120,2112.11713v1,2021-12-22,High-Accuracy RGB-D Face Recognition via Segmentation-Aware Face Depth Estimation and Mask-Guided Attention Network,https://arxiv.org/abs/2112.11713v1
+A1,121,2112.09786v3,2021-12-17,Distill and De-bias: Mitigating Bias in Face Verification using Knowledge Distillation,https://arxiv.org/abs/2112.09786v3
+A1,122,2112.05646v1,2021-12-10,Mask-invariant Face Recognition through Template-level Knowledge Distillation,https://arxiv.org/abs/2112.05646v1
+A1,123,2112.04827v1,2021-12-09,Explainability of the Implications of Supervised and Unsupervised Face Image Quality Estimations Through Activation Map Variation Analyses in Face Recognition Models,https://arxiv.org/abs/2112.04827v1
+A1,124,2111.13475v3,2021-11-26,QMagFace: Simple and Accurate Quality-Aware Face Recognition,https://arxiv.org/abs/2111.13475v3
+A1,125,2111.11940v1,2021-11-23,PAM: Pose Attention Module for Pose-Invariant Face Recognition,https://arxiv.org/abs/2111.11940v1
+A1,126,2111.00121v5,2021-10-29,Longitudinal Analysis of Mask and No-Mask on Child Face Recognition,https://arxiv.org/abs/2111.00121v5
+A1,127,2109.03398v1,2021-09-08,Master Face Attacks on Face Recognition Systems,https://arxiv.org/abs/2109.03398v1
+A1,128,2108.11082v1,2021-08-25,3D Face Recognition: A Survey,https://arxiv.org/abs/2108.11082v1
+A1,129,2108.10710v2,2021-08-24,PocketNet: Extreme Lightweight Face Recognition Network using Neural Architecture Search and Multi-Step Knowledge Distillation,https://arxiv.org/abs/2108.10710v2
+A1,130,2108.10290v3,2021-08-23,Cross-Quality LFW: A Database for Analyzing Cross-Resolution Image Face Recognition in Unconstrained Environments,https://arxiv.org/abs/2108.10290v3
+A1,131,2108.08191v1,2021-08-18,Masked Face Recognition Challenge: The InsightFace Track Report,https://arxiv.org/abs/2108.08191v1
+A1,132,2108.07960v2,2021-08-18,SynFace: Face Recognition with Synthetic Data,https://arxiv.org/abs/2108.07960v2
+A1,133,2108.07189v1,2021-08-16,Masked Face Recognition Challenge: The WebFace260M Track Report,https://arxiv.org/abs/2108.07189v1
+A1,134,2107.13742v1,2021-07-29,Profile to Frontal Face Recognition in the Wild Using Coupled Conditional GAN,https://arxiv.org/abs/2107.13742v1
+A1,135,2107.11721v1,2021-07-25,PoseFace: Pose-Invariant Features and Pose-Adaptive Loss for Face Recognition,https://arxiv.org/abs/2107.11721v1
+A1,136,2107.03352v1,2021-07-07,IntraLoss: Further Margin via Gradient-Enhancing Term for Deep Face Recognition,https://arxiv.org/abs/2107.03352v1
+A1,137,2106.15058v2,2021-06-29,Improving Transferability of Adversarial Patches on Face Recognition with Generative Models,https://arxiv.org/abs/2106.15058v2
+A1,138,2106.14124v2,2021-06-27,Attention-guided Progressive Mapping for Profile Face Recognition,https://arxiv.org/abs/2106.14124v2
+A1,139,2106.04569v3,2021-06-08,Simulated Adversarial Testing of Face Recognition Models,https://arxiv.org/abs/2106.04569v3
+A1,140,2105.07237v4,2021-05-15,Brain Inspired Face Recognition: A Computational Framework,https://arxiv.org/abs/2105.07237v4
+A1,141,2105.00634v1,2021-05-03,EQFace: A Simple Explicit Quality Network for Face Recognition,https://arxiv.org/abs/2105.00634v1
+A1,142,2104.07234v1,2021-04-15,An Improved Real-Time Face Recognition System at Low Resolution Based on Local Binary Pattern Histogram Algorithm and CLAHE,https://arxiv.org/abs/2104.07234v1
+A1,143,2103.10492v2,2021-03-18,Recent Advances in Deep Learning Techniques for Face Recognition,https://arxiv.org/abs/2103.10492v2
+A1,144,2103.08147v2,2021-03-15,LARNet: Lie Algebra Residual Network for Face Recognition,https://arxiv.org/abs/2103.08147v2
+A1,145,2103.01559v1,2021-03-02,Inter-class Discrepancy Alignment for Face Recognition,https://arxiv.org/abs/2103.01559v1
+A1,146,2102.01441v1,2021-02-02,Face Recognition using 3D CNNs,https://arxiv.org/abs/2102.01441v1
+A1,147,2102.00689v1,2021-02-01,A NIR-to-VIS face recognition via part adaptive and relation attention module,https://arxiv.org/abs/2102.00689v1
+A1,148,2011.13360v1,2020-11-26,ClusterFace: Joint Clustering and Classification for Set-Based Face Recognition,https://arxiv.org/abs/2011.13360v1
+A1,149,2011.00912v1,2020-11-02,Facial UV Map Completion for Pose-invariant Face Recognition: A Novel Adversarial Approach based on Coupled Attention Residual UNets,https://arxiv.org/abs/2011.00912v1
+A1,150,2011.00265v1,2020-10-31,ProxylessKD: Direct Knowledge Distillation with Inherited Classifier for Face Recognition,https://arxiv.org/abs/2011.00265v1
+A1,151,2009.14743v1,2020-09-30,Multi-channel Deep 3D Face Recognition,https://arxiv.org/abs/2009.14743v1
+A1,152,2009.07576v1,2020-09-16,Red Carpet to Fight Club: Partially-supervised Domain Transfer for Face Recognition in Violent Videos,https://arxiv.org/abs/2009.07576v1
+A1,153,2008.08473v1,2020-08-19,Cross-Domain Identification for Thermal-to-Visible Face Recognition,https://arxiv.org/abs/2008.08473v1
+A1,154,2008.06021v1,2020-08-13,BioMetricNet: deep unconstrained face verification through learning of metrics regularized onto Gaussian distributions,https://arxiv.org/abs/2008.06021v1
+A1,155,2007.08566v3,2020-07-16,SqueezeFacePoseNet: Lightweight Face Verification Across Different Poses for Mobile Platforms,https://arxiv.org/abs/2007.08566v3
+A1,156,2007.03621v1,2020-07-07,Can GAN Generated Morphs Threaten Face Recognition Systems Equally as Landmark Based Morphs? -- Vulnerability and Detection,https://arxiv.org/abs/2007.03621v1
+A1,157,2006.11366v1,2020-06-19,A survey of face recognition techniques under occlusion,https://arxiv.org/abs/2006.11366v1
+A1,158,2006.11395v2,2020-06-09,Deep Learning Based Single Sample Per Person Face Recognition: A Survey,https://arxiv.org/abs/2006.11395v2
+A1,159,2006.03638v2,2020-06-05,Robust Face Verification via Disentangled Representations,https://arxiv.org/abs/2006.03638v2
+A1,160,2005.04823v1,2020-05-11,Learning Descriptors Invariance Through Equivalence Relations Within Manifold: A New Approach to Expression Invariant 3D Face Recognition,https://arxiv.org/abs/2005.04823v1
+A1,161,2005.02166v1,2020-04-25,PF-cpGAN: Profile to Frontal Coupled GAN for Face Recognition in the Wild,https://arxiv.org/abs/2005.02166v1
+A1,162,2004.05085v2,2020-04-09,LIAAD: Lightweight Attentive Angular Distillation for Large-scale Age-Invariant Face Recognition,https://arxiv.org/abs/2004.05085v2
+A1,163,2004.01019v3,2020-04-02,Face Quality Estimation and Its Correlation to Demographic and Non-Demographic Bias in Face Recognition,https://arxiv.org/abs/2004.01019v3
+A1,164,2003.13791v1,2020-03-30,Domain Balancing: Face Recognition on Long-Tailed Domains,https://arxiv.org/abs/2003.13791v1
+A1,165,2003.11145v2,2020-03-24,Adversarial Light Projection Attacks on Face Recognition Systems: A Feasibility Study,https://arxiv.org/abs/2003.11145v2
+A1,166,2003.10168v1,2020-03-23,Balanced Alignment for Face Recognition: A Joint Learning Approach,https://arxiv.org/abs/2003.10168v1
+A1,167,2003.06958v1,2020-03-16,Vec2Face: Unveil Human Faces from their Blackbox Features in Face Recognition,https://arxiv.org/abs/2003.06958v1
+A1,168,2002.11841v1,2020-02-26,Towards Universal Representation Learning for Deep Face Recognition,https://arxiv.org/abs/2002.11841v1
+A1,169,2002.09859v1,2020-02-23,DotFAN: A Domain-transferred Face Augmentation Network for Pose and Illumination Invariant Face Recognition,https://arxiv.org/abs/2002.09859v1
+A1,170,2002.03662v3,2020-02-10,Improving Face Recognition from Hard Samples via Distribution Distillation Loss,https://arxiv.org/abs/2002.03662v3
+A1,171,1912.07809v2,2019-12-17,LAMP-HQ: A Large-Scale Multi-Pose High-Quality Database and Benchmark for NIR-VIS Face Recognition,https://arxiv.org/abs/1912.07809v2
+A1,172,1912.04478v1,2019-12-10,Low-rank representations with incoherent dictionary for face recognition,https://arxiv.org/abs/1912.04478v1
+A1,173,1912.03145v1,2019-12-06,Face Recognition via Locality Constrained Low Rank Representation and Dictionary Learning,https://arxiv.org/abs/1912.03145v1
+A1,174,1912.02851v1,2019-12-05,Cross-Resolution Learning for Face Recognition,https://arxiv.org/abs/1912.02851v1
+A1,175,1911.12688v1,2019-11-28,A novel classification-selection approach for the self updating of template-based face recognition systems,https://arxiv.org/abs/1911.12688v1
+A1,176,1911.04731v1,2019-11-12,Data-Free Point Cloud Network for 3D Face Recognition,https://arxiv.org/abs/1911.04731v1
+A1,177,1910.04985v4,2019-10-11,VarGFaceNet: An Efficient Variable Group Convolutional Neural Network for Lightweight Face Recognition,https://arxiv.org/abs/1910.04985v4
+A1,178,1910.02192v1,2019-10-05,A Paired Sparse Representation Model for Robust Face Recognition from a Single Sample,https://arxiv.org/abs/1910.02192v1
+A1,179,1908.06255v1,2019-08-17,Attentional Feature-Pair Relation Networks for Accurate Face Recognition,https://arxiv.org/abs/1908.06255v1
+A1,180,1907.13394v3,2019-07-31,Cartoon Face Recognition: A Benchmark Dataset,https://arxiv.org/abs/1907.13394v3
+A1,181,1907.12739v1,2019-07-12,Deep Learning For Face Recognition: A Critical Analysis,https://arxiv.org/abs/1907.12739v1
+A1,182,1907.03030v1,2019-07-05,Dependency-aware Attention Control for Unconstrained Face Recognition with Image Sets,https://arxiv.org/abs/1907.03030v1
+A1,183,1906.00619v1,2019-06-03,Deep Face Recognition Model Compression via Knowledge Transfer and Distillation,https://arxiv.org/abs/1906.00619v1
+A1,184,1905.10777v1,2019-05-26,Cross-Resolution Face Recognition via Prior-Aided Face Hallucination and Residual Knowledge Distillation,https://arxiv.org/abs/1905.10777v1
+A1,185,1905.10620v1,2019-05-25,ShrinkTeaNet: Million-scale Lightweight Face Recognition via Shrinking Teacher-Student Networks,https://arxiv.org/abs/1905.10620v1
+A1,186,1905.04457v2,2019-05-11,Triplet Distillation for Deep Face Recognition,https://arxiv.org/abs/1905.04457v2
+A1,187,1905.02756v2,2019-05-07,Uncertainty Modeling of Contextual-Connections between Tracklets for Unconstrained Video-based Face Recognition,https://arxiv.org/abs/1905.02756v2
+A1,188,1902.04755v4,2019-02-13,Multi-Prototype Networks for Unconstrained Set-based Face Recognition,https://arxiv.org/abs/1902.04755v4
+A1,189,1902.03565v1,2019-02-10,Cross-spectral Face Completion for NIR-VIS Heterogeneous Face Recognition,https://arxiv.org/abs/1902.03565v1
+A1,190,1812.04058v3,2018-12-10,An Automatic System for Unconstrained Video-Based Face Recognition,https://arxiv.org/abs/1812.04058v3
+A1,191,1811.09998v2,2018-11-25,Low-resolution Face Recognition in the Wild via Selective Knowledge Distillation,https://arxiv.org/abs/1811.09998v2
+A1,192,1811.08345v4,2018-11-20,LGLG-WPCA: An Effective Texture-based Method for Face Recognition,https://arxiv.org/abs/1811.08345v4
+A1,193,1811.08565v2,2018-11-19,Can Synthetic Faces Undo the Damage of Dataset Bias to Face Recognition and Facial Landmark Detection?,https://arxiv.org/abs/1811.08565v2
+A1,194,1811.06194v1,2018-11-15,Face Verification and Forgery Detection for Ophthalmic Surgery Images,https://arxiv.org/abs/1811.06194v1
+A1,195,1811.04358v1,2018-11-11,Neural Generative Models for 3D Faces with Application in 3D Texture Free Face Recognition,https://arxiv.org/abs/1811.04358v1
+A1,196,1811.03680v1,2018-11-08,Gender Effect on Face Recognition for a Large Longitudinal Database,https://arxiv.org/abs/1811.03680v1
+A1,197,1810.09658v3,2018-10-23,Face Recognition from Sequential Sparse 3D Data via Deep Registration,https://arxiv.org/abs/1810.09658v3
+A1,198,1810.01898v2,2018-09-30,A Multi-Face Challenging Dataset for Robust Face Recognition,https://arxiv.org/abs/1810.01898v2
+A1,199,1808.05508v1,2018-08-16,An Experimental Evaluation of Covariates Effects on Unconstrained Face Verification,https://arxiv.org/abs/1808.05508v1
+A1,200,1808.00435v1,2018-08-01,Global Norm-Aware Pooling for Pose-Robust Face Recognition at Low False Positive Rate,https://arxiv.org/abs/1808.00435v1
+A1,201,1806.00194v2,2018-06-01,Deep Imbalanced Learning for Face Recognition and Attribute Prediction,https://arxiv.org/abs/1806.00194v2
+A1,202,1805.11529v2,2018-05-29,On Low-Resolution Face Recognition in the Wild: Comparisons and New Techniques,https://arxiv.org/abs/1805.11529v2
+A1,203,1805.00406v1,2018-05-01,Robust Face Recognition with Deeply Normalized Depth Images,https://arxiv.org/abs/1805.00406v1
+A1,204,1803.09014v2,2018-03-23,Feature Transfer Learning for Deep Face Recognition with Under-Represented Data,https://arxiv.org/abs/1803.09014v2
+A1,205,1803.00839v1,2018-03-02,Pose-Robust Face Recognition via Deep Residual Equivariant Mapping,https://arxiv.org/abs/1803.00839v1
+A1,206,1802.09990v2,2018-02-27,Deep Learning Architectures for Face Recognition in Video Surveillance,https://arxiv.org/abs/1802.09990v2
+A1,207,1802.05891v1,2018-02-16,Training Deep Face Recognition Systems with Synthetic Data,https://arxiv.org/abs/1802.05891v1
+A1,208,1801.01486v1,2018-01-04,Deep Cross Polarimetric Thermal-to-visible Face Recognition,https://arxiv.org/abs/1801.01486v1
+A1,209,1712.04695v1,2017-12-13,UV-GAN: Adversarial Facial UV Map Completion for Pose-invariant Face Recognition,https://arxiv.org/abs/1712.04695v1
+A1,210,1712.01619v4,2017-12-05,Empirically Analyzing the Effect of Dataset Biases on Deep Face Recognition Systems,https://arxiv.org/abs/1712.01619v4
+A1,211,1709.06532v1,2017-09-19,When 3D-Aided 2D Face Recognition Meets Deep Learning: An extended UR2D for Pose-Invariant Face Recognition,https://arxiv.org/abs/1709.06532v1
+A1,212,1708.08197v1,2017-08-28,Cross-Age LFW: A Database for Studying Cross-Age Face Recognition in Unconstrained Environments,https://arxiv.org/abs/1708.08197v1
+A1,213,1708.02734v2,2017-08-09,Joint Face Alignment and 3D Face Reconstruction with Application to Face Recognition,https://arxiv.org/abs/1708.02734v2
+A1,214,1708.02337v3,2017-08-08,Unconstrained Face Detection and Open-Set Face Recognition Challenge,https://arxiv.org/abs/1708.02337v3
+A1,215,1708.02191v1,2017-08-07,Unsupervised Domain Adaptation for Face Recognition in Unlabeled Videos,https://arxiv.org/abs/1708.02191v1
+A1,216,1706.00510v1,2017-06-01,A Vision System for Multi-View Face Recognition,https://arxiv.org/abs/1706.00510v1
+A1,217,1705.02782v1,2017-05-08,Face Recognition Machine Vision System Using Eigenfaces,https://arxiv.org/abs/1705.02782v1
+A1,218,1704.08063v4,2017-04-26,SphereFace: Deep Hypersphere Embedding for Face Recognition,https://arxiv.org/abs/1704.08063v4
+A1,219,1704.04326v1,2017-04-14,Dataset Augmentation for Pose and Lighting Invariant Face Recognition,https://arxiv.org/abs/1704.04326v1
+A1,220,1704.03805v3,2017-04-12,Attention-Set based Metric Learning for Video Face Recognition,https://arxiv.org/abs/1704.03805v3
+A1,221,1704.00438v2,2017-04-03,A Good Practice Towards Top Performance of Face Recognition: Transferred Deep Feature Fusion,https://arxiv.org/abs/1704.00438v2
+A1,222,1703.04853v1,2017-03-15,Face Recognition using Multi-Modal Low-Rank Dictionary Learning,https://arxiv.org/abs/1703.04853v1
+A1,223,1703.04062v1,2017-03-12,Multi-Pose Face Recognition Using Hybrid Face Features Descriptor,https://arxiv.org/abs/1703.04062v1
+A1,224,1702.07884v1,2017-02-25,An EM Based Probabilistic Two-Dimensional CCA with Application to Face Recognition,https://arxiv.org/abs/1702.07884v1
+A1,225,1702.04710v2,2017-02-15,Multi-Task Convolutional Neural Network for Pose-Invariant Face Recognition,https://arxiv.org/abs/1702.04710v2
+A1,226,1702.04471v1,2017-02-15,Deep Heterogeneous Feature Fusion for Template-Based Face Recognition,https://arxiv.org/abs/1702.04471v1
+A1,227,1702.04069v4,2017-02-14,SSPP-DAN: Deep Domain Adaptation Network for Face Recognition with Single Sample Per Person,https://arxiv.org/abs/1702.04069v4
+A1,228,1702.03041v2,2017-02-10,Reconstruction-Based Disentanglement for Pose-invariant Face Recognition,https://arxiv.org/abs/1702.03041v2
+A1,229,1611.08976v1,2016-11-28,Range Loss for Deep Face Recognition with Long-tail,https://arxiv.org/abs/1611.08976v1
+A1,230,1611.05755v1,2016-11-17,Cross-Domain Face Verification: Matching ID Document and Self-Portrait Photographs,https://arxiv.org/abs/1611.05755v1
+A1,231,1610.04823v4,2016-10-16,To Frontalize or Not To Frontalize: Do We Really Need Elaborate Pre-processing To Improve Face Recognition?,https://arxiv.org/abs/1610.04823v4
+A1,232,1608.04200v2,2016-08-15,Cross Euclidean-to-Riemannian Metric Learning with Application to Face Recognition from Video,https://arxiv.org/abs/1608.04200v2
+A1,233,1607.06999v1,2016-07-24,Recurrent Regression for Face Recognition,https://arxiv.org/abs/1607.06999v1
+A1,234,1607.05427v2,2016-07-19,Trunk-Branch Ensemble Convolutional Neural Networks for Video-based Face Recognition,https://arxiv.org/abs/1607.05427v2
+A1,235,1607.03226v1,2016-07-12,Local feature hierarchy for face recognition across pose and illumination,https://arxiv.org/abs/1607.03226v1
+A1,236,1607.01450v1,2016-07-06,Pooling Faces: Template based Face Recognition with Pooled Face Images,https://arxiv.org/abs/1607.01450v1
+A1,237,1606.02894v1,2016-06-09,A Comprehensive Analysis of Deep Learning Based Representation for Face Recognition,https://arxiv.org/abs/1606.02894v1
+A1,238,1606.00474v1,2016-06-01,A 3D Face Modelling Approach for Pose-Invariant Face Recognition in a Human-Robot Environment,https://arxiv.org/abs/1606.00474v1
+A1,239,1605.09584v1,2016-05-31,A Sparse Representation of Complete Local Binary Pattern Histogram for Human Face Recognition,https://arxiv.org/abs/1605.09584v1
+A1,240,1605.02686v3,2016-05-09,Unconstrained Still/Video-Based Face Verification with Deep Convolutional Neural Networks,https://arxiv.org/abs/1605.02686v3
+A1,241,1604.05417v3,2016-04-19,Triplet Probabilistic Embedding for Face Verification and Clustering,https://arxiv.org/abs/1604.05417v3
+A1,242,1603.07388v1,2016-03-23,Face Recognition Using Deep Multi-Pose Representations,https://arxiv.org/abs/1603.07388v1
+A1,243,1602.02999v1,2016-02-09,Face Recognition: Perspectives from the Real-World,https://arxiv.org/abs/1602.02999v1
+A1,244,1510.07119v1,2015-10-24,Predicting Face Recognition Performance Using Image Quality,https://arxiv.org/abs/1510.07119v1
+A1,245,1510.07112v1,2015-10-24,Predicting Performance of a Face Recognition System Based on Image Quality,https://arxiv.org/abs/1510.07112v1
+A1,246,1509.00244v1,2015-09-01,Robust Face Recognition via Multimodal Deep Face Representation,https://arxiv.org/abs/1509.00244v1
+A1,247,1508.01722v2,2015-08-07,Unconstrained Face Verification using Deep CNN Features,https://arxiv.org/abs/1508.01722v2
+A1,248,1507.08076v1,2015-07-29,Cross-pose Face Recognition by Canonical Correlation Analysis,https://arxiv.org/abs/1507.08076v1
+A1,249,1507.02380v1,2015-07-09,Learning Structured Ordinal Measures for Video based Face Recognition,https://arxiv.org/abs/1507.02380v1
+A1,250,1504.05308v1,2015-04-21,Automatic Face Recognition from Video,https://arxiv.org/abs/1504.05308v1
+A1,251,1502.04383v3,2015-02-15,A Comprehensive Survey on Pose-Invariant Face Recognition,https://arxiv.org/abs/1502.04383v3
+A1,252,1501.04717v1,2015-01-20,Robust Face Recognition by Constrained Part-based Alignment,https://arxiv.org/abs/1501.04717v1
+A1,253,1408.3709v1,2014-08-16,Robust 3D face recognition in presence of pose and partial occlusions or missing parts,https://arxiv.org/abs/1408.3709v1
+A1,254,1407.7317v1,2014-07-28,A unified framework for thermal face recognition,https://arxiv.org/abs/1407.7317v1
+A1,255,1406.6947v1,2014-06-26,Deep Learning Multi-View Representation for Face Recognition,https://arxiv.org/abs/1406.6947v1
+A1,256,1404.3840v3,2014-04-15,Surpassing Human-Level Face Verification Performance on LFW with GaussianFace,https://arxiv.org/abs/1404.3840v3
+A1,257,1403.1362v1,2014-03-06,"Illumination,Expression and Occlusion Invariant Pose-Adaptive Face Recognition System for Real-Time Applications",https://arxiv.org/abs/1403.1362v1
+A1,258,1403.0485v1,2014-03-03,Face Recognition Methods & Applications,https://arxiv.org/abs/1403.0485v1
+A1,259,1402.5859v1,2014-02-24,A Novel Face Recognition Method using Nearest Line Projection,https://arxiv.org/abs/1402.5859v1
+A1,260,1402.1879v1,2014-02-08,Sparse Illumination Learning and Transfer for Single-Sample Face Recognition with Image Corruption and Misalignment,https://arxiv.org/abs/1402.1879v1
+A1,261,1401.8261v1,2014-01-29,Infrared face recognition: a comprehensive review of methodologies and databases,https://arxiv.org/abs/1401.8261v1
+A1,262,1401.5311v2,2014-01-21,Multi-Directional Multi-Level Dual-Cross Patterns for Robust Face Recognition,https://arxiv.org/abs/1401.5311v2
+A1,263,1312.1685v1,2013-12-05,Human Face Recognition using Gabor based Kernel Entropy Component Analysis,https://arxiv.org/abs/1312.1685v1
+A1,264,1312.1684v1,2013-12-05,High Performance Human Face Recognition using Gabor based Pseudo Hidden Markov Model,https://arxiv.org/abs/1312.1684v1
+A1,265,1312.1517v1,2013-12-05,A Gabor block based Kernel Discriminative Common Vector (KDCV) approach using cosine kernels for Human Face Recognition,https://arxiv.org/abs/1312.1517v1
+A1,266,1312.1683v1,2013-12-05,Face Recognition using Hough Peaks extracted from the significant blocks of the Gradient Image,https://arxiv.org/abs/1312.1683v1
+A1,267,1312.1512v1,2013-12-05,"An adaptive block based integrated LDP,GLCM,and Morphological features for Face Recognition",https://arxiv.org/abs/1312.1512v1
+A1,268,1311.1279v1,2013-11-06,Face Recognition via Globality-Locality Preserving Projections,https://arxiv.org/abs/1311.1279v1
+A1,269,1308.0275v1,2013-08-01,Domain-invariant Face Recognition using Learned Low-rank Transformation,https://arxiv.org/abs/1308.0275v1
+A1,270,1308.0271v2,2013-08-01,Compositional Dictionaries for Domain Adaptive Face Recognition,https://arxiv.org/abs/1308.0271v2
+A1,271,1306.1609v1,2013-06-07,Vesselness features and the inverse compositional AAM for robust face recognition using thermal IR,https://arxiv.org/abs/1306.1609v1
+A1,272,1306.1822v1,2013-06-07,Illumination-invariant face recognition from a single image across extreme pose using a dual dimension AAM ensemble in the thermal infrared spectrum,https://arxiv.org/abs/1306.1822v1
+A1,273,1306.1603v1,2013-06-07,Infrared face recognition: a literature review,https://arxiv.org/abs/1306.1603v1
+A1,274,1304.0869v2,2013-04-03,Patch-based Probabilistic Image Quality Assessment for Face Selection and Improved Video-based Face Recognition,https://arxiv.org/abs/1304.0869v2
+A1,275,1303.2783v1,2013-03-12,Combined Learning of Salient Local Descriptors and Distance Metrics for Image Set Face Verification,https://arxiv.org/abs/1303.2783v1
+A1,276,1212.2415v1,2012-12-11,Robust Face Recognition using Local Illumination Normalization and Discriminant Feature Point Selection,https://arxiv.org/abs/1212.2415v1
+A1,277,1210.7102v1,2012-10-26,3D Face Recognition using Significant Point based SULD Descriptor,https://arxiv.org/abs/1210.7102v1
+A1,278,1210.1316v2,2012-10-04,Learning Locality-Constrained Collaborative Representation for Face Recognition,https://arxiv.org/abs/1210.1316v2
+A1,279,1207.2537v1,2012-07-11,Face Recognition Algorithms based on Transformed Shape Features,https://arxiv.org/abs/1207.2537v1
+A1,280,1111.1947v1,2011-11-08,Discriminative Local Sparse Representations for Robust Face Recognition,https://arxiv.org/abs/1111.1947v1
+A1,281,1111.1090v1,2011-11-04,"A robust, low-cost approach to Face Detection and Face Recognition",https://arxiv.org/abs/1111.1090v1
+A1,282,1108.1353v1,2011-08-05,Real time face recognition using adaboost improved fast PCA algorithm,https://arxiv.org/abs/1108.1353v1
+A1,283,1108.1122v1,2011-08-04,Leveraging Billions of Faces to Overcome Performance Barriers in Unconstrained Face Recognition,https://arxiv.org/abs/1108.1122v1
+A1,284,1106.3464v1,2011-06-17,Polar Fusion Technique Analysis for Evaluating the Performances of Image Fusion of Thermal and Visual Images for Human Face Recognition,https://arxiv.org/abs/1106.3464v1
+A1,285,1007.3753v4,2010-07-21,Fast L1-Minimization Algorithms For Robust Face Recognition,https://arxiv.org/abs/1007.3753v4
+A1,286,1007.0627v1,2010-07-05,A Parallel Framework for Multilayer Perceptron for Human Face Recognition,https://arxiv.org/abs/1007.0627v1
+A1,287,1003.5861v1,2010-03-30,Robust multi-camera view face recognition,https://arxiv.org/abs/1003.5861v1
+A1,288,1001.4140v1,2010-01-23,SVM-based Multiview Face Recognition by Generalization of Discriminant Analysis,https://arxiv.org/abs/1001.4140v1
+A2,1,1907.11832v1,2019-07-27,Hybrid-Attention based Decoupled Metric Learning for Zero-Shot Image Retrieval,https://arxiv.org/abs/1907.11832v1
+A3,1,2211.07245v2,2022-11-14,Assessing Uncertainty in Similarity Scoring: Performance & Fairness in Face Recognition,https://arxiv.org/abs/2211.07245v2
+A3,2,2610.35277v1,2026-10-26,"Identities, Not Pairs: Distribution-Free False-Accept Control for Embedding-Based Verification",https://arxiv.org/abs/2610.35277v1
+A3,3,2612.45388v1,2026-12-28,Beyond Invariance: Learning Typed Multiview Representations,https://arxiv.org/abs/2612.45388v1
+A3,4,2612.37919v1,2026-12-22,A two-level quantile-gap loss on sample pairs: training face recognition with one photo per identity,https://arxiv.org/abs/2612.37919v1
+A3,5,2407.01332v1,2024-07-01,AdaDistill: Adaptive Knowledge Distillation for Deep Face Recognition,https://arxiv.org/abs/2407.01332v1
+A3,6,2508.11376v1,2025-08-15,Unified Knowledge Distillation Framework: Fine-Grained Alignment and Geometric Relationship Preservation for Deep Face Recognition,https://arxiv.org/abs/2508.11376v1
+A3,7,2609.00065v2,2026-08-30,Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents,https://arxiv.org/abs/2609.00065v2
+X1,1,10.1609/aaai.v36i3.20249,2022-6-28,Pose-Invariant Face Recognition via Adaptive Angular Distillation,https://doi.org/10.1609/aaai.v36i3.20249
+X1,2,10.1109/cvpr54509.2026.02151,2026-6,Cross-View Distillation and Adaptive Masking for Incomplete Multi-View Multi-Label Classification,https://doi.org/10.1109/cvpr54509.2026.02151
+X1,3,10.3390/math10111800,2022-5-25,Multi-View Cosine Similarity Learning with Application to Face Verification,https://doi.org/10.3390/math10111800
+X1,4,10.1109/ism.2015.93,2015-12,Pose-Robust and Discriminative Feature Representation by Multi-task Deep Learning for Multi-view Face Recognition,https://doi.org/10.1109/ism.2015.93
+X1,5,10.1109/icb.2015.7139114,2015-5,Combining view-based pose normalization and feature transform for cross-pose face recognition,https://doi.org/10.1109/icb.2015.7139114
+X1,6,10.1109/access.2026.3749576,2026,Generalizable Face Forgery Detection via Adaptive Multi-Prototype Angular Learning,https://doi.org/10.1109/access.2026.3749576
+X1,7,10.5244/c.40.38,2026,VSDPose: Voxel-based Self-distillation for Multi-view 3D Human Pose Estimation,https://doi.org/10.5244/c.40.38
+X1,8,10.5220/0013107300003912,2025,HandMvNet: Real-Time 3D Hand Pose Estimation Using Multi-View Cross-Attention Fusion,https://doi.org/10.5220/0013107300003912
+X1,9,10.1109/icip51287.2024.10647245,2024-10-27,"Alignface: Enhancing Face Verification Models Through Adaptive Alignment Of Pose, Expression, and Illumination",https://doi.org/10.1109/icip51287.2024.10647245
+X1,10,10.3837/tiis.2018.10.016,2018-10-31,Pose and Expression Invariant Alignment based Multi-View 3D Face Recognition,https://doi.org/10.3837/tiis.2018.10.016
+X1,11,10.21203/rs.3.rs-11519045/v1,2026-12-22,Risk Verification for Multi-View Learning with Incomplete Record Linkage,https://doi.org/10.21203/rs.3.rs-11519045/v1
+X1,12,10.21437/interspeech.2024-360,2024-9-1,Self-Supervised Learning with Multi-Head Multi-Mode Knowledge Distillation for Speaker Verification,https://doi.org/10.21437/interspeech.2024-360
+X2,1,10.1007/s44267-024-00051-0,2024-7-2,Improving deep metric learning via self-distillation and online batch diffusion process,https://doi.org/10.1007/s44267-024-00051-0
+X2,2,10.1016/j.knosys.2023.110779,2023-9,Self-supervised heterogeneous graph learning with iterative similarity distillation,https://doi.org/10.1016/j.knosys.2023.110779
+X2,3,10.1109/tai.2025.3598791,2026-3,Diffusion-Assisted Distillation for Self-Supervised Graph Representation Learning With MLPs,https://doi.org/10.1109/tai.2025.3598791
+X2,4,10.1109/icassp39728.2021.9414294,2021-6-6,Teacher-Assisted Mini-Batch Sampling for Blind Distillation Using Metric Learning,https://doi.org/10.1109/icassp39728.2021.9414294
+X2,5,10.3390/computation7010015,2019-3-7,Multi Similarity Metric Fusion in Graph-Based Semi-Supervised Learning,https://doi.org/10.3390/computation7010015
+X2,6,10.3390/sym15081618,2023-8-21,Graph Embedding with Similarity Metric Learning,https://doi.org/10.3390/sym15081618
+X2,7,10.1186/s13321-022-00595-7,2022-3-12,Application of deep metric learning to molecular graph similarity,https://doi.org/10.1186/s13321-022-00595-7
+X2,8,10.2139/ssrn.4291796,2022,Mulit-View Graph Representation with Similarity Diffusion for General Zero-Shot Learning,https://doi.org/10.2139/ssrn.4291796
+X2,9,10.1109/icpr.2016.7899937,2016-12,Contextual Similarity Regularized Metric Learning for person re-identification,https://doi.org/10.1109/icpr.2016.7899937
+X2,10,10.31219/osf.io/qhg4v,2024-5-30,Graph Similarity Metric for Modifying K Nearest Neighbor for Classifying Texts,https://doi.org/10.31219/osf.io/qhg4v
+X2,11,10.1109/icassp49660.2025.10888698,2025-4-6,Metric Learning with Progressive Self-Distillation for Audio-Visual Embedding Learning,https://doi.org/10.1109/icassp49660.2025.10888698
+X2,12,10.31219/osf.io/y3qwu,2024-5-30,Modification of K Nearest Neighbor by Graph Similarity Metric for Keyword Extraction,https://doi.org/10.31219/osf.io/y3qwu
+X3,1,10.21437/interspeech.2008-399,2008-9-22,Analysis of subspace within-class covariance normalization for SVM-based speaker verification,https://doi.org/10.21437/interspeech.2008-399
+X3,2,10.1093/llc/fqac008,2022-3-12,Mahalanobis distance with an adapted within-author covariance matrix: An authorship verification experiment,https://doi.org/10.1093/llc/fqac008
+X3,3,10.21437/interspeech.2006-183,2006-9-17,Within-class covariance normalization for SVM-based speaker recognition,https://doi.org/10.21437/interspeech.2006-183
+X3,4,10.1109/ica52848.2021.9625683,2021-8-25,Within-Class Covariance Normalization (WCCN) for Channel Normalization Based of Indonesian Speaker Recognition System,https://doi.org/10.1109/ica52848.2021.9625683
+X3,5,10.1109/icip.2019.8803452,2019-9,Progressive Pose Normalization Generative Adversarial Network for Frontal Face Synthesis and Face Recognition Under Large Pose,https://doi.org/10.1109/icip.2019.8803452
+X3,6,10.1109/icnc.2015.7377964,2015-8,A novel SVM Kernel with GMM super-vector based on bhattacharyya distance clustering plus within class covariance normalization,https://doi.org/10.1109/icnc.2015.7377964
+X3,7,10.1109/icassp.2009.4959723,2009-4,Component-wise pose normalization for pose-invariant face recognition,https://doi.org/10.1109/icassp.2009.4959723
+X3,8,10.1109/icb.2015.7139114,2015-5,Combining view-based pose normalization and feature transform for cross-pose face recognition,https://doi.org/10.1109/icb.2015.7139114
+X3,9,10.21437/interspeech.2015-276,2015-9-6,Dataset-invariant covariance normalization for out-domain PLDA speaker verification,https://doi.org/10.21437/interspeech.2015-276
+X3,10,10.1109/fg.2011.5771345,2011-3,Combination of age and head pose for adult face verification,https://doi.org/10.1109/fg.2011.5771345
+X3,11,10.1109/lsp.2012.2215586,2012-11,Continuous Pose Normalization for Pose-Robust Face Recognition,https://doi.org/10.1109/lsp.2012.2215586
+X3,12,10.9790/0661-1804014348,2016-4,A Novel Based Approach For Pose Estimation And Normalization Using Multi-Class Svm And Affine Transformation For Face Recognition,https://doi.org/10.9790/0661-1804014348
+X4,1,10.1109/cvpr52688.2022.01818,2022-6,Evaluation-oriented Knowledge Distillation for Deep Face Recognition,https://doi.org/10.1109/cvpr52688.2022.01818
+X4,2,10.1109/fg67764.2026.11556957,2026-5-25,SEEKr: Efficient Knowledge Distillation for Face Recognition,https://doi.org/10.1109/fg67764.2026.11556957
+X4,3,10.1109/fg52635.2021.9667081,2021-12-15,Mask-invariant Face Recognition through Template-level Knowledge Distillation,https://doi.org/10.1109/fg52635.2021.9667081
+X4,4,10.1109/ijcb69177.2026.11801290,2026-9,Magnitude-Aware Knowledge Distillation for Lightweight Face Recognition,https://doi.org/10.1109/ijcb69177.2026.11801290
+X4,5,10.1007/s11042-023-15769-0,2023-5-13,Reducing false positive rate with the help of scene change indicator in deep learning based real-time face recognition systems,https://doi.org/10.1007/s11042-023-15769-0
+X4,6,10.1109/fg52635.2021.9667036,2021-12-15,Efficient Facial Landmark Detector by Knowledge Distillation,https://doi.org/10.1109/fg52635.2021.9667036
+X4,7,10.32614/cran.package.rawks,2020-2-6,rawKS: Easily Get True-Positive Rate and False-Positive Rate and KS Statistic,https://doi.org/10.32614/cran.package.rawks
+X4,8,10.5194/isprs-archives-xlii-2-w12-11-2019,2019-5-9,FACE RECOGNITION WITH LOW FALSE POSITIVE ERROR RATE,https://doi.org/10.5194/isprs-archives-xlii-2-w12-11-2019
+X4,9,10.1109/fg.2011.5771412,2011-3,MAGIC 2.0: A web tool for false positive prediction and prevention for gesture recognition systems,https://doi.org/10.1109/fg.2011.5771412
+X4,10,10.47191/etj/v11i06.46,2026-6-26,"Design, Development, and Quality Evaluation of A Tensorflow.Js-Based Multiple Face Recognition System For Campus Gate Enrollment Verification",https://doi.org/10.47191/etj/v11i06.46
+X4,11,10.1109/ijcb57857.2023.10448642,2023-9-25,SynthDistill: Face Recognition with Knowledge Distillation from Synthetic Data,https://doi.org/10.1109/ijcb57857.2023.10448642
+X4,12,10.1109/btas.2014.6996275,2014-9,A framework for improving the performance of verification algorithms with a low false positive rate requirement and limited training data,https://doi.org/10.1109/btas.2014.6996275

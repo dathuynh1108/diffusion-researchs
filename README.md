@@ -1,5 +1,7 @@
 # Diffusion research
 
+[Teacher signal, partial gallery coverage and new CFP experiments](face/reviews/teacher_study/README.md) · [Matched error counts](face/reviews/teacher_study/AGREEMENT.md) · [Literature and open questions](face/reviews/teacher_study/SOURCES.md)
+
 | Project | Research question | Status |
 | --- | --- | --- |
 | [Face verification](face/README.md) | Can multi-hop graph diffusion improve cosine verification for identities unseen during training? | ArcFace A0–A7 implemented with a [DigiFace pilot](face/README.md#digiface-pilot) and a [matched three-seed comparison](face/README.md#matched-comparison). |

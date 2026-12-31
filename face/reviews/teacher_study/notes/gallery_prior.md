@@ -1,0 +1,26 @@
+# Khi nào kho phụ không nhãn nên thay đổi quyết định 1:1?
+
+[Giao thức CFP](../GALLERY_PLAN.md) giữ cặp chính diện và nghiêng, thay người trong kho 708 ảnh phụ. Tỷ lệ 0%, 50%, 100% là phần **danh tính truy vấn có thêm ảnh** trong kho. Hàm chấm không nhận nhãn kho hay tỷ lệ này. Cả hai đầu phải có cosine lớn thứ hai tới kho vượt ngưỡng thì [quy tắc](../analysis/gallery.py) mới dùng điểm phụ. Điều kiện này có thể thỏa khi cả hai ảnh gần nhất đều là người ngoài.
+
+## Tiền lệ sát theo cơ chế
+
+| Công trình | Đã kiểm tra gì và còn khác ở đâu? |
+|---|---|
+| [Kafai, An và Bhanu, *Reference Face Graph for Face Recognition*, IEEE TIFS 2014](https://escholarship.org/content/qt0gk9c89m/qt0gk9c89m_noSplash_d7259ddab5056a65af765db1a7e43ca6.pdf?t=q606wg#page=4) | Dùng đồ thị tham chiếu, độ trung tâm và đặc trưng gián tiếp trong nhận dạng và xác minh. Các đặc trưng được gom theo người tham chiếu. Một thí nghiệm trên Multi-PIE loại giao danh tính giữa tập thử và kho. Cần so riêng hiệu ứng có thêm ảnh cùng người. |
+| [Subramaniam và cộng sự, ICCVW 2019, §3.4.1 và bảng 5](https://openaccess.thecvf.com/content_ICCVW_2019/papers/DFW/Subramaniam_Feature_Ensemble_Networks_with_Re-Ranking_for_Recognizing_Disguised_Faces_in_ICCVW_2019_paper.pdf#page=5) | Gộp khoảng cách trực tiếp với Jaccard trên láng giềng tương hỗ, báo GAR tại FAR cố định cho khuôn mặt cải trang. Trọng số trộn cố định sau hiệu chỉnh. Một đối chứng hữu ích là trộn tĩnh cosine và độ chồng lấp trên cùng kho không nhãn. |
+| [Yang và cộng sự, *Learning to Cluster Faces via Confidence and Connectivity Estimation*, CVPR 2020, §3.3](https://staff.ie.cuhk.edu.hk/~ccloy/files/cvpr_2020_gcnface.pdf#page=5) | Chỉ chạy mạng dự đoán liên kết trên nhóm nút tin cậy cao, các nút khác nối theo cosine trong tập ứng viên tin cậy hơn. Đây là tiền lệ chọn nhánh đồ thị trên khuôn mặt. Đích là phân cụm cả tập, cần kiểm tra riêng rủi ro của một quyết định 1:1. |
+| [Su và cộng sự, *LocalScore*, bản arXiv 2026, công thức 3–4](https://arxiv.org/pdf/2602.01012#page=3) | Tính đúng thống kê cosine lớn thứ $k$ trên ảnh mà không cần nhãn ở bước này. Sau đó cộng vào điểm cao nhất trong dãy điểm theo danh tính đăng ký. Ở CFP, kho phụ tách khỏi cặp và lấy giá trị nhỏ hơn của hai thống kê $k=2$ để chọn nhánh. |
+| [Radenović và cộng sự, CVPR 2018, hình 6–7](https://openaccess.thecvf.com/content_cvpr_2018/papers/Radenovic_Revisiting_Oxford_and_CVPR_2018_paper.pdf#page=7) · [An, Huo và Yoon, NeurIPS 2021, §3.3](https://papers.nips.cc/paper_files/paper/2021/file/1da546f25222c1ee710cf7e2f7a3ff0c-Paper.pdf) | Trong truy hồi ảnh, ít ảnh liên quan có thể làm khuếch tán kém đi. Cấu trúc cộng đồng được dùng để chọn hạt giống lan truyền đáng tin. Mức tăng mAP không cho biết FMR của hệ xác minh. |
+| [Datta và cộng sự, *A Deep Learning Approach for Selective Relevance Feedback*, ECIR 2024](https://derekgreene.com/papers/datta24ecir.pdf) | Học khi nào nên giữ truy hồi văn bản ban đầu hoặc dùng phản hồi giả định từ các kết quả đứng đầu. Tương tự, trong xác minh cần ước lượng lợi ích đổi quyết định, kể cả thiệt hại khi đã đúng. |
+
+**Phép so cần thiết.** Giữ nguyên cổng, cho cosine có hai ngưỡng trong và ngoài cổng, hiệu chỉnh bằng cùng thủ tục như nhánh đồ thị. So tiếp trọng tâm, Jaccard trộn tĩnh, H2 và H3. H2 dùng chung điểm tham chiếu, H3 thêm cạnh giữa hai ảnh tham chiếu. Với ROC chẩn đoán, chạy [`matched`](../analysis/gallery.py) cả trên cosine trong cổng. Hạ ngưỡng tới sát cặp âm kế tiếp có thể tăng lượt đúng ngay cả khi thứ tự giữ nguyên. Với ngưỡng chuyển, báo riêng lỗi theo trạng thái có mặt của từng đầu.
+
+## Đổi người khác trong kho có làm đổi quyết định?
+
+Có thể kiểm tra trực tiếp từ [bảng tổng hợp](../results/gallery/rates.csv) khi dùng ngưỡng chuyển. Mỗi cặp **cùng người** có đúng một nửa kho chứa sáu ảnh của họ. So nửa đó với kho đủ, nửa còn lại với kho ngoài. Trong mỗi so sánh, cặp và ảnh phụ của đúng người đều giữ nguyên. Chỉ thay ảnh của người khác.
+
+Với mỗi tổng đếm $v$, đặt $\delta v=v_{\mathrm{half}}+v_{\mathrm{complement}}-v_{\mathrm{full}}-v_{\mathrm{external}}$. Đếm riêng lượt sửa đúng $F$ (`fixed`) và làm mất $L$ (`lost`) so với cosine. Hai tập cặp phân biệt theo quyết định cosine ban đầu nên **$|\delta F|+|\delta L|$ là cận dưới số lần đổi quyết định** trên $2\times1.888=3.776$ so sánh. Các lần đảo ngược chiều có thể triệt tiêu trong từng tổng.
+
+Tại mục tiêu $10^{-3}$, H3 thô trên CNN có $\delta F=7+16-26-0=-3$ và $\delta L=920+927-0-1855=-8$, tức ít nhất 11 lần đổi. Sau cổng, cận dưới còn 1. Với trọng tâm thô, cận dưới là 22 trên CNN và 18 trên ViT. Riêng trạng thái qua cổng đổi ít nhất $|928+928-1844-1|=11$ lần trên CNN và $|924+929-1848-2|=3$ lần trên ViT. Kết quả bằng 0 với cosine và trung bình có nhãn, phù hợp với cách dựng. Cận nhỏ chưa chứng minh ổn định, cũng chưa quy thay đổi cho một cạnh đồ thị cụ thể. Không áp dụng đẳng thức ghép này cho cặp khác người khi hai đầu thuộc hai nửa đối nhau.
+
+Tra cứu có mục tiêu đến 31/12/2026 UTC với *reference face graph, face verification reciprocal re-ranking, face clustering confidence connectivity, local gallery density, diffusion few relevant images, selective relevance feedback*. Bảng tách tiền lệ theo cơ chế, không xác lập quyền ưu tiên. Phép đếm sử dụng CSV, không truy cập ảnh hay embedding.

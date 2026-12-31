@@ -1,0 +1,26 @@
+registered_doi,title,url
+10.1109/tsp.2010.2053029,Shrinkage Algorithms for MMSE Covariance Estimation,https://doi.org/10.1109/tsp.2010.2053029
+10.1049/iet-bmt.2013.0066,Score calibration in face recognition,https://doi.org/10.1049/iet-bmt.2013.0066
+10.1109/access.2026.3654179,Holistic Uncertainty Estimation for Open-Set Recognition,https://doi.org/10.1109/access.2026.3654179
+10.1109/tpami.2025.3545781,Instance-Consistent Fair Face Recognition,https://doi.org/10.1109/tpami.2025.3545781
+10.1007/s11749-017-0571-1,Exact testing with random permutations,https://doi.org/10.1007/s11749-017-0571-1
+10.1080/01621459.2016.1148612,Bayesian Estimation of Bipartite Matchings for Record Linkage,https://doi.org/10.1080/01621459.2016.1148612
+10.1093/jrsssb/qkaf022,SymmPI: predictive inference for data with group symmetries,https://doi.org/10.1093/jrsssb/qkaf022
+10.1080/01621459.1963.10500830,Probability Inequalities for Sums of Bounded Random Variables,https://doi.org/10.1080/01621459.1963.10500830
+10.1002/bimj.202000210,Combining biomarkers by maximizing the true positive rate for a fixed false positive rate,https://doi.org/10.1002/bimj.202000210
+10.1109/tit.2022.3216561,Impact of Signal-to-Noise Ratio and Bandwidth on Graph Laplacian Spectrum From High-Dimensional Noisy Point Cloud,https://doi.org/10.1109/tit.2022.3216561
+10.1093/jrsssb/qkaf057,Scalable Bayesian inference for heat kernel Gaussian processes on manifolds,https://doi.org/10.1093/jrsssb/qkaf057
+10.1109/ijcb48548.2020.9304938,Modeling Score Distributions and Continuous Covariates: A Bayesian Approach,https://doi.org/10.1109/ijcb48548.2020.9304938
+10.1016/j.forsciint.2025.112613,Deriving score-based Likelihood Ratios from facial images of different quality: A practical approach,https://doi.org/10.1016/j.forsciint.2025.112613
+10.1016/j.neuropsychologia.2024.109061,View-symmetric representations of faces in human and artificial neural networks,https://doi.org/10.1016/j.neuropsychologia.2024.109061
+10.1016/j.eswa.2026.132190,An angle-guided bidirectional feature transformation network for multi-frame tilt-angle face recognition,https://doi.org/10.1016/j.eswa.2026.132190
+10.1016/j.jmva.2008.02.001,U-max-statistics,https://doi.org/10.1016/j.jmva.2008.02.001
+10.1016/0097-3165(85)90048-2,An extremal problem for sets with applications to graph theory,https://doi.org/10.1016/0097-3165(85)90048-2
+10.3390/s26227234,Decision-Threshold Transferability and Robustness in Masked Face Verification,https://doi.org/10.3390/s26227234
+10.1007/s44267-024-00051-0,Improving deep metric learning via self-distillation and online batch diffusion process,https://doi.org/10.1007/s44267-024-00051-0
+10.1016/j.imavis.2018.09.002,Template adaptation for face verification and identification,https://doi.org/10.1016/j.imavis.2018.09.002
+10.1109/tsusc.2026.3677896,Efficient Cluster-Based Knowledge Distillation for Deep Face Recognition,https://doi.org/10.1109/tsusc.2026.3677896
+10.1109/fg.2017.11,Template Adaptation for Face Verification and Identification,https://doi.org/10.1109/fg.2017.11
+10.1109/fg67764.2026.11556957,SEEKr: Efficient Knowledge Distillation for Face Recognition,https://doi.org/10.1109/fg67764.2026.11556957
+10.1109/ijcb69177.2026.11801290,Magnitude-Aware Knowledge Distillation for Lightweight Face Recognition,https://doi.org/10.1109/ijcb69177.2026.11801290
+10.1609/aaai.v36i3.20249,Pose-Invariant Face Recognition via Adaptive Angular Distillation,https://doi.org/10.1609/aaai.v36i3.20249

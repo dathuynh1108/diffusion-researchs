@@ -1,5 +1,7 @@
 # ArcFace with graph diffusion
 
+**[Teacher and gallery study](reviews/teacher_study/README.md)** — By epoch 77 the conditional term accounts for 0.00639% of the auxiliary loss. On CFP, estimating whether each person has reference images changes which impostor pairs are accepted. [Training probes](reviews/teacher_study/PILOT.md) · [Coverage experiment](reviews/teacher_study/AGREEMENT.md) · [Reproduce](reviews/teacher_study/REPRODUCE.md)
+
 Can an encoder learn from relationships among images in a training batch and improve cosine verification for **identities unseen during training**?
 
 Here, diffusion means a Markov walk on a graph of image embeddings. The teacher graph uses the current embeddings with gradients detached, plus the training identity labels. It requires no separate teacher network.
