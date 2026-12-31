@@ -95,6 +95,26 @@ To control for nearby file numbers, we matched the identity and absolute differe
 
 A gap remains even at equal filename distances. The matched subset changes the population and weighting, so its rates should be compared within the subset. [Microsoft](https://github.com/microsoft/DigiFace1M) documents four accessory sets with 18 renders per set but does not specify that every contiguous range corresponds to one set. These numbers cannot establish a specific accessory, pose or lighting effect. [All block statistics](attribution_blocks.csv)
 
+### Does the embedding retain within-person block structure?
+
+We re-encoded all 3,000 original development images for the 15 epoch-77 checkpoints. For each query we considered **only the nine other views of the same identity**. The first two measures below use unit vectors directly, with no verification threshold. The cosine gap averages over queries, giving each query equal weight regardless of how many views it has in its block. The nearest-neighbor column measures how often the most similar of the nine views shares the query's filename block. Under random block assignment with counts 3, 3, 2 and 2, its exact expectation is 16/90 = 17.78%.
+
+| Encoder | Within minus across cosine | Nearest view in same block | Adjusted within-person R² |
+| --- | ---: | ---: | ---: |
+| A0 | 0.08786 | 46.56% | 0.16081 |
+| A3 | 0.08761 | 45.74% | 0.16068 |
+| A5v2 | 0.08754 | 46.57% | 0.16105 |
+| A6 | 0.08823 | 45.89% | 0.16175 |
+| A7 | 0.08816 | 46.41% | 0.16035 |
+
+For the final column we subtracted the person's mean embedding and computed the fraction of residual squared distance explained by four block means. Even random grouping has expected R² of (4 − 1)/(10 − 1) = 1/3. We report (R² − 1/3)/(1 − 1/3), computed separately per identity. A0's raw value was 0.44054. Its adjusted value was 0.16081 with a pointwise 95% interval of [0.14779, 0.17397]. The A7 minus A0 adjusted difference was −0.00047 [−0.00304, +0.00211]. All four contrasts with A0 include zero on each of the three measures. We averaged the three seeds per identity, then drew 5,000 paired bootstrap samples of identities. These descriptive intervals condition on the seeds and development panel.
+
+**Teacher weighting and the resulting vectors differ.** On frozen A7 features we evaluated every choice of eight views from ten per person. The one-hop positive-only kernel assigned 27.59% of its mass to same-block positives. The A7 target averaged over depths 2–4 assigned 19.12%, compared with 18.41% for degree weighting and 17.78% for uniform positives. The teacher thus redistributed mass toward cross-block images relative to one hop. The resulting embeddings still showed essentially the same block structure as A0. This is a reconstruction on development features, not a measurement of training updates.
+
+The filename proxy cannot identify the visual factor responsible. To test sensitivity to an accessory, change only that accessory while holding identity, head pose, expression, lighting and camera fixed. Measure both genuine similarity and impostor errors. Reducing within-person variation alone could also reduce separation between people.
+
+[All aggregate values and paired intervals](appearance.csv)
+
 ## Decision and reproduction
 
 First compare A0, A1, degree-weighted SupCon and A7 under the same 77-epoch protocol. The key contrast is A7 minus degree weighting, with A7 minus A0 measuring practical value. For the mass objective, pair A2 and A3 with a training-only scale control and compare them at the same horizon. Keep the sampler fixed. Test scheduling separately using the [existing dynamic controls](../../DYNAMIC.md). Define a minimum useful effect and use an independent confirmation cohort before claiming a contribution.
@@ -107,5 +127,6 @@ python -m face.studies.eer_attribution --output runs/recheck/eer.csv
 python -m face.studies.attribution --output runs/recheck/projection.csv
 python -m face.studies.attribution_time --output runs/recheck/learning.csv
 python -m face.studies.index_blocks --output runs/recheck/blocks.csv
+python -m face.studies.appearance --output runs/recheck/appearance.csv
 python face/reports/digiface/plot_attribution.py
 ```
