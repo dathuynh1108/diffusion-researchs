@@ -1,8 +1,26 @@
 """Independent scorer contracts for ties and paired errors."""
 
 import numpy as np
+import pytest
+import torch
 
 from face.studies.residual_check import compare, decisions, equal_error, threshold
+
+
+def test_long_panel_pair_counts_are_derived_from_identity_count(monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from face.studies import residual_check
+
+    y = torch.arange(4).repeat_interleave(10)
+    paths = [Path(f"{i}.png") for i in [0, 1, 2, 18, 19, 20, 36, 37, 54, 55] * 4]
+    ds = SimpleNamespace(labels=y.tolist(), paths=paths)
+    monkeypatch.setattr(residual_check, "extract", lambda *_: (torch.eye(len(y)), y))
+    genuine, imp, within, owner = residual_check.pairs(None, ds, "cpu", 4)
+    assert len(genuine) == len(owner) == 180 and within.sum() == 32 and len(imp) == 600
+    with pytest.raises(ValueError):
+        residual_check.pairs(None, ds, "cpu", 5)
 
 
 def test_equal_error_handles_boundary_ties_and_horizontal_crossings():

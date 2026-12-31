@@ -1,4 +1,4 @@
-"""Read-only, independent point-estimate check of the 500+500 residual benchmark.
+"""Independent point-estimate check of a fixed residual or positive benchmark.
 
 Run from the repository root. The JSON report contains only aggregate counts and checks.
 No model selection, resampling, or export of pair indices and embeddings.
@@ -23,9 +23,9 @@ CONTRASTS = (("Residual", "A0"), ("Residual", "Cosine"), ("Cosine", "A0"))
 FAR = 0.001
 
 
-def pairs(net, ds, device):
+def pairs(net, ds, device, identities=500):
     z, y = extract(net, ds, device, 128)
-    require(y.tolist() == ds.labels and len(y) == 5000, "Unexpected extraction order or size")
+    require(y.tolist() == ds.labels and len(y) == identities * 10, "Unexpected image order or size")
     x = z.detach().cpu().numpy().astype(np.float64)
     lengths = np.linalg.norm(x, axis=1, keepdims=True)
     require(np.isfinite(lengths).all() and (lengths > 0).all(), "Invalid feature norm")
@@ -41,9 +41,13 @@ def pairs(net, ds, device):
     within = blocks[i] == blocks[j]
     owner = labels[i]
     impostors = scores[upper & ~same]
-    require(len(i) == 22500 and len(impostors) == 12475000, "Unexpected pair counts")
     require(
-        np.all(np.bincount(owner) == 45) and np.all(np.bincount(owner[within], minlength=500) == 8),
+        len(i) == 45 * identities and len(impostors) == 50 * identities * (identities - 1),
+        "Unexpected pair counts",
+    )
+    require(
+        np.all(np.bincount(owner) == 45)
+        and np.all(np.bincount(owner[within], minlength=identities) == 8),
         "Unbalanced genuine pairs",
     )
     return scores[i, j], impostors, within, owner
@@ -129,6 +133,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("runs/face-residual-v1"))
     p.add_argument("--data", type=Path, default=Path("data/face-long-eval-v1"))
+    p.add_argument(
+        "--positive-panel", choices=("prior", "confirm"), help="Check the 77-epoch study"
+    )
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
@@ -137,19 +144,32 @@ def main():
         raise FileExistsError(args.output)
     audit = {"seed": args.seed, "checks": [], "contrasts": []}
     torch.set_num_threads(2)
-    with (args.root / "benchmark" / "metrics.csv").open(encoding="utf-8", newline="") as f:
+    subdir = args.positive_panel or "benchmark"
+    with (args.root / subdir / "metrics.csv").open(encoding="utf-8", newline="") as f:
         records = list(csv.DictReader(f))
     table = {r["method"]: r for r in records}
-    require(len(records) == 3 and set(table) == set(METHODS), "Unexpected benchmark rows")
-    rows = checkpoints(args.root, Path("data/face-pilot-v1"), args.seed)
-    data = fresh_splits(args.data)
+    if args.positive_panel:
+        from . import positive_eval as study
+
+        require(all(r["panel"] == subdir for r in records), "Panel mismatch")
+        methods, contrasts, n = study.ARMS, study.PAIRS, study.PANEL_SIZES[subdir]
+        rows, provenance = study.checkpoints(args.root, args.seed)
+        manifest = study.read(args.root / subdir / "metadata.json")
+        require(all(manifest[k] == v for k, v in provenance.items()), "Changed checkpoints")
+        data = study.load_panel(subdir)
+        audit["panel"] = subdir
+    else:
+        methods, contrasts, n = METHODS, CONTRASTS, 500
+        rows = checkpoints(args.root, Path("data/face-pilot-v1"), args.seed)
+        data = fresh_splits(args.data)
+    require(len(records) == len(methods) and set(table) == set(methods), "Unexpected rows")
     decisions_by_rule = {"calibrated": {}, "equal_budget": {}}
     reference = None
     for name, path, run in rows:
         epoch = run["config"]["train"]["epochs"]
         net = inference_model(checked_snapshot(path, run, epoch)).to(args.device)
-        cut, val_fa = threshold(pairs(net, data["val"], args.device)[1])
-        genuine, impostors, within, owner = pairs(net, data["test"], args.device)
+        cut, val_fa = threshold(pairs(net, data["val"], args.device, n)[1])
+        genuine, impostors, within, owner = pairs(net, data["test"], args.device, n)
         del net
         if reference is None:
             reference = (within, owner)
@@ -177,7 +197,7 @@ def main():
         )
         print(f"Verified {name} point estimates", flush=True)
     for rule, models in decisions_by_rule.items():
-        for method, base in CONTRASTS:
+        for method, base in contrasts:
             audit["contrasts"].append(
                 {
                     "rule": rule,
