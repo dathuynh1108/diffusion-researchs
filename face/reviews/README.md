@@ -1,5 +1,7 @@
 # When do extra views improve face verification?
 
+**[Personal changes of view](motion/README.md).** On a second MS1MV2 panel, a same-person reference helped recover the order of two unseen photos. Its advantage over a larger shared model was uncertain. Adding the signed difference to the mean preserved all six MobileFaceNet verification misses. [Switching reference sides](motion/SIDES.md) explains why one direction can be a poor description of an entire turn.
+
 **[Pose and multi-view geometry](manifold/README.md).** The original synthetic filename blocks have no verified pose labels. We therefore tested real viewpoints on CFP, FEI and Pointing’04. Neighboring views trace a shorter path than random order. Adding two profile photos to a four-photo template improved profile verification on CFP. The tested curves did not consistently outperform a normalized mean. [Path decomposition](manifold/mechanism.md) and the [detector check](manifold/detection/README.md) separate graph behavior, box agreement and recognition.
 
 **Keep local ArcFace for single-image verification.** The new evidence favors a narrower problem in face recognition. Can a verifier recognize when a mixed gallery has enough evidence for **both** faces to justify changing a cosine decision? The same gallery can help substantially when a person is represented and severely mislead when only an impostor is represented.

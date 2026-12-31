@@ -1,5 +1,7 @@
 # Do neighboring head poses help face verification?
 
+**[Follow-up on separate MS1MV2 labels and different recording days](../motion/README.md).** A signed contrast helped recover image order under some conditions. On the replication panel it did not improve MobileFaceNet verification at either matched false-accept budget.
+
 **Changing pose leaves a repeatable trace in these embeddings. The third graph hop did not earn its extra complexity.** With a fixed number of enrollment photos, adding profiles helped profile verification on CFP. Modeling a curve through the same photos did not consistently beat normalized averaging. Keep the teacher on hold. The unresolved question is whether a change in view supplies **additional** evidence when the mean already leaves the top candidates difficult to separate.
 
 [CFP design](PLAN.md) · [FEI design](FEI_PLAN.md) · [Two-series design](TURN_PLAN.md) · [Mechanism and counterexamples](mechanism.md) · [Prior art](literature.md) · [What would disprove the idea](limits.md) · [Replay](REPRODUCE.md)
