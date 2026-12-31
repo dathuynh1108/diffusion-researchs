@@ -1,0 +1,43 @@
+{
+  "gate": 0.7379189391471154,
+  "external_passes": 96,
+  "external_endpoints": 9600,
+  "panel_seed": 5703,
+  "swap_device": "cuda",
+  "extraction": {
+    "shape": [
+      3200,
+      20,
+      512
+    ],
+    "dtype": "float32",
+    "sha256": "2c69852320aa14b26f0390c73011157388a5cd8dfacda9573ea0b6fe181a0ff3",
+    "embeddings_sha256": "37a0e7da0c0f1a4b4f01733353ed429b6dc347e195694307a2e3c7a1f796ddfc",
+    "ordered_rgb_sha256": "2e38136638a20dd32a0ac554bbc60a9728a5de598c13244830967d28084963c3",
+    "source_sha256": "c07d6444e940ed3a1f59917195951acb1e5a4e7d55a8324382ef700876749e5f",
+    "checkpoint_sha256": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94",
+    "training_seed": 43,
+    "experiment": "A0",
+    "epoch": 77,
+    "sampling_seed": 7301,
+    "eligible_ids": 76229,
+    "excluded_ids": 9513,
+    "sampled_ids": 3200,
+    "identities_rejected_for_duplicates": 2,
+    "duplicates_in_rejected_identities": 4,
+    "views_per_id": 20,
+    "unique_images": 64000,
+    "duplicate_images_replaced": 68,
+    "affected_ids": 57,
+    "selection": "Random eligible identity order, then per-identity random permutations. On decoded RGB duplicates, try the next record of the same identity. Fill exhausted slots in place from the next unused identity in permutation order.",
+    "device": "cuda",
+    "batch_size": 128,
+    "python": "3.14.7",
+    "torch": "2.16.0.dev20261011+cu134",
+    "numpy": "2.5.3",
+    "pillow": "12.3.0",
+    "cudnn_tf32": true,
+    "matmul_tf32": false,
+    "gpu": "NVIDIA GeForce RTX 5070"
+  }
+}

@@ -6,6 +6,8 @@
 
 **Evidence for a third hop is weaker.** A post-hoc two-hop control with the same normalization already reached 92.20% and 90.33%. The main lead is selective use of shared reference evidence. A specific multi-hop contribution still needs testing against that control.
 
+**[E3–E5](distance/README.md) keep the teacher on hold.** None of 54 distance rules beat the routed centroid at both coverage levels on the reused DigiFace panels. A [paired verification test](distance/decisions/README.md) changed the roster at fixed thresholds. Losing support flipped 90.92% of genuine decisions for ungated symmetric H3, versus 0.23% after changing unrelated donors. The [real-image pilot](distance/real/README.md) also found a reversal in two-step distance rankings, with much weaker direct recognition from this synthetic-trained encoder.
+
 [Conditional gallery use](routing/README.md) · [Single-image training trials](transfer/README.md) · [One-slot intervention](intervention/README.md) · [All previous benchmarks](../reports/digiface/README.md)
 
 ![The same reference intervention can help or harm ranking. Without a fallback, performance collapses as reference coverage declines.](support.png)

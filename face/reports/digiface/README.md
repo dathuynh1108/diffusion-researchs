@@ -1,5 +1,7 @@
 # Does graph supervision add information beyond ArcFace?
 
+**Density and coverage.** [E3–E5](../../reviews/distance/README.md) compare full diffusion distances, a fixed reference chain and arrival scores. [Counterfactual verification](../../reviews/distance/decisions/README.md) changes gallery membership while preserving the evaluated images and thresholds.
+
 **Mechanism review.** [The combined audit](../../reviews/README.md) checks the math, training logs and reference dependence. [Paired encoder updates](../../reviews/transfer/README.md) test training transfer. [Conditional gallery use](../../reviews/routing/README.md) measures a separate inference setting.
 
 **Matched cosine study.** [E1 and E2](connectivity/README.md) compare indirect paths with observed cosine on the same triples. A weighted centroid beat the three-hop score in all 25 panels with additional views of both people. A separate crossover exposed sensitivity to which person had reference images.
