@@ -4,6 +4,8 @@
 
 [First protocol](PLAN.md) · [Replication criteria](REPLICATION.md) · [Change the reference side](SIDES.md) · [Cross-day test](days/README.md) · [Reproduce](REPRODUCE.md)
 
+**Follow-up.** [Two-photo verification](../local/README.md) tests personal pose corrections and an order-invariant score on two further MS1MV2 panels. [Known angles](../local/turn/README.md) and [new recording days](../local/days/README.md) test where the signed model fails.
+
 ## Recovering a hidden order
 
 Take two disjoint pairs A and B with the same nominal identity. Reveal which A photo has the larger horizontal landmark offset. Hide B's order. For each pair, define $m=\mathrm{unit}(x_1+x_2)$ and $d=\mathrm{unit}(x_2-x_1)$ using frozen recognition embeddings. A positive $d_A^\top d_B$ predicts the two pairs run in the same direction. Reversing a pair negates its difference while preserving its mean. This checks whether the direction **repeats when identity is given**. It does not select a person from a gallery.
