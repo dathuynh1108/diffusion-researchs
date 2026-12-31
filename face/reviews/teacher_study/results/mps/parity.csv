@@ -1,0 +1,7 @@
+encoder,arm,max_abs_log_diff,max_abs_map_diff
+cnn,A5v2,6.484985e-05,1.8044375e-09
+cnn,profile,6.67572e-05,5.9604645e-08
+cnn,joint,5.722046e-05,1.5133992e-09
+vit,A5v2,6.0081482e-05,1.6589183e-09
+vit,profile,5.531311e-05,1.6589183e-09
+vit,joint,6.67572e-05,1.1920929e-07

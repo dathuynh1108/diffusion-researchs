@@ -1,0 +1,7 @@
+encoder,arm,max_log_delta,max_map_delta
+cnn,KL,7.05719e-05,1.1920929e-07
+cnn,profile,5.2452087e-05,5.9604645e-08
+cnn,joint,6.484985e-05,1.1920929e-07
+vit,KL,5.8174133e-05,1.1920929e-07
+vit,profile,5.2452087e-05,5.9604645e-08
+vit,joint,6.866455e-05,5.9604645e-08

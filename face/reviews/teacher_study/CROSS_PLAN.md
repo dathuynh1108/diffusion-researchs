@@ -1,0 +1,7 @@
+# Tách hạng giữa hai lân cận
+
+Hậu kiểm sau [can thiệp theo đầu mút](SUPPORT_PLAN.md). Với kho nửa CNN và 22 FA, đã thấy cả 22 lỗi qua hai cổng dù chỉ một người có trong kho. Có 712 lượt đúng mất ở nhóm không qua cổng nào. Cần tách **hai ảnh cùng bị kéo về một đám ảnh tham chiếu** khỏi việc một lân cận được ảnh gốc còn lại xác nhận. Không đổi ngưỡng cổng, số ảnh, cách lập kho, encoder, tỷ lệ lỗi, người hay tham số theo kết quả. Dùng 10⁻³ chính và 10⁻⁴ để kiểm tra trường hợp phát hiện.
+
+Với u và v là hai ảnh unit, đặt u' là unit(u + m(u)) khi qua cổng, còn lại u. Tương tự cho v. Đặt a=u'−u, b=v'−v. Điểm khi đổi cả hai là s + a·v + u·b + a·b với s=u·v. **Phép thử cơ chế** là bỏ đúng a·b. **Ứng viên chính** là trung bình (u'·v + u·v')/2, giữ ảnh gốc ít nhất một phía ở từng số hạng. Hai phép thử khác nhau về độ lớn thay đổi. Đối chứng liều là trung bình của s và u'·v', khác ứng viên đúng (a·b)/2. So thêm cosine, gộp hai phía, một phía F, một phía P. Trên cùng cặp, so chênh số sửa và mất, số lỗi đổi chỗ và thành phần a·b. Không thử lưới trọng số.
+
+Dùng ROC toàn cục và cả hai cách chuyển ngưỡng của SUPPORT_PLAN. Đáng kiểm nhiều cách chia nếu ứng viên giảm thiệt hại so với đối chứng liều ở ca lỗi, vẫn có lợi ích so với cosine với kho đủ trên cả hai encoder tại 10⁻³. Cần kiểm riêng nửa, nửa bù và kho ngoài, so phương án một phía. Kết quả chỉ tốt hơn đối chứng liều không chứng minh phương án tốt hơn cosine hay mới. Nếu không hơn mốc đơn giản, dừng phát triển phương pháp tại đây, ưu tiên đóng góp chẩn đoán.
