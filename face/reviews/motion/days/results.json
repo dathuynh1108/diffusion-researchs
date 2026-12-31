@@ -1,0 +1,144 @@
+{
+  "source_sha256": "237c0bd75bd5454b53c8c5b1cacccd73813e8e0475907a0624cdc547dd085482",
+  "model_sha256": "9cc6e4a75f0e2bf0b1aed94578f144d15175f357bdc05e815e5c4a02b319eb4f",
+  "versions": {
+    "opencv": "5.1.0",
+    "ort": "1.32.0",
+    "numpy": "2.5.3"
+  },
+  "support": {
+    "pixel_duplicate": 0,
+    "eye_mismatch": 0,
+    "miss": 0,
+    "annotations": 37667,
+    "person_days": 519,
+    "raw_beyond_90": 1,
+    "days_with_ten": 492,
+    "eligible_days": 424,
+    "max_abs_turn_deg": 42.79456116555868,
+    "accepted_days": 424,
+    "proxy_agrees": 326,
+    "confidence_ties": 0
+  },
+  "accepted_span_deg_q10_median_q90": [
+    12.412907185446688,
+    27.917835631963698,
+    51.86773329350608
+  ],
+  "day_blocks": {
+    "people": 15,
+    "used_days": 414,
+    "random_orders": 512,
+    "shuffled_rank1_q05_q95": [
+      0.03333333333333333,
+      0.3
+    ],
+    "scores": {
+      "mean": {
+        "rank1": 1.0,
+        "same": 0.9372914465333946,
+        "other": 0.050461411188362865,
+        "margin": 0.728738778522528
+      },
+      "change": {
+        "rank1": 0.43333333333333335,
+        "same": 0.14783071965326017,
+        "other": -0.0022985878595785437,
+        "margin": 0.03320742013222304
+      },
+      "absolute_change_score": {
+        "rank1": 0.4666666666666667,
+        "same": 0.1873517148185196,
+        "other": 0.05358039051247683,
+        "margin": 0.0536101625935703
+      },
+      "confidence_order": {
+        "rank1": 0.36666666666666664,
+        "same": 0.06528746350044815,
+        "other": -0.006127815360741502,
+        "margin": -0.038799979429843826
+      },
+      "mean_plus_change": {
+        "rank1": 1.0,
+        "same": 0.9520745184987207,
+        "other": 0.05023155240240499,
+        "margin": 0.7435025797746475
+      },
+      "shuffled_order": {
+        "rank1": 0.17128906250000042,
+        "same": -0.00012375031534420547,
+        "other": 0.0002364336051419316,
+        "margin": -0.11046320058809714
+      }
+    }
+  },
+  "first_last": {
+    "people": 15,
+    "used_days": 30,
+    "random_orders": 512,
+    "shuffled_rank1_q05_q95": [
+      0.0,
+      0.2
+    ],
+    "scores": {
+      "mean": {
+        "rank1": 1.0,
+        "same": 0.7648289926260613,
+        "other": 0.04207486123461623,
+        "margin": 0.5769015776885804
+      },
+      "change": {
+        "rank1": 0.13333333333333333,
+        "same": 0.015883162042436498,
+        "other": 0.0026255302812136813,
+        "margin": -0.09245358785855164
+      },
+      "absolute_change_score": {
+        "rank1": 0.1,
+        "same": 0.06661544900381018,
+        "other": 0.04817241244489463,
+        "margin": -0.05833762090707452
+      },
+      "confidence_order": {
+        "rank1": 0.06666666666666667,
+        "same": -0.008467953727625972,
+        "other": -0.006287931744233647,
+        "margin": -0.11333303778248725
+      },
+      "mean_plus_change": {
+        "rank1": 1.0,
+        "same": 0.7664173088303051,
+        "other": 0.042337414262737606,
+        "margin": 0.5770082876365253
+      },
+      "shuffled_order": {
+        "rank1": 0.10826822916666702,
+        "same": 0.001219646872947182,
+        "other": 0.00015577326829368325,
+        "margin": -0.10343047298479024
+      }
+    }
+  },
+  "sampled_days": {
+    "draws": 512,
+    "mean_rank1": {
+      "mean": 1.0,
+      "change": 0.19967447916666708,
+      "confidence_order": 0.1794270833333337,
+      "shuffled_order": 0.16816406250000018,
+      "mean_plus_change": 1.0
+    },
+    "change_rank1_q05_q95": [
+      0.06666666666666667,
+      0.36666666666666664
+    ]
+  },
+  "orientation": {
+    "late_days": 207,
+    "own": 0.5680619850279293,
+    "other": 0.4968739074577199,
+    "shared": 0.46540845577997275,
+    "own_beats_shared": 8,
+    "own_ties_shared": 3
+  }
+}

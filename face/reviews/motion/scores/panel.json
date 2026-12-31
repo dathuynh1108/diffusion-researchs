@@ -1,0 +1,78 @@
+{
+  "source": {
+    "source_sha256": "c07d6444e940ed3a1f59917195951acb1e5a4e7d55a8324382ef700876749e5f",
+    "checkpoint_sha256": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94",
+    "buffalo_sc_sha256": "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72",
+    "mbf_weights_sha256": "9cc6e4a75f0e2bf0b1aed94578f144d15175f357bdc05e815e5c4a02b319eb4f",
+    "ordered_rgb_sha256": "5cf215ecb744c45f3af027f883f523f99a7fd7417d5050dfbb7a4be6a7368f10",
+    "sampling_seed": 7301,
+    "eligible_ids": 76229,
+    "sampled_ids": 2000,
+    "views_per_id": 16,
+    "unique_images": 32000,
+    "permutation_range": [
+      3520,
+      5520
+    ],
+    "reserve_range": [
+      5520,
+      5760
+    ],
+    "selection": "Half-open positions in E5 permutation of labels with at least 20 images. Replace incomplete rows in place with successive reserve rows.",
+    "screen": "Global exact RGB, then within-person 16x16 BOX grayscale NCC > 0.95 versus previous accepted views. Count skips including rejected rows.",
+    "skipped": {
+      "exact": 39,
+      "near": 4804,
+      "flat": 0,
+      "exhausted": 30
+    },
+    "geometry": "SCRFD-500M on centered original RGB with 24 black border pixels. Top score >= 0.5 and signed horizontal nose offset / interocular distance, zero both values for failures. Embeddings always use original unpadded 112 RGB.",
+    "accepted": 31928,
+    "failed": 72,
+    "proxy_q10_median_q90": [
+      -0.17519714832305908,
+      0.010893215890973806,
+      0.19306984096765512
+    ],
+    "a0": "A0_frozen epoch 77 seed 43 CUDA batch 128",
+    "mbf": "w600k_mbf CPU batch 16",
+    "versions": {
+      "numpy": "2.5.3",
+      "pillow": "12.3.0",
+      "torch": "2.16.0.dev20261011+cu134",
+      "onnxruntime": "1.32.0"
+    },
+    "mbf_sha256": "178c53dfd177a9f2f528d1d14c0981c39a48f7ef1204e306821c63a016099e46",
+    "a0_sha256": "ccbafe44ce288c02adf471cae07b945628f78e12a12f109f85b3a1f1986165cd",
+    "geometry_sha256": "38fe4d89ab2175ee47cf2f4d949d07fbd8b01f703f75d856298480d5ce0ecc1f"
+  },
+  "support": {
+    "fit": {
+      "total": 500,
+      "kept": 500,
+      "both_signs": 476,
+      "both_signs_005": 372,
+      "both_signs_02": 43,
+      "median_span": 0.3950907252728939,
+      "median_min_conf": 0.7217258214950562
+    },
+    "cal": {
+      "total": 500,
+      "kept": 500,
+      "both_signs": 467,
+      "both_signs_005": 362,
+      "both_signs_02": 43,
+      "median_span": 0.3964085876941681,
+      "median_min_conf": 0.7261534929275513
+    },
+    "test": {
+      "total": 1000,
+      "kept": 1000,
+      "both_signs": 949,
+      "both_signs_005": 733,
+      "both_signs_02": 73,
+      "median_span": 0.39213968627154827,
+      "median_min_conf": 0.7236986458301544
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "pointing_archive_sha256": "5629cb428f38c65ba0220f480ea53ba859f56fbfc5a34e7396a981f0485ed209",
+  "fei_features_sha256": {
+    "MBF": "7baaa48bc4023d22b7838557e3f596f57903ccd5f2c95185b15ef1be092010db",
+    "A0_frozen": "ae8a7fb201e65821c153224e5d98a686a5cf304bc7e319c591ea38b428b4607b"
+  },
+  "a0_checkpoint_sha256": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94",
+  "mbf_weights_sha256": "9cc6e4a75f0e2bf0b1aed94578f144d15175f357bdc05e815e5c4a02b319eb4f",
+  "donor_seed": 8741,
+  "bootstrap_seed": 8742,
+  "bootstrap_draws": 10000,
+  "torch": "2.16.0.dev20261011+cu134",
+  "onnxruntime": "1.32.0",
+  "numpy": "2.5.3"
+}

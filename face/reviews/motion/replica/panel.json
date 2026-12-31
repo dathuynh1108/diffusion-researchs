@@ -1,0 +1,60 @@
+{
+  "source": {
+    "source_sha256": "c07d6444e940ed3a1f59917195951acb1e5a4e7d55a8324382ef700876749e5f",
+    "checkpoint_sha256": "902de0b95323b537b2e7b664baa90013ed661f538319b30b2deb166b7a6bde94",
+    "buffalo_sc_sha256": "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72",
+    "mbf_weights_sha256": "9cc6e4a75f0e2bf0b1aed94578f144d15175f357bdc05e815e5c4a02b319eb4f",
+    "ordered_rgb_sha256": "5f6069d528875a40a9c6e0067b79f430b766d70a74a96bf9a3c9c9df37820e19",
+    "sampling_seed": 7301,
+    "eligible_ids": 76229,
+    "sampled_ids": 2000,
+    "views_per_id": 16,
+    "unique_images": 32000,
+    "permutation_range": [
+      5760,
+      7760
+    ],
+    "reserve_range": [
+      7760,
+      8000
+    ],
+    "first_ordered_rgb_sha256": "5cf215ecb744c45f3af027f883f523f99a7fd7417d5050dfbb7a4be6a7368f10",
+    "cross_panel_exact_rgb_overlap": 0,
+    "selection": "Half-open positions in E5 permutation of labels with at least 20 images. Replace incomplete rows in place with successive reserve rows.",
+    "screen": "Global exact RGB, then within-person 16x16 BOX grayscale NCC > 0.95 versus previous accepted views. Count skips including rejected rows.",
+    "skipped": {
+      "exact": 31,
+      "near": 4705,
+      "flat": 0,
+      "exhausted": 41
+    },
+    "geometry": "SCRFD-500M on centered original RGB with 24 black border pixels. Top score >= 0.5 and signed horizontal nose offset / interocular distance, zero both values for failures. Embeddings always use original unpadded 112 RGB.",
+    "accepted": 31909,
+    "failed": 91,
+    "proxy_q10_median_q90": [
+      -0.1758679687976837,
+      0.009696286171674728,
+      0.18416266143321994
+    ],
+    "a0": "A0_frozen epoch 77 seed 43 CUDA batch 128",
+    "mbf": "w600k_mbf CPU batch 16",
+    "versions": {
+      "numpy": "2.5.3",
+      "pillow": "12.3.0",
+      "torch": "2.16.0.dev20261011+cu134",
+      "onnxruntime": "1.32.0"
+    },
+    "mbf_sha256": "396a1800fcd50c357a7acfb0db0f4b81efb60f6a64c91b737cd67a2c2430731f",
+    "a0_sha256": "28f9b03b0cd8fb7d69f1e4f0c27fb0f7c7cc774a3be4ae31fe8eba2977b9d3e3",
+    "geometry_sha256": "cb091bf23fbaf6c2e16a0e549af56fa116826f3ad51e1be2b30339ee9bb22639"
+  },
+  "support": {
+    "total": 2000,
+    "kept": 1999,
+    "both_signs": 1866,
+    "both_signs_005": 1388,
+    "both_signs_02": 156,
+    "median_span": 0.381679005920887,
+    "median_min_conf": 0.7236072421073914
+  }
+}

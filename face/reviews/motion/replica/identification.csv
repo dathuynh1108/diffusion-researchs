@@ -1,0 +1,13 @@
+model,method,queries,hits,gains,losses,close,close_labels,close_mean_hits,close_gain,close_loss
+mbf,mean,3998,3980,0,0,6,6,2,0,0
+mbf,signed_010,3998,3980,0,0,6,6,2,0,0
+mbf,order_free_010,3998,3978,0,2,6,6,2,0,1
+mbf,reversed_010,3998,3978,0,2,6,6,2,0,2
+mbf,signed_only,3998,650,0,3330,6,6,2,0,0
+mbf,all_eight,3998,3997,18,1,6,6,2,0,0
+a0,mean,3998,762,0,0,767,686,46,0,0
+a0,signed_010,3998,761,89,90,767,686,46,22,16
+a0,order_free_010,3998,781,68,49,767,686,46,25,15
+a0,reversed_010,3998,676,62,148,767,686,46,26,28
+a0,signed_only,3998,89,18,691,767,686,46,24,16
+a0,all_eight,3998,3345,2608,25,767,686,46,51,0
