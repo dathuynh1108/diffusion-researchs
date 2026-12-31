@@ -1,0 +1,18 @@
+# Pose and manifold diagnostics on frozen face embeddings
+
+## Questions fixed before scoring
+
+1. Do frontal-to-profile comparisons separate genuine and impostor pairs less well than frontal-to-frontal comparisons? Compare the original A0 checkpoint used in E3–E5 with the three matched long-run seeds of A0, A6 and A7. Add a public real-image reference encoder, MobileFaceNet from InsightFace buffalo_sc. Its training overlap with CFP is unknown. No model selection or encoder updates.
+2. With exactly four enrolled images for every represented identity, does replacing two frontal photos with two profiles help a held-out profile more than a held-out frontal? Compare a normalized mean, best reference, an affine subspace and a local spherical trajectory between pose means. Use the same images and test poses within a draw. Include a random split of the same mixed template into two groups as an ordering control. Explicit pose groups are privileged supervision.
+3. Is there a repeatable direction of change across independent views? Use disjoint photos for two within-person differences. Compare same-person with other-person alignment, then evaluate prediction from other identities. A shift must improve recognition against the same impostors, since it may move all identities similarly.
+4. Does the original graph signal persist at matched gallery sizes across poses? Use a mixed unlabeled gallery, score frozen queries and keep all identities represented. Compare cosine, weighted centroid, symmetric H2 and H3 and diffusion distance. Separate this transductive diagnostic from labeled enrollment. Positive results here do not establish that an intermediate angle helped.
+
+## Data audit and readout
+
+Use the existing CFP-FF and CFP-FP pairs in the local archive. Each protocol has ten ordered folds with 350 genuine and 350 impostor comparisons each. Use cosine, no flip, other-nine-fold thresholds for maximum training accuracy and a separate 1% training FAR target. Report held-fold rates and threshold transfer. These are local measurements on aligned images. No face detector is evaluated.
+
+For the separate enrollment diagnostic, group identical decoded images and use only genuine-pair links within each fold to find connected components. Verify no known negative is internal, no image spans folds and no frontal image is marked profile. Keep components containing at least six frontal images and three profiles. Under the CFP ten-frontal and four-profile limits two such components cannot belong to one correctly labeled subject. This uses pair labels to build a custom labeled dataset. Report it separately from the original pair protocols. Components need not recover all images of a person.
+
+The pre-score audit found 6,877 distinct images and 447 eligible components across ten folds. Shuffle each person's views independently by role in reproducible order, seed 8723. Reserve the first frontal and first profile for queries. Report top-1 within fold, plus verification using thresholds calibrated on the other nine folds at 1% FAR, actual FAR and paired outcome changes. Give equal weight to paired comparisons and report the sample size. Additional controls are exploratory. No exact yaw, signed angle, continuous path or fixed acquisition conditions are available from CFP.
+
+Continue only if pose information contributes beyond equal-count templates and simple pooling, with independent probes and held-out identities. A small change on a nearly saturated metric, an effect restricted to one encoder, or posture labels available only at evaluation should limit any claim. Keep individual images, group labels, pair indices and feature arrays private.
