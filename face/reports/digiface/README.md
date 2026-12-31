@@ -1,5 +1,7 @@
 # Does graph supervision add information beyond ArcFace?
 
+**Follow-up.** [Paired errors and frozen graph interventions](DEEP_INSPECTION.md) test whether the teacher fixes the same pairs across seeds, whether walks leave and return, and how harder class neighborhoods change the gradients.
+
 **The current hard teacher loses its distinct training signal as same-identity groups become easy to separate.** The evidence supports testing an early regularizer. It does not establish that later training with diffusion hurts verification. The [dynamic comparison](../../DYNAMIC.md) is implemented and remains untrained on DigiFace.
 
 ![Conditional signal during training and fixed-panel generalization gap](teacher_signal.png)
