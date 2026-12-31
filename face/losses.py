@@ -206,6 +206,7 @@ def _residual_loss(z: Tensor, positive: Tensor, cfg: dict) -> tuple[Tensor, dict
         stats.update(
             positive_gain=total / len(z),
             weighted_pairs=(w > 0).sum().float(),
-            effective_pairs=total.square() / w.square().sum().clamp_min(_FLOOR),
+            # Even one retained gain can have a square below the log floor.
+            effective_pairs=total.square() / w.square().sum().clamp_min(torch.finfo(w.dtype).tiny),
         )
     return (w * distance).sum() / total.clamp_min(_FLOOR), stats
