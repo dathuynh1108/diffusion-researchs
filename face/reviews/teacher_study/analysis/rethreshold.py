@@ -10,7 +10,7 @@ from .benchmark import cutoff, write
 from .cfp import load
 
 
-def compare(score, pos, tp, fa):
+def compare(score, pos, tp, fa, mismatch=None):
     imp = score[~pos]
     genuine = score[pos]
     if not 0 <= tp <= len(genuine) or not 0 <= fa <= len(imp):
@@ -19,12 +19,17 @@ def compare(score, pos, tp, fa):
     keep = np.partition(genuine, -tp)[-tp] if tp else np.inf
     # Lowest conservative threshold meeting the false-accept cap.
     cut = np.partition(imp, -fa - 1)[-fa - 1] if fa < len(imp) else -np.inf
-    return {
+    result = {
         "tp_at_fa": int((genuine > cut).sum()),
         "fa_used": int((imp > cut).sum()),
         "fa_at_tp": int((imp >= keep).sum()),
         "tp_used": int((genuine >= keep).sum()),
     }
+    if mismatch is not None:
+        one_side = score[..., mismatch]
+        result["fa_cov1_at_fa"] = int((one_side > cut).sum())
+        result["fa_cov1_at_tp"] = int((one_side >= keep).sum())
+    return result
 
 
 def run(panel):
@@ -62,7 +67,7 @@ def run(panel):
                             "fa_cov1": int(decision[..., mismatch].sum()),
                             "target_tp": target_tp,
                             "target_fa": target_fa,
-                            **compare(z, pos, target_tp, target_fa),
+                            **compare(z, pos, target_tp, target_fa, mismatch),
                         }
             print(trial, enc, flush=True)
 

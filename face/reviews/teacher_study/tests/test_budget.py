@@ -56,11 +56,14 @@ def test_paired_rates_and_unchanged_splits():
         if r["rule"] == "worst_cal"
     }
     for row in raw:
+        assert 0 <= int(row["fa_cov1_at_fa"]) <= int(row["fa_used"])
+        assert 0 <= int(row["fa_cov1_at_tp"]) <= int(row["fa_at_tp"])
         assert row["tp_used"] == row["target_tp"]
         assert row["fa_used"] == row["target_fa"]
         if row["coverage"] not in {"quarter", "remaining"}:
             assert all(original[key(row)][k] == row[k] for k in ("tp", "fa", "fa_cov1"))
         if row["method"] == "cross_second":
             # Lowering a transferred cutoff down to the next impostor can recover extra genuine pairs.
+            assert row["fa_cov1_at_fa"] == row["fa_cov1"]
             assert int(row["tp_at_fa"]) >= int(row["tp"])
             assert int(row["fa_at_tp"]) <= int(row["fa"])
