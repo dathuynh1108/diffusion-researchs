@@ -6,6 +6,7 @@ Here, diffusion means a Markov walk on a graph of image embeddings. The teacher 
 
 **Status** — Keep ArcFace for single-image verification. The training studies and short update trials found no reliable advantage from selecting examples with diffusion. A separate gallery study tests when additional views can improve verification and when to fall back to cosine.
 
+- [Where two-photo scores move false accepts](reviews/robust/README.md) · [What three cosines can explain](reviews/robust/GEOMETRY.md) · [Prior methods](reviews/robust/prior/README.md)
 - [Two-photo verification with a frozen encoder](reviews/local/README.md) · [When the score fails on profiles](reviews/local/axis_cfp/README.md) · [Reproduce](reviews/local/REPRODUCE.md)
 - [Does a change of view reveal identity?](reviews/motion/README.md) · [Which part of a turn repeats?](reviews/motion/SIDES.md) · [Cross-day check](reviews/motion/days/README.md)
 - [Multi-view geometry on CFP, FEI and Pointing’04](reviews/manifold/README.md) · [What the third hop measures](reviews/manifold/mechanism.md) · [Pose literature](reviews/manifold/literature.md)

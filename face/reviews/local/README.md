@@ -1,5 +1,7 @@
 # What do two enrollment photos tell us beyond their mean?
 
+**Follow-up.** A [new 4,000-label audit](../robust/README.md) replicated the pooled benefit, including the smaller increment from the direction. It also uncovered a large shift in which templates received false accepts. The [within-template analysis](../robust/audit/conditional.csv) separates these effects.
+
 **A small adjustment to the verification score looks promising on a fresh MS1MV2 panel.** With a frozen MobileFaceNet and identical enrollment photos, the full score recovered **63 more genuine probes** at the same false-accept count. A single scalar measuring how similar the enrollment photos are recovered 49 by itself. The extra benefit of knowing the direction between them remains uncertain. In a separate CFP test, adding the direction **hurt profile verification** at the stricter operating point.
 
 [Locked test](AXIS_PLAN.md) · [Counts](axis/decisions.csv) · [Paired intervals](axis/paired.csv) · [Rank one](axis/rank.csv) · [Sampling and fit](axis/metadata.json) · [Reproduce](REPRODUCE.md)
