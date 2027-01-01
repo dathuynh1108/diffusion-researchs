@@ -1,5 +1,9 @@
 # ArcFace with graph diffusion
 
+**[Testing the value of conditional KL](reports/digiface/risk/README.md)** · [Previous work](reports/digiface/risk/PRIOR.md) · [Reproduce](reports/digiface/risk/REPRODUCE.md)
+
+Across three DigiFace panels, pre-switch KL was associated with false rejections. It added little predictive value beyond simple controls and did not reliably identify pairs that benefited from the KL term. A fixed-teacher intervention reduced conditional KL while lowering the probability of ending on the correct identity.
+
 **[Late activation from an ArcFace checkpoint](reports/digiface/activation/README.md)** · [Matched photo replacements](reports/digiface/activation/PHOTOS.md) · [Reproduce](reports/digiface/activation/REPRODUCE.md)
 
 Across three panels, activating A5v2 at epoch 31 fell short of the planned 0.30 percentage point improvement in TAR. Keeping the anchor fixed and changing its seven same-identity peers increased mean conditional KL at step four by a factor of 32.95 on a separate cohort of training identities.

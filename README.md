@@ -1,5 +1,7 @@
 # Diffusion research
 
+[**Does conditional KL predict who benefits from graph supervision?**](face/reports/digiface/risk/README.md) · [Evidence and related work](face/reports/digiface/risk/PRIOR.md)
+
 [**Late graph supervision on three DigiFace panels**](face/reports/digiface/activation/README.md) · [Replacing photos while keeping identities fixed](face/reports/digiface/activation/PHOTOS.md) · [Reproduction](face/reports/digiface/activation/REPRODUCE.md)
 
 [**Earlier DigiFace study with 28 trained encoders**](face/reports/digiface/image/README.md) · [Teacher gradients by epoch](face/reports/digiface/image/MECHANISM.md) · [Reproduction](face/IMAGE_STATUS.md)

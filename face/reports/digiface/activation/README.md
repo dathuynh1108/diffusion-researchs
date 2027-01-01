@@ -1,5 +1,7 @@
 # Tín hiệu diffusion trên ảnh mới và hiệu quả khi bật teacher muộn
 
+[Phân tích tiếp theo](../risk/README.md) kiểm tra liệu KL đo trước khi bật teacher có dự báo được cặp bị từ chối nhầm và cặp được lợi từ việc thêm KL hay không.
+
 **Bật A5v2 từ epoch 31 chưa cải thiện xác minh đủ để thay ArcFace.** Trên tập mới dành riêng, TAR tại FMR mục tiêu 0,1% đạt 95,4400% so với 95,4475% của ArcFace. Cả ba khoảng ghép 95% của phép so chính đều chứa 0 và có cận trên dưới mức tăng cần thiết 0,30 điểm phần trăm.
 
 **Kết quả có thể dùng cho luận án nằm ở cách đo tín hiệu teacher.** Ở epoch 77, trên cùng encoder và cùng 288 danh tính, thay bằng ảnh chưa dùng làm KL có điều kiện bước bốn tăng 129,91 lần về trung bình, 22,68 lần về trung vị. Sang 288 người học khác, giữ nguyên ảnh mốc và 120 ảnh khác người, chỉ thay bảy ảnh cùng người làm KL của chính hàng giữ nguyên tăng 32,95 lần. Vì vậy KL nhỏ trên ảnh học chưa đủ để kết luận teacher hết thông tin trên ảnh mới. Độ lệch lớn trên ảnh mới cũng chưa dự báo được mức tăng TAR.
