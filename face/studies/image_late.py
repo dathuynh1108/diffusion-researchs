@@ -3,9 +3,7 @@
 import argparse
 import json
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
-import numpy as np
 import torch
 
 from ..artifacts import inference_model, load_snapshot, write_json
@@ -121,21 +119,6 @@ def fit(data, primary, base, seed, device):
     )
 
 
-@torch.inference_mode()
-def extract(primary, base, seed, panel, out, device):
-    models = verify(primary, base, seed)
-    splits = {
-        k: train.Resident(v, device) for k, v in image_panel.load_panel(panel).items()
-    }
-    out.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=out) as tmp:
-        for name, model in models.items():
-            model.to(device)
-            arrays = {k: image_extract._vectors(model, v) for k, v in splits.items()}
-            np.savez(Path(tmp) / f"{name}.npz", **arrays)
-        Path(tmp).rename(out / base.name)
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("data", "root", "late", "panel", "out"):
@@ -150,5 +133,12 @@ if __name__ == "__main__":
         raise FileExistsError("Already extracted this seed")
     if not (base / "done.json").exists():
         fit(args.data, primary, base, args.seed, device)
-    extract(primary, base, args.seed, args.panel, args.out, device)
+    image_extract.publish(
+        verify(primary, base, args.seed),
+        args.panel,
+        args.out,
+        args.seed,
+        device,
+        image_panel,
+    )
     print(f"Completed both switches for {folder}.")

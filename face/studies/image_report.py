@@ -40,6 +40,7 @@ METRICS = (
 DRAW_SEED = 7811
 DRAWS = 1000
 SHAPE = (1000, 10, 512)
+FIVE_SHAPE = (2000, 5, 512)
 
 
 def _stack(results):
@@ -163,18 +164,19 @@ def summaries(results):
     return metrics, contrasts, list(_decisions(means, reps))
 
 
-def _score(path, reps):
+def _score(path, reps, five=False):
+    shape = FIVE_SHAPE if five else SHAPE
     # This scope releases both large arrays before the next export is opened.
     with np.load(path, allow_pickle=False) as archive:
         if sorted(archive.files) != ["test", "val"]:
             raise ValueError(f"Expected only val and test in {path}")
         val, test = archive["val"], archive["test"]
-        if any(x.shape != SHAPE or x.dtype.kind != "f" for x in (val, test)):
-            raise ValueError(f"Expected floating embeddings of shape {SHAPE} in {path}")
-    return image_verify.summarize(val, test, reps=reps, seed=DRAW_SEED)
+        if any(x.shape != shape or x.dtype.kind != "f" for x in (val, test)):
+            raise ValueError(f"Expected floating embeddings of shape {shape} in {path}")
+    return image_verify.summarize(val, test, reps=reps, seed=DRAW_SEED, views=shape[1])
 
 
-def run(root: Path, out: Path, reps=1000):
+def run(root: Path, out: Path, reps=1000, five=False):
     """Require the complete study and write only aggregate CSV tables."""
     if out.exists():
         raise FileExistsError(out)
@@ -186,7 +188,7 @@ def run(root: Path, out: Path, reps=1000):
     for path in paths.values():
         if not path.is_file():
             raise FileNotFoundError(path)
-    tables = summaries({key: _score(path, reps) for key, path in paths.items()})
+    tables = summaries({key: _score(path, reps, five) for key, path in paths.items()})
     out.mkdir(parents=True, exist_ok=False)
     for name, table in zip(("metrics", "contrasts", "decisions"), tables, strict=True):
         with (out / f"{name}.csv").open("x", newline="", encoding="utf-8") as stream:
@@ -202,6 +204,7 @@ def main():
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--reps", type=int, default=DRAWS)
+    parser.add_argument("--five", action="store_true")
     run(**vars(parser.parse_args()))
 
 

@@ -140,7 +140,8 @@ def test_cli_complete_grid_streams_synthetic_exports(tmp_path, monkeypatch):
     verify = report.image_verify.summarize
     refs = []
 
-    def check(val, test, *, reps, seed):
+    def check(val, test, *, reps, seed, views):
+        assert views == 10
         assert reps == 5 and seed == 7811
         assert all(ref() is None for ref in refs)
         refs.extend([weakref.ref(val), weakref.ref(test)])

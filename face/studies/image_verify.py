@@ -2,8 +2,10 @@
 
 Validation and test use independent identities. Reuse the seed and owner order
 across model arms. Draw zero contains each owner exactly once. Remaining draws
-are conditional on the fitted embeddings and share each owner's ten images.
+are conditional on the fitted embeddings and share all images of each owner.
 """
+
+from math import comb
 
 import numpy as np
 
@@ -13,20 +15,20 @@ _DENOMS = (1000, 10000)
 _BLOCK = 32
 
 
-def _panel(z):
+def _panel(z, views):
     x = np.asarray(z, dtype=np.float64)
-    if x.ndim != 3 or x.shape[0] < 2 or x.shape[1] != 10 or not x.shape[2]:
-        raise ValueError("Expected [owner,10,dimension] with at least two owners")
+    if x.ndim != 3 or x.shape[0] < 2 or x.shape[1] != views or not x.shape[2]:
+        raise ValueError(f"Expected [owner,{views},dimension] with at least two owners")
     norms = np.linalg.norm(x, axis=2, keepdims=True)
     if not np.allclose(norms, 1, atol=1e-6):
         raise ValueError("Expected finite unit embeddings")
     return x / norms
 
 
-def _draws(n, m, reps, seed):
+def _draws(n, m, reps, seed, views):
     """Follow paired_test draw order, redrawing degenerate pairs on tiny panels."""
     rng = np.random.default_rng(seed)
-    sizes = (np.full(n, 10), np.full(m, 10))
+    sizes = (np.full(n, views), np.full(m, views))
     val = np.empty((reps + 1, n), dtype=np.int64)
     test = np.empty((reps + 1, m), dtype=np.int64)
     for r in range(reps + 1):
@@ -40,21 +42,23 @@ def _draws(n, m, reps, seed):
 
 def _blocks(z):
     """Each block holds rows of owners and columns from the first row onward."""
-    a, b = np.triu_indices(10, k=1)
+    views = z.shape[1]
+    a, b = np.triu_indices(views, k=1)
     for start in range(0, len(z), _BLOCK):
         rows = z[start : start + _BLOCK]
         scores = rows.reshape(-1, z.shape[-1]) @ z[start:].reshape(-1, z.shape[-1]).T
         np.clip(scores, -1, 1, out=scores)
-        offsets = 10 * np.arange(len(rows))[:, None]
+        offsets = views * np.arange(len(rows))[:, None]
         positive = scores[offsets + a, offsets + b]
         for i in range(len(rows)):
-            scores[i * 10 : (i + 1) * 10, : (i + 1) * 10] = -np.inf
+            scores[i * views : (i + 1) * views, : (i + 1) * views] = -np.inf
         yield start, scores, positive
 
 
 def _tail(z, length):
     """Keep the globally highest negative scores and both endpoint owners."""
-    positive = np.empty((len(z), 45))
+    views = z.shape[1]
+    positive = np.empty((len(z), comb(views, 2)))
     tail = np.empty(0)
     left = right = np.empty(0, dtype=np.int64)
     for start, block, pos in _blocks(z):
@@ -68,8 +72,8 @@ def _tail(z, length):
             indices = indices[np.argpartition(flat[indices], -length)[-length:]]
         i, j = np.divmod(indices, block.shape[1])
         tail = np.concatenate((tail, flat[indices]))
-        left = np.concatenate((left, start + i // 10))
-        right = np.concatenate((right, start + j // 10))
+        left = np.concatenate((left, start + i // views))
+        right = np.concatenate((right, start + j // views))
         if len(tail) > length:
             keep = np.argpartition(tail, -length)[-length:]
             tail, left, right = tail[keep], left[keep], right[keep]
@@ -79,13 +83,14 @@ def _tail(z, length):
 
 def _shifted_fa(z, w, cuts):
     """Exact fallback when a transferred cutoff lies below the retained tail."""
+    views = z.shape[1]
     common = np.zeros((len(z), len(z)))
     counts = np.zeros(len(w), dtype=np.int64)
     low, high = cuts.min(), cuts.max()
     for start, block, pos in _blocks(z):
         # Scores above every cutoff can be collapsed to counts per owner pair.
         common[start : start + len(pos), start:] = (
-            (block > high).reshape(len(pos), 10, -1, 10).sum((1, 3))
+            (block > high).reshape(len(pos), views, -1, views).sum((1, 3))
         )
         i, j = np.nonzero((block > low) & (block <= high))
         if not len(i):
@@ -93,7 +98,7 @@ def _shifted_fa(z, w, cuts):
         values = -block[i, j]
         order = np.argsort(values)
         stops = np.searchsorted(values[order], -cuts, side="left")
-        left, right = start + i[order] // 10, start + j[order] // 10
+        left, right = start + i[order] // views, start + j[order] // views
         for r, stop in enumerate(stops):
             counts[r] += w[r, left[:stop]] @ w[r, right[:stop]]
     return counts + ((w @ common) * w).sum(1)
@@ -101,8 +106,10 @@ def _shifted_fa(z, w, cuts):
 
 def _measure(z, w, calibrated=None):
     """Estimate tail quantiles or apply validation cuts and integrate test ROC."""
-    # Each unordered pair of distinct owners contributes 100 image pairs.
-    total = 50 * (len(z) ** 2 - (w * w).sum(1))
+    # Count unordered pairs of distinct owners before multiplying by views².
+    views = z.shape[1]
+    owner_pairs = (len(z) ** 2 - (w * w).sum(1)) // 2
+    total = views**2 * owner_pairs
     budgets = total[:, None] // _DENOMS
     length = min(total[0], 2 * budgets[0, 0] + 128)
     cuts = np.empty_like(budgets, dtype=float)
@@ -128,7 +135,7 @@ def _measure(z, w, calibrated=None):
                 excluded = np.searchsorted(prefix[1:], budgets[r], side="right")
                 cuts[r] = tail[excluded]
                 continue
-            mass = np.repeat(w[r], 45)
+            mass = np.repeat(w[r], comb(views, 2))
             above = prefix[ranks]
             # y passes at budget floor(u*N) iff #neg >= y is at most floor(u*N).
             # Integrate this step over log10(u) in [-4,-3] without a grid.
@@ -158,17 +165,20 @@ def _measure(z, w, calibrated=None):
     return results
 
 
-def summarize(val, test, *, reps=1000, seed=7811):
+def summarize(val, test, *, reps=1000, seed=7811, views=10):
     """Return point-first arrays of fractional rates and validation thresholds.
 
-    Inputs are disjoint [owner,10,dimension] panels. A score must strictly
+    Disjoint [owner,views,dimension] panels must share the same view count
+    (5 or 10 images per owner). A score must strictly
     exceed the first excluded validation negative for tar and far. roc and
     log_tar use test-only negative ranks and do not select deployed cutoffs.
     """
-    val, test = _panel(val), _panel(test)
+    if not isinstance(views, (int, np.integer)) or views not in (5, 10):
+        raise ValueError("Expected views=5 or views=10")
+    val, test = _panel(val, views), _panel(test, views)
     if val.shape[2] != test.shape[2]:
         raise ValueError("Expected the same embedding dimension on both splits")
     if not isinstance(reps, (int, np.integer)) or reps < 0:
         raise ValueError("Expected a nonnegative integer number of bootstrap draws")
-    v, t = _draws(len(val), len(test), reps, seed)
+    v, t = _draws(len(val), len(test), reps, seed, int(views))
     return _measure(test, t, _measure(val, v))

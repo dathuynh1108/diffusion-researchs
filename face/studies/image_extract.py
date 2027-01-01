@@ -88,9 +88,9 @@ def _models(folder: Path, seed: int):
     return models
 
 
-def _vectors(model, data: Resident) -> np.ndarray:
+def _vectors(model, data: Resident, layout) -> np.ndarray:
     z = torch.cat([model(x) for x, _ in data.ordered(128)]).cpu().numpy()
-    n, views = image_panel.PER_SPLIT, image_panel.VIEWS
+    n, views = layout.PER_SPLIT, layout.VIEWS
     if (
         z.shape != (n * views, 512)
         or z.dtype != np.float32
@@ -100,23 +100,48 @@ def _vectors(model, data: Resident) -> np.ndarray:
     return z.reshape(n, views, 512)
 
 
+def run(
+    root: Path,
+    panel: Path,
+    out: Path,
+    seed: int,
+    device: torch.device,
+    *,
+    five=False,
+    late=None,
+):
+    if (out / f"seed-{seed}").exists():
+        raise FileExistsError("Seed embeddings already exist")
+    folder = root / f"seed-{seed}"
+    if late is None:
+        models = _models(folder, seed)
+    else:
+        from . import image_late
+
+        models = image_late.verify(folder, late / folder.name, seed)
+    if five:
+        from . import image_five_panel as layout
+    else:
+        layout = image_panel
+    publish(models, panel, out, seed, device, layout)
+
+
 @torch.inference_mode()
-def run(root: Path, panel: Path, out: Path, seed: int, device: torch.device):
-    """Publish a seed directory only after all five pairs of arrays pass checks."""
+def publish(models, panel, out, seed, device, layout):
+    """Publish a seed only after validating every panel vector from each model."""
     dest = out / f"seed-{seed}"
     if dest.exists():
         raise FileExistsError("Seed embeddings already exist")
-    models = _models(root / f"seed-{seed}", seed)
     data = {
         name: Resident(split, device)
-        for name, split in image_panel.load_panel(panel).items()
+        for name, split in layout.load_panel(panel).items()
     }
     out.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out, prefix=".extract-") as tmp:
         stage = Path(tmp)
-        for arm in image_train.ARMS:
+        for arm in tuple(models):
             model = models.pop(arm).to(device)
-            arrays = {name: _vectors(model, data[name]) for name in _SPLITS}
+            arrays = {name: _vectors(model, data[name], layout) for name in _SPLITS}
             np.savez(stage / f"{arm}.npz", **arrays)
             del model
         stage.rename(dest)
@@ -128,13 +153,27 @@ def main():
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--seed", type=int, required=True, choices=image_train.SEEDS)
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--five", action="store_true")
+    parser.add_argument(
+        "--late", type=Path, help="Extract switched arms instead of the primary five"
+    )
     args = parser.parse_args()
     try:
-        run(args.root, args.panel, args.out, args.seed, torch.device(args.device))
+        run(
+            args.root,
+            args.panel,
+            args.out,
+            args.seed,
+            torch.device(args.device),
+            five=args.five,
+            late=args.late,
+        )
     except (OSError, ValueError, RuntimeError, KeyError, EOFError) as error:
         # Decoder and filesystem exceptions can disclose individual image paths.
         parser.exit(1, f"Embedding extraction failed ({type(error).__name__}).\n")
-    print(f"Seed {args.seed} completed for {len(image_train.ARMS)} arms.")
+    print(
+        f"Seed {args.seed} completed for {len(image_train.ARMS) if args.late is None else 2} arms."
+    )
 
 
 if __name__ == "__main__":

@@ -43,11 +43,11 @@ def _check_fork(folder: Path) -> None:
             raise ValueError("Training histories do not share the recorded warmup")
 
 
-def _inputs(panel: Path) -> torch.Tensor:
-    splits = image_panel.load_panel(panel)
+def _inputs(panel: Path, layout) -> torch.Tensor:
+    splits = layout.load_panel(panel)
     return torch.stack(
         [
-            splits[name][owner * image_panel.VIEWS + view][0]
+            splits[name][owner * layout.VIEWS + view][0]
             for name in _SPLITS
             for owner in range(2)
             for view in range(2)
@@ -65,8 +65,8 @@ def _checked(z: np.ndarray, shape: tuple[int, ...]) -> np.ndarray:
     return z
 
 
-def _saved(path: Path) -> np.ndarray:
-    shape = (image_panel.PER_SPLIT, image_panel.VIEWS, 512)
+def _saved(path: Path, layout) -> np.ndarray:
+    shape = (layout.PER_SPLIT, layout.VIEWS, 512)
     with np.load(path, allow_pickle=False) as data:
         if sorted(data.files) != ["test", "val"]:
             raise ValueError("Expected only validation and test embeddings")
@@ -104,7 +104,7 @@ def _compare(actual, expected, *, scripted=False):
     return errors
 
 
-def _audit(folder, seed, images, embeddings, stage, primary=None):
+def _audit(folder, seed, images, embeddings, stage, primary, layout):
     replay = {}
     if primary is None:
         models = image_extract._models(folder, seed)
@@ -119,7 +119,7 @@ def _audit(folder, seed, images, embeddings, stage, primary=None):
         replay = {"epoch31_max_error": max(errors.values())}
     for arm, model in models.items():
         cpu = _infer(model, images)
-        saved = _saved(embeddings / f"{arm}.npz")
+        saved = _saved(embeddings / f"{arm}.npz", layout)
         errors = _compare(cpu, saved)
         script = {}
         if seed == 42:
@@ -139,12 +139,21 @@ def _audit(folder, seed, images, embeddings, stage, primary=None):
 
 
 def run(
-    root: Path, panel: Path, embeddings: Path, out: Path, primary: Path | None = None
+    root: Path,
+    panel: Path,
+    embeddings: Path,
+    out: Path,
+    primary: Path | None = None,
+    five=False,
 ) -> None:
     """Publish scripts and aggregate errors together only after all checks pass."""
     if out.exists():
         raise FileExistsError("Export destination already exists")
-    images = _inputs(panel)
+    if five:
+        from . import image_five_panel as layout
+    else:
+        layout = image_panel
+    images = _inputs(panel, layout)
     out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out.parent, prefix=".export-") as tmp:
         stage = Path(tmp)
@@ -152,7 +161,9 @@ def run(
         for seed in image_train.SEEDS:
             name = f"seed-{seed}"
             rows.extend(
-                _audit(root / name, seed, images, embeddings / name, stage, primary)
+                _audit(
+                    root / name, seed, images, embeddings / name, stage, primary, layout
+                )
             )
         with (stage / "audit.csv").open("x", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
@@ -168,6 +179,7 @@ def main():
     parser.add_argument(
         "--primary", type=Path, help="Original results for auditing late switches only"
     )
+    parser.add_argument("--five", action="store_true")
     args = parser.parse_args()
     try:
         run(**vars(args))

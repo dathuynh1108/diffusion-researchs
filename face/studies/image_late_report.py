@@ -134,7 +134,7 @@ def summaries(results):
     return metrics, contrasts, decisions
 
 
-def run(embeddings: Path, late: Path, out: Path):
+def run(embeddings: Path, late: Path, out: Path, five=False):
     """Score one export at a time, using the original owner resampling scheme."""
     if out.exists():
         raise FileExistsError(out)
@@ -153,7 +153,7 @@ def run(embeddings: Path, late: Path, out: Path):
             raise FileNotFoundError(path)
     tables = summaries(
         {
-            key: image_report._score(path, image_report.DRAWS)
+            key: image_report._score(path, image_report.DRAWS, five)
             for key, path in paths.items()
         }
     )
@@ -172,6 +172,7 @@ def main():
     parser.add_argument("--embeddings", type=Path, required=True)
     parser.add_argument("--late", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--five", action="store_true")
     run(**vars(parser.parse_args()))
 
 
