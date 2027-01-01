@@ -1,0 +1,58 @@
+{
+  "source": "https://fei.edu.br/~cet/facedatabase.html",
+  "archive_sha256": [
+    "1d0b0ebe94278a5677edc450251f91450dadb821d9774edc111ad1be0e7475ed",
+    "993c2a48ac38c64824c619cbcdb0700598786aa2fa20a76f4b199457c8662e69",
+    "65d282b338001e4ece78944b751d5d78d94eddfacf2c734cf8530bcd6435e252",
+    "dd82ed2b475781dd4e829fb964923eb3a69e6f413f0e05ae694e65fce9fbe44f"
+  ],
+  "buffalo_sc_sha256": "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72",
+  "ordered_rgb_hashes_sha256": "6014e13ef7a72dc5c894efb8b8d0606b75c6e1141629d91e1c08f7390ca9ba48",
+  "geometry_sha256": "7acba93ad80b56b904200f6ad83a63ee4c0662bbbe80b4553c23c327523772e4",
+  "valid_crop_sha256": "3273f5f4c34bb2bd13cffaf0e09f97e93d5cd70b06ebe17b5cd6530b1fbd49bd",
+  "prior_geometry_exact": false,
+  "prior_crops_exact": false,
+  "prior_mobile_exact": false,
+  "threshold": 0.5,
+  "order": "Numeric subject and view, zero-based arrays",
+  "shape": [
+    200,
+    14,
+    512
+  ],
+  "accepted": 2778,
+  "failed": 22,
+  "complete_people": 178,
+  "accepted_per_view": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    178
+  ],
+  "missing": "mask=False and zero vector for every encoder and variant",
+  "variants": [
+    "orig",
+    "flip",
+    "zoom"
+  ],
+  "versions": {
+    "opencv": "5.0.0",
+    "onnxruntime": "1.32.0",
+    "pillow": "12.3.0",
+    "numpy": "2.5.4",
+    "torch": "2.10.0"
+  },
+  "device": "mps",
+  "mobile_sha256": "a1446ce87ba834448748fc42510f502b01df9d98dc60685bbeb97279aea4ba38",
+  "mask_sha256": "53ed6fd34ba84b00d9314fa2fe0b32f779502281ea9bb69880211e56a97fd107"
+}

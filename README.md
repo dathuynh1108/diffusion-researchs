@@ -1,5 +1,9 @@
 # Diffusion research
 
+**[Predicting within-person change from convolutional channels](face/reports/digiface/transfer/README.md)** · [Reproduction](face/reports/digiface/transfer/REPRODUCE.md) · [Matched error counts](face/reports/digiface/transfer/tail/README.md)
+
+A one-pass 512-D residual model gained 1.80 percentage points in log-TAR on MUCT over WCCN with identical training images, including a 1.53-point gain when holding out cameras. On FEI the main difference was −0.48 points. The prespecified two-dataset criterion failed. MUCT false match rates still exceeded the 0.1% calibration target.
+
 **[Which changes in a face embedding predict mistakes across cameras?](face/reports/digiface/pose/README.md)** · [A7 and pose](face/reports/digiface/pose/TEACHER.md) · [Reproduction](face/reports/digiface/pose/REPRODUCE.md)
 
 With each MUCT camera held out in turn, a 512-D metric fit on original and mirrored training images gained 3.27 percentage points in log-TAR over within-class covariance normalization on original images. A matched crop augmentation came within 0.37 points. At the transferred threshold, mean FMR rose from 0.128% to 0.144%. The adapted metric lost to raw ArcFace on DigiFace. These results concern camera adaptation with 69 labeled people and one encoder pass at inference.

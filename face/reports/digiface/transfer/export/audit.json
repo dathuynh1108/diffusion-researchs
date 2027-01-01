@@ -1,0 +1,81 @@
+{
+  "seed": 42,
+  "encoder": "A0",
+  "epoch": 77,
+  "layer": 11,
+  "input": "aligned RGB FP32 [N,3,112,112], (pixel-127.5)/127.5",
+  "dimension": 512,
+  "unit_output": true,
+  "flip_inference": false,
+  "threshold_embedded": false,
+  "device": "cpu",
+  "split": "MUCT endpoint calibration",
+  "images": 690,
+  "unordered_pairs": 237705,
+  "model_bytes": 98377687,
+  "encoder_sha256": "419923c9eaab093024f10710aa052b3def3384eb6040c3fba4ad4bc20890f4a8",
+  "features_sha256": "9f5bbf2ee8c4a91bcb71104054f5249f960bd3142dc215da5be7f45c81e9c629",
+  "head_sha256": "fa955749b6ed0567786465faef6a8100e90cbbf04f3be4472cf0df5b1e7aadde",
+  "model_sha256": "ef764fdd30e3dec56fd2bbcfb2efa5d3c25646a3264c7a136fe1798e02ce34fe",
+  "single_vs_cpu_numpy": {
+    "max_l2": 3.298172142686812e-06,
+    "max_cosine_error": 6.660513898332221e-07
+  },
+  "single_vs_mps_numpy": {
+    "max_l2": 8.6835753451987e-06,
+    "max_cosine_error": 1.7668329986009201e-06
+  },
+  "single_vs_batch32": {
+    "max_l2": 3.68542613025426e-05,
+    "max_cosine_error": 7.1790759316441716e-06
+  },
+  "stored_cut": 0.25876705801552186,
+  "calibration": {
+    "people": 69,
+    "genuine": 1725,
+    "impostors": 117300,
+    "fmr_target": 0.001,
+    "rule": "cosine > cut",
+    "mps_cut": 0.25876705801552247,
+    "cpu_numpy": {
+      "max_score_error": 1.8149681355189573e-06,
+      "recalibrated_cut": 0.25876753806949443,
+      "cut_delta": 4.800539719629349e-07,
+      "changed_genuine_at_mps_cut": 0,
+      "changed_impostors_at_mps_cut": 1,
+      "changed_after_recalibration": 0
+    },
+    "torchscript_single": {
+      "max_score_error": 1.6692847220126095e-06,
+      "recalibrated_cut": 0.2587675031677601,
+      "cut_delta": 4.4515223762697786e-07,
+      "changed_genuine_at_mps_cut": 0,
+      "changed_impostors_at_mps_cut": 1,
+      "changed_after_recalibration": 0
+    }
+  },
+  "at_stored_cut": {
+    "fit_people": 69,
+    "strength": 100.0,
+    "head_refit_exact": true,
+    "spectral_false_accepts": 117,
+    "matrix_vs_spectral": {
+      "false_accepts": 118,
+      "changed_impostors": 1,
+      "changed_genuine": 0,
+      "max_score_error": 2.8727020762175925e-15
+    },
+    "single_vs_spectral": {
+      "false_accepts": 118,
+      "changed_impostors": 1,
+      "changed_genuine": 0,
+      "max_score_error": 1.6692847230742602e-06
+    },
+    "single_vs_matrix": {
+      "false_accepts": 118,
+      "changed_impostors": 0,
+      "changed_genuine": 0,
+      "max_score_error": 1.6692847220126095e-06
+    }
+  }
+}
