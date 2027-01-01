@@ -1,6 +1,8 @@
 # Diffusion research
 
-[**New DigiFace results from 28 trained encoders**](face/reports/digiface/image/README.md) · [Teacher gradients by epoch](face/reports/digiface/image/MECHANISM.md) · [Reproduction](face/IMAGE_STATUS.md)
+[**Late graph supervision on three DigiFace panels**](face/reports/digiface/activation/README.md) · [Replacing photos while keeping identities fixed](face/reports/digiface/activation/PHOTOS.md) · [Reproduction](face/reports/digiface/activation/REPRODUCE.md)
+
+[**Earlier DigiFace study with 28 trained encoders**](face/reports/digiface/image/README.md) · [Teacher gradients by epoch](face/reports/digiface/image/MECHANISM.md) · [Reproduction](face/IMAGE_STATUS.md)
 
 Keeping the conditional graph loss after epoch 30 raised verification TAR by 0.163 percentage points on one panel and 0.020 on another. The full schedule did not improve on ArcFace. A one-image encoder and cosine suffice for evaluation.
 

@@ -1,5 +1,7 @@
 # Tái lập thí nghiệm ảnh DigiFace
 
+**Thử nghiệm tiếp theo** gồm [bật teacher sau 30 epoch ArcFace](reports/digiface/activation/README.md) và [thay ảnh trên cùng danh tính](reports/digiface/activation/PHOTOS.md). [Hướng dẫn bổ sung](reports/digiface/activation/REPRODUCE.md) sử dụng các checkpoint gốc dưới đây.
+
 **Đã hoàn thành [28 encoder và hai giao thức xác minh](reports/digiface/image/README.md).** Bốn thiết kế gồm [nghiên cứu chính](IMAGE_PLAN.md), [can thiệp muộn](IMAGE_LATE_PLAN.md), [phép lặp năm ảnh](IMAGE_FIVE_PLAN.md) và [đối chứng nén](IMAGE_COMPACT_PLAN.md). [Tổng quan liên quan](reviews/teacher_study/notes/image_prior.md) tách giá trị muộn của teacher khỏi tác dụng chung của loss phân loại.
 
 ## Dữ liệu và môi trường

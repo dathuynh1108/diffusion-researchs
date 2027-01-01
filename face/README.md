@@ -1,5 +1,9 @@
 # ArcFace with graph diffusion
 
+**[Late activation from an ArcFace checkpoint](reports/digiface/activation/README.md)** · [Matched photo replacements](reports/digiface/activation/PHOTOS.md) · [Reproduce](reports/digiface/activation/REPRODUCE.md)
+
+Across three panels, activating A5v2 at epoch 31 fell short of the planned 0.30 percentage point improvement in TAR. Keeping the anchor fixed and changing its seven same-identity peers increased mean conditional KL at step four by a factor of 32.95 on a separate cohort of training identities.
+
 **[Full image results](reports/digiface/image/README.md)** · [Teacher signal by epoch](reports/digiface/image/MECHANISM.md) · [Plan](IMAGE_PLAN.md) · [Reproduce](IMAGE_STATUS.md)
 
 Four seeds, 77 epochs and two disjoint DigiFace panels. The conditional term fell below 1% of the auxiliary loss from epoch 32 in the pooled probes. Keeping it after epoch 30 raised TAR by 0.163 and 0.020 percentage points at a target FMR of 0.1%. The practical margin was sensitive to resampling on the primary panel. Moving the return mass did not outperform uniform positive targets.

@@ -99,7 +99,7 @@ Cận trên phần 4 vượt nhẹ biên khi tăng số lượt. Bỏ seed 44 th
 
 Trên phần 4, lịch tắt muộn thấp hơn ArcFace 0,248 điểm. Giữ A3 bù được 0,068 điểm và giữ thêm KL bù tiếp 0,163 điểm, còn chênh −0,017. Đó là phép cộng các hiệu trung bình trên cùng thước đo. Khoảng tin cậy được tính trực tiếp từ các hiệu ghép. Không cộng các cận.
 
-Chưa có nhánh bắt đầu từ ArcFace ở epoch 30 rồi chỉ bật teacher trong 47 epoch cuối. Vì vậy chưa tách được tác động của bật muộn khỏi sự phụ thuộc vào lịch sử tối ưu. Kết quả hiện có không ủng hộ việc dùng A5v2 giai đoạn đầu rồi tắt toàn bộ theo mốc KL nhỏ.
+Nghiên cứu này chưa có nhánh bắt đầu từ ArcFace ở epoch 30 rồi chỉ bật teacher trong 47 epoch cuối. [Thí nghiệm tiếp theo](../activation/README.md) đã bổ sung nhánh đó cùng đối chứng A3 và U. Chưa có bằng chứng nhất quán về tương tác với lịch sử tối ưu trên hai tập, hoặc lợi ích thực dụng khi bật muộn trên cả ba tập.
 
 [Đối chiếu lịch phần 4](main/late/schedule.csv) · [Đối chiếu lịch năm ảnh](five/late/schedule.csv) · [Mã tính](../../../studies/image_schedule.py)
 

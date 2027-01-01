@@ -1,5 +1,7 @@
 # Teacher mất tín hiệu ở epoch nào?
 
+[Phép đổi ảnh tiếp theo](../activation/PHOTOS.md) giữ cố định danh tính và chế độ đánh giá để tách tác động của ảnh mới cùng người, ảnh của 15 người khác và từng ảnh trong khối cùng người.
+
 **Trong lần huấn luyện mới, tỷ trọng KL có điều kiện của A5v2 giảm xuống dưới 1% liên tục từ epoch 32 khi gộp bốn seed.** Nếu xét riêng từng seed, mốc này nằm từ epoch 30 đến 43. Hai ma trận chuyển vẫn khác nhau. Ở epoch 77 student còn 14,94% xác suất kết thúc sai người sau bốn bước, trong khi teacher luôn kết thúc đúng người.
 
 ## 1. Phần thông tin bị mất
