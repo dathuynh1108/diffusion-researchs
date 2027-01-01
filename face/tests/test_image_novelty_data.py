@@ -132,3 +132,16 @@ def test_reject_failed_pilot_fingerprint(sample, monkeypatch):
     monkeypatch.setattr(novelty, "pilot_inventory", invalid)
     with pytest.raises(ValueError, match="fingerprint"):
         novelty.build(*sample)
+
+
+def test_next_block_disjoint_from_first(sample, monkeypatch):
+    monkeypatch.setattr(novelty, "OWNERS", 2)
+    original = novelty.build(*sample)
+    second = novelty.build(*sample, train_offset=2)
+    a = original["seen"][:, 0, 0, 0, 0]
+    b = second["photo"][:, 0, 0, 0, 0]
+    assert set(a).isdisjoint(b)
+    assert set(a) | set(b) == set(TRAIN)
+    np.testing.assert_array_equal(second["seen"][:, 0, 0, 0, 0], b)
+    with pytest.raises(ValueError, match="owner block"):
+        novelty.build(*sample, train_offset=3)

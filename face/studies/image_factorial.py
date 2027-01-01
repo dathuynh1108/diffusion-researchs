@@ -9,6 +9,7 @@ Only aggregate metrics and contrasts leave the evaluator.
 import argparse
 import csv
 import hashlib
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -215,6 +216,36 @@ def run(
             writer.writerows(table)
 
 
+def _check_audit(path: Path):
+    """Require one successful ArcFace trajectory audit for each paired seed."""
+    flags = ("matched_epoch2", "matched_history", "matched_epoch77")
+    required = {"seed", "epoch31_max_abs_error", *flags}
+    pending = {str(seed) for seed in SEEDS}
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream, strict=True)
+        fields = reader.fieldnames or []
+        if len(fields) != len(set(fields)) or not required.issubset(fields):
+            raise ValueError("Invalid history_audit.csv columns")
+        for row in reader:
+            seed = row["seed"]
+            if seed not in pending or None in row:
+                raise ValueError("Expected one audit row per seed 42–45")
+            pending.remove(seed)
+            for field in flags:
+                if row[field] != "True":
+                    raise ValueError(f"{field} failed for seed {seed}")
+            try:
+                exact = Decimal(row["epoch31_max_abs_error"]).is_zero()
+            except (InvalidOperation, TypeError) as exc:
+                raise ValueError(
+                    f"Invalid epoch31_max_abs_error for seed {seed}"
+                ) from exc
+            if not exact:
+                raise ValueError(f"Expected epoch31_max_abs_error=0 for seed {seed}")
+    if pending:
+        raise ValueError(f"Missing audit seeds {', '.join(sorted(pending))}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--on", type=Path, required=True)
@@ -222,11 +253,29 @@ def main():
     parser.add_argument("--original", type=Path)
     parser.add_argument("--late", type=Path)
     parser.add_argument(
+        "--audit",
+        type=Path,
+        help="history_audit.csv required with --original and --late",
+    )
+    parser.add_argument(
         "--cache", type=Path, help="Optional local cache of aggregate draws"
     )
     parser.add_argument("--five", action="store_true")
     parser.add_argument("--reps", type=int, default=image_report.DRAWS)
-    run(**vars(parser.parse_args()))
+    options = vars(parser.parse_args())
+    audit = options.pop("audit")
+    if (options["original"] is None) != (options["late"] is None):
+        parser.error("Supply both --original and --late or neither")
+    if options["original"] is not None:
+        if audit is None:
+            parser.error(
+                "--audit history_audit.csv is required with --original and --late"
+            )
+        try:
+            _check_audit(audit)
+        except (OSError, ValueError, csv.Error) as exc:
+            parser.error(f"--audit {exc}")
+    run(**options)
 
 
 if __name__ == "__main__":

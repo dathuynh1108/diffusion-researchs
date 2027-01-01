@@ -17,7 +17,7 @@ SEED = 7814
 OWNERS = 288
 
 
-def _subjects(pilot: Path, ids: set[str]):
+def _subjects(pilot: Path, ids: set[str], train_offset=0):
     rng = random.Random(SEED)
     selected = {}
     for name in ("train", "val"):
@@ -25,7 +25,10 @@ def _subjects(pilot: Path, ids: set[str]):
         if len(owners) != SPLITS[name][0] or not {str(i) for i in owners} <= ids:
             raise ValueError("Unexpected pilot identities")
         rng.shuffle(owners)
-        selected[name] = owners[:OWNERS]
+        start = train_offset if name == "train" else 0
+        if start < 0 or start + OWNERS > len(owners):
+            raise ValueError("Unavailable owner block")
+        selected[name] = owners[start : start + OWNERS]
     return selected
 
 
@@ -68,7 +71,7 @@ def _draw(source, directory, key, pixels, output) -> int:
     return skipped
 
 
-def build(archive: Path, pilot: Path) -> dict[str, np.ndarray]:
+def build(archive: Path, pilot: Path, *, train_offset=0) -> dict[str, np.ndarray]:
     """Return uint8 RGB [288, 8, 112, 112, 3] per group, in shuffled owner order."""
     with archive.open("rb") as stream:
         if (
@@ -77,7 +80,7 @@ def build(archive: Path, pilot: Path) -> dict[str, np.ndarray]:
         ):
             raise ValueError("DigiFace part 1 size or SHA-256 mismatch")
         ids, pixels = pilot_inventory(pilot)
-        groups = _subjects(pilot, ids)
+        groups = _subjects(pilot, ids, train_offset)
         arrays = {}
         skipped = 0
         stream.seek(0)

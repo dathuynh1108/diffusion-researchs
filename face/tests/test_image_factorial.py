@@ -202,3 +202,117 @@ def test_require_u_and_cache_depends_on_inputs(tmp_path, monkeypatch):
         ev.score_on(on, reps=2)
     with pytest.raises(ValueError):
         ev.score_on(on, reps=0)
+
+
+def _audit_rows():
+    return [
+        {
+            "seed": seed,
+            "matched_epoch2": True,
+            "epoch31_fields": 26,
+            "epoch31_max_abs_error": 0.0,
+            "matched_history": True,
+            "matched_epoch77": True,
+        }
+        for seed in reversed(ev.SEEDS)
+    ]
+
+
+def _write_audit(path, rows):
+    with path.open("x", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def test_combined_cli_accepts_complete_audit(tmp_path, monkeypatch):
+    on, original, late = _panels(tmp_path, monkeypatch)
+    audit, out = tmp_path / "history_audit.csv", tmp_path / "combined"
+    _write_audit(audit, _audit_rows())
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "image_factorial",
+            "--on",
+            str(on),
+            "--original",
+            str(original),
+            "--late",
+            str(late),
+            "--audit",
+            str(audit),
+            "--out",
+            str(out),
+            "--reps",
+            "3",
+        ],
+    )
+    ev.main()
+    assert len(_read(out, "contrasts")) == 630
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "missing_flag",
+        "missing_file",
+        "missing_seed",
+        "extra_seed",
+        "duplicate_seed",
+        "missing_column",
+        "matched_epoch2",
+        "matched_history",
+        "matched_epoch77",
+        "nonzero",
+        "underflow",
+        "nan",
+        "empty",
+    ],
+)
+def test_combined_cli_rejects_failed_audit_before_scoring(
+    tmp_path, monkeypatch, capsys, defect
+):
+    audit = tmp_path / "history_audit.csv"
+    args = [
+        "image_factorial",
+        "--on",
+        "on",
+        "--original",
+        "original",
+        "--late",
+        "late",
+        "--out",
+        str(tmp_path / "out"),
+    ]
+    rows = _audit_rows()
+    if defect == "missing_seed":
+        rows.pop()
+    elif defect == "extra_seed":
+        rows.append({**rows[0], "seed": 46})
+    elif defect == "duplicate_seed":
+        rows[-1]["seed"] = rows[0]["seed"]
+    elif defect == "missing_column":
+        for row in rows:
+            del row["matched_history"]
+    elif defect.startswith("matched_"):
+        rows[-1][defect] = False
+    elif defect in ("nonzero", "underflow", "nan", "empty"):
+        rows[-1]["epoch31_max_abs_error"] = {
+            "nonzero": "1e-12",
+            "underflow": "1e-500",
+            "nan": "NaN",
+            "empty": "",
+        }[defect]
+    if defect != "missing_flag":
+        args.extend(["--audit", str(audit)])
+    if defect != "missing_file":
+        _write_audit(audit, rows)
+    monkeypatch.setattr(sys, "argv", args)
+    monkeypatch.setattr(
+        ev, "run", lambda **_: pytest.fail("scoring ran before a valid audit")
+    )
+    with pytest.raises(SystemExit) as error:
+        ev.main()
+    assert error.value.code == 2
+    assert "--audit" in capsys.readouterr().err
