@@ -1,0 +1,48 @@
+{
+  "archive": "subjects_100000-133332_5_imgs.zip",
+  "archive_bytes": 3399664847,
+  "archive_images": 166665,
+  "sha256": "998253e11e8c3cca20e92fd51a6b6a40dd6661344ee6c0a2e46a8586cd84f641",
+  "crc_verified": true,
+  "seed": 2030,
+  "sampling": "all five image indices per selected identity",
+  "pilot_identities_checked": 2000,
+  "pilot_images_checked": 50800,
+  "primary_identities_checked": 2000,
+  "primary_images_checked": 20000,
+  "identity_overlap": 0,
+  "decoded_rgb_overlap": 0,
+  "duplicates_skipped": 0,
+  "subject_slices": {
+    "val": [
+      12000,
+      14000
+    ],
+    "test": [
+      14000,
+      16000
+    ]
+  },
+  "five_identities_checked": 4000,
+  "five_images_checked": 20000,
+  "reserve_identities_checked": 4000,
+  "reserve_images_checked": 20000,
+  "fresh_identities_checked": 4000,
+  "fresh_images_checked": 20000,
+  "splits": {
+    "val": {
+      "first_id": 0,
+      "identities": 2000,
+      "images_per_identity": 5,
+      "images": 10000,
+      "fingerprint": "16fee07719e6701cc8ad84fcdf5a5431737a3ee647fce3182ff1e10168c15797"
+    },
+    "test": {
+      "first_id": 2000,
+      "identities": 2000,
+      "images_per_identity": 5,
+      "images": 10000,
+      "fingerprint": "598d4227d9939fef87960c4c05f1feaab50e4c8d4b59ada38f2fe1411351b417"
+    }
+  }
+}

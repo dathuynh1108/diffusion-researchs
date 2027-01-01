@@ -1,0 +1,4 @@
+seed,stream,method,log_tar_pct,tar_1e3_pct,mean_genuine,cutoff_1e3
+42,balanced_val,graph,78.28114719,84.20714286,0.5698173139,0.4033422072
+42,balanced_val,head,78.48314353,84.325,0.5724647192,0.4061352528
+42,balanced_val,spatial,78.38731679,84.29642857,0.5705041859,0.4037541701

@@ -1,0 +1,77 @@
+{
+  "device": "cpu",
+  "seed": 42,
+  "encoder": "A0",
+  "weight": "0.5*r^2",
+  "split": "fresh/val",
+  "images": 16,
+  "pairs": 120,
+  "dimension": 512,
+  "model_bytes": 96278145,
+  "model_sha256": "3f166c37c872bd1f32e934fa885af75089dd87d1fa70e73585564420e46c18f9",
+  "encoder_sha256": "419923c9eaab093024f10710aa052b3def3384eb6040c3fba4ad4bc20890f4a8",
+  "training_sha256": "167dbd1516bce6a154dea9cc84456187d31467236e4bc856c5e4197d1b594afa",
+  "axis_fp32_sha256": "f3a410d36ff3297b1a520dcfce635c68e6528f6ae43ece121831420ac01e70b6",
+  "original_vs_cache": {
+    "max_l2": 4.85374506869963e-06,
+    "max_cosine_error": 1.5547238407936925e-06
+  },
+  "naive_vs_cold": {
+    "max_l2": 1.0092672759092784e-07,
+    "max_cosine_error": 7.606862171410933e-09
+  },
+  "vs_cpu_numpy": {
+    "max_l2": 1.6300769924835204e-07,
+    "max_cosine_error": 9.038825998786137e-08
+  },
+  "vs_cached_original_cpu_flip": {
+    "max_l2": 1.1182133476853966e-06,
+    "max_cosine_error": 2.2180714098762877e-07
+  },
+  "vs_cold_recompute": {
+    "max_l2": 1.6300769933584292e-07,
+    "max_cosine_error": 9.038825998786137e-08
+  },
+  "single_vs_batch": {
+    "max_l2": 1.7079934455069855e-06,
+    "max_cosine_error": 2.740723403782397e-07
+  },
+  "horizontal_flip": {
+    "max_l2": 0.0,
+    "max_cosine_error": 0.0
+  },
+  "forward_latency": {
+    "torch": "2.10.0",
+    "machine": "arm64",
+    "threads": 2,
+    "batch": 1,
+    "warmup_per_method": 6,
+    "trials_per_method": 24,
+    "order": "all six permutations, repeated four times",
+    "single_ms": {
+      "p25": 18.1387915,
+      "median": 19.37725,
+      "p75": 21.4698015
+    },
+    "naive_ms": {
+      "p25": 35.245062,
+      "median": 39.669979,
+      "p75": 44.95673925
+    },
+    "angular_ms": {
+      "p25": 35.059895999999995,
+      "median": 36.750812499999995,
+      "p75": 38.623208749999996
+    },
+    "angular_over_single": {
+      "p25": 1.7171784108899724,
+      "median": 1.8943328694488573,
+      "p75": 2.1832399676212373
+    },
+    "angular_over_naive": {
+      "p25": 0.8738943203599748,
+      "median": 0.9608443527133204,
+      "p75": 1.0656414276534603
+    }
+  }
+}

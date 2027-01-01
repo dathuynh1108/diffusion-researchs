@@ -1,0 +1,50 @@
+{
+  "archive": "subjects_100000-133332_5_imgs.zip",
+  "archive_bytes": 3399664847,
+  "archive_images": 166665,
+  "sha256": "998253e11e8c3cca20e92fd51a6b6a40dd6661344ee6c0a2e46a8586cd84f641",
+  "crc_verified": true,
+  "seed": 2030,
+  "sampling": "all five image indices per selected identity",
+  "pilot_identities_checked": 2000,
+  "pilot_images_checked": 50800,
+  "primary_identities_checked": 2000,
+  "primary_images_checked": 20000,
+  "identity_overlap": 0,
+  "decoded_rgb_overlap": 0,
+  "duplicates_skipped": 0,
+  "subject_slices": {
+    "val": [
+      16000,
+      18000
+    ],
+    "test": [
+      18000,
+      20000
+    ]
+  },
+  "five_identities_checked": 4000,
+  "five_images_checked": 20000,
+  "reserve_identities_checked": 4000,
+  "reserve_images_checked": 20000,
+  "fresh_identities_checked": 4000,
+  "fresh_images_checked": 20000,
+  "confirm_identities_checked": 4000,
+  "confirm_images_checked": 20000,
+  "splits": {
+    "val": {
+      "first_id": 0,
+      "identities": 2000,
+      "images_per_identity": 5,
+      "images": 10000,
+      "fingerprint": "8556d6cedfcde51bb8f59c3bbe61e450fb320a48814943db9b3532402561dd89"
+    },
+    "test": {
+      "first_id": 2000,
+      "identities": 2000,
+      "images_per_identity": 5,
+      "images": 10000,
+      "fingerprint": "c321a1566b9778f992055bacd33de3db78120ac62859aa9cebdaeedcedc1d6ce"
+    }
+  }
+}

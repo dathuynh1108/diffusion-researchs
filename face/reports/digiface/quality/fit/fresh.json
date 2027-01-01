@@ -1,0 +1,46 @@
+{
+  "archive": "subjects_100000-133332_5_imgs.zip",
+  "archive_bytes": 3399664847,
+  "archive_images": 166665,
+  "sha256": "998253e11e8c3cca20e92fd51a6b6a40dd6661344ee6c0a2e46a8586cd84f641",
+  "crc_verified": true,
+  "seed": 2030,
+  "sampling": "all five image indices per selected identity",
+  "pilot_identities_checked": 2000,
+  "pilot_images_checked": 50800,
+  "primary_identities_checked": 2000,
+  "primary_images_checked": 20000,
+  "identity_overlap": 0,
+  "decoded_rgb_overlap": 0,
+  "duplicates_skipped": 0,
+  "subject_slices": {
+    "val": [
+      8000,
+      10000
+    ],
+    "test": [
+      10000,
+      12000
+    ]
+  },
+  "five_identities_checked": 4000,
+  "five_images_checked": 20000,
+  "reserve_identities_checked": 4000,
+  "reserve_images_checked": 20000,
+  "splits": {
+    "val": {
+      "first_id": 0,
+      "identities": 2000,
+      "images_per_identity": 5,
+      "images": 10000,
+      "fingerprint": "9919cc1aef435782b7bfe2d766292e42ed33f58bc43dd5b288e0d9b3a9e36254"
+    },
+    "test": {
+      "first_id": 2000,
+      "identities": 2000,
+      "images_per_identity": 5,
+      "images": 10000,
+      "fingerprint": "aea6012232bebaf19a4818a172ec5f6025e9ea36a19fffdabbc08ed4f8afefab"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "seed": 42,
+  "encoder": "A0",
+  "head": "both",
+  "device": "cpu",
+  "split": "fresh/val",
+  "images": 16,
+  "pairs": 120,
+  "dimension": 512,
+  "model_bytes": 97325597,
+  "encoder_sha256": "419923c9eaab093024f10710aa052b3def3384eb6040c3fba4ad4bc20890f4a8",
+  "head_sha256": "45ecc8eb7e0c5d49edd2c8e9e72673c5c53fb685c6524aec9e8b218a0757ab8e",
+  "model_sha256": "26114f72ccd7fb5154ed35f433f75e1d2134bfc415296dd4fde8d77614b9858c",
+  "vs_cpu_numpy": {
+    "max_l2": 1.1840532037806293e-07,
+    "max_cosine_error": 1.7849025410465735e-08
+  },
+  "vs_cached_numpy": {
+    "max_l2": 5.305693374693166e-06,
+    "max_cosine_error": 1.6190144878913681e-06
+  },
+  "single_vs_batch": {
+    "max_l2": 4.962700167165354e-06,
+    "max_cosine_error": 1.485597552239315e-06
+  }
+}

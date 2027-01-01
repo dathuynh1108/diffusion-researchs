@@ -1,0 +1,2 @@
+seed,device,batch,probe_images,positive_pairs,negative_pairs,objective,replay_max_l2,probes,learning_rate,spatial_rms,head_rms,changed_tensors
+42,mps,64,256,7840,62675,0.02189969984131468,1.0575720626689205e-06,2,0.20064005893599873,0.02996317934747855,0.03686483937474885,14
