@@ -213,9 +213,13 @@ def stage(
     *,
     prefix=None,
     save_fork=None,
-    from_a5=False,
+    fork_parent=None,
 ):
     """Only resume at committed epoch boundaries, from the matching fork."""
+    if fork_parent is not None and (
+        prefix is None or fork_parent not in ("A0", "A5v2")
+    ):
+        raise ValueError("Invalid epoch-30 parent")
     path.mkdir(parents=True, exist_ok=True)
     device = train.images.device
     prefix_hash = sha(prefix) if prefix is not None else None
@@ -247,12 +251,14 @@ def stage(
             return
     elif prefix is not None:
         state = load_snapshot(prefix)
-        parent = "A5v2" if from_a5 else "A0"
-        boundary = FORK_EPOCH if from_a5 else cfg["graph"]["start_epoch"]
+        parent = fork_parent or "A0"
+        boundary = FORK_EPOCH if fork_parent else cfg["graph"]["start_epoch"]
         if (
             state["config"]["experiment"] != parent
             or state["epoch"] != boundary
             or len(state["history"]) != boundary
+            or state["scheduler"]["last_epoch"] != boundary
+            or not state["optimizer"]["state"]
         ):
             raise ValueError("Invalid warmup")
         if any(

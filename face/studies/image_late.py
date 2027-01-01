@@ -111,7 +111,7 @@ def fit(data, primary, base, seed, device):
             trial(config(data), name, seed),
             *fixed,
             prefix=base / "fork/resume.pt",
-            from_a5=True,
+            fork_parent="A5v2",
         )
     write_json(
         base / "done.json",
