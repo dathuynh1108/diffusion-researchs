@@ -41,14 +41,24 @@ def toy(tmp_path, monkeypatch):
     done = {}
     with torch.random.fork_rng(devices=[]):
         torch.random.default_generator.manual_seed(10)
-        for arm in image_train.ARMS:
+        for index, arm in enumerate(image_train.ARMS):
             cfg = recipe(tmp_path / "different-host", arm, 42)
             state = {
                 "format": "face-v1",
                 "config": cfg,
                 "encoder": build_encoder(cfg["model"]).state_dict(),
                 "epoch": 77,
-                "history": [{"epoch": i + 1} for i in range(77)],
+                "gpu": "Toy GPU",
+                "cuda": "12.1",
+                "precision": "bf16",
+                "history": [
+                    {
+                        "epoch": i + 1,
+                        "updates": 150,
+                        "seconds": 3.25 if i < 2 else 4.5 + index,
+                    }
+                    for i in range(77)
+                ],
                 "prefix": "a" * 64,
                 "fingerprints": {k: PILOT_FINGERPRINTS[k] for k in ("train", "val")},
             }
@@ -93,6 +103,17 @@ def test_cli_outputs_ordered_head_free_vectors(toy, monkeypatch, capsys):
         ("digest", "digest"),
         ("epoch", "77"),
         ("history", "77"),
+        ("fp32", "CUDA BF16"),
+        ("cpu", "CUDA BF16"),
+        ("missing_gpu", "CUDA BF16"),
+        ("empty_cuda", "CUDA BF16"),
+        ("missing_cuda", "CUDA BF16"),
+        ("index", "ordered epochs"),
+        ("float_epoch", "ordered epochs"),
+        ("updates", "150 updates"),
+        ("missing_updates", "150 updates"),
+        ("first_timing", "warmup"),
+        ("second_timing", "warmup"),
         ("prefix", "prefix"),
         ("empty", "prefix"),
         ("fingerprints", "fingerprints"),
@@ -119,6 +140,28 @@ def test_bad_runs_are_rejected_before_opening_the_panel(
             state["epoch"] = 76
         elif defect == "history":
             state["history"].pop()
+        elif defect == "fp32":
+            state["precision"] = "fp32"
+        elif defect == "cpu":
+            state["gpu"] = " CPU "
+        elif defect == "missing_gpu":
+            del state["gpu"]
+        elif defect == "empty_cuda":
+            state["cuda"] = " "
+        elif defect == "missing_cuda":
+            state["cuda"] = None
+        elif defect == "index":
+            state["history"][17]["epoch"] = 17
+        elif defect == "float_epoch":
+            state["history"][17]["epoch"] = 18.0
+        elif defect == "updates":
+            state["history"][-1]["updates"] = 149
+        elif defect == "missing_updates":
+            del state["history"][3]["updates"]
+        elif defect == "first_timing":
+            state["history"][0]["seconds"] += 0.01
+        elif defect == "second_timing":
+            state["history"][1]["seconds"] += 0.01
         elif defect == "prefix":
             state["prefix"] = "b" * 64
         elif defect == "empty":

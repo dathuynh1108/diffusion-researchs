@@ -17,6 +17,38 @@ from .prepare_eval import PILOT_FINGERPRINTS
 _SPLITS = ("val", "test")
 
 
+def _warmup(state: dict, arm: str) -> list[dict]:
+    """Check training metadata independently of the device used for inference."""
+    gpu, cuda = state.get("gpu"), state.get("cuda")
+    if (
+        state.get("precision") != "bf16"
+        or not isinstance(gpu, str)
+        or not gpu.strip()
+        or gpu.strip().casefold().split(":")[0] == "cpu"
+        or not isinstance(cuda, str)
+        or not cuda.strip()
+    ):
+        raise ValueError(f"{arm} requires CUDA BF16 training")
+    history = state.get("history")
+    if (
+        type(state.get("epoch")) is not int
+        or state["epoch"] != 77
+        or not isinstance(history, list)
+        or len(history) != 77
+    ):
+        raise ValueError(f"{arm} requires a complete 77-epoch history")
+    for epoch, row in enumerate(history, start=1):
+        if (
+            not isinstance(row, dict)
+            or type(row.get("epoch")) is not int
+            or row["epoch"] != epoch
+            or type(row.get("updates")) is not int
+            or row["updates"] != 150
+        ):
+            raise ValueError(f"{arm} requires ordered epochs with 150 updates each")
+    return history[:2]
+
+
 def _models(folder: Path, seed: int):
     """Validate the entire matched run before opening the verification panel."""
     done = json.loads((folder / "done.json").read_text(encoding="utf-8"))
@@ -25,6 +57,7 @@ def _models(folder: Path, seed: int):
     fingerprints = {k: PILOT_FINGERPRINTS[k] for k in ("train", "val")}
     models = {}
     prefix = None
+    warmup = None
     for arm in image_train.ARMS:
         path = folder / arm / "final.pt"
         if image_train.sha(path) != done[arm]:
@@ -40,13 +73,11 @@ def _models(folder: Path, seed: int):
         expected["data"]["root"] = root
         if state["config"] != expected or state.get("fingerprints") != fingerprints:
             raise ValueError(f"{arm} training recipe or pilot fingerprints differ")
-        history = state.get("history")
-        if (
-            state.get("epoch") != 77
-            or not isinstance(history, list)
-            or len(history) != 77
-        ):
-            raise ValueError(f"{arm} requires a complete 77-epoch history")
+        first_two = _warmup(state, arm)
+        # The fork copies the full records, including timings and development scores.
+        if warmup is not None and first_two != warmup:
+            raise ValueError("The five arms must share identical warmup records")
+        warmup = first_two
         digest = state.get("prefix")
         if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
             raise ValueError(f"{arm} has no valid shared prefix digest")

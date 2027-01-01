@@ -65,11 +65,30 @@ def probe(raw, labels, k):
     unit = F.normalize(z.detach())
     dist = {v: targets(unit, k, v) for v in DIRECT.values()}
 
+    blocks = unit.reshape(-1, k, unit.shape[-1])
+    logits = (blocks @ blocks.transpose(1, 2)).clamp(-1, 1) / 0.125
+    one = logits.masked_fill(
+        torch.eye(k, device=z.device, dtype=torch.bool), -torch.inf
+    ).softmax(-1)
+    two = one @ one
+    returns = torch.stack(
+        [m.diagonal(dim1=-2, dim2=-1) for m in (two, two @ one, two @ two)]
+    )
+    dispersion, location = torch.std_mean(returns, dim=(1, 2), correction=0)
+
+    def ratio(left, right):
+        return (left - right).norm() / left.norm().clamp_min(1e-12)
+
     def cosine(left, right):
         return F.cosine_similarity(left, right, dim=0)
 
     return {
         "conditional10": sum(detail[f"t{i}/conditional_kl"] for i in range(1, 5)) * 2.5,
+        **{f"teacher_return{i + 2}": location[i] for i in range(3)},
+        **{f"teacher_return{i + 2}_sd": dispersion[i] for i in range(3)},
+        "a5_a3_relative": ratio(ga, gm),
+        "move_cut_relative": ratio(g["move"], g["cut"]),
+        "move_u_relative": ratio(g["move"], g["uniform"]),
         "a5_loss": teacher.detach(),
         "a5_a3_cos": cosine(ga, gm),
         "move_cut_cos": cosine(g["move"], g["cut"]),
@@ -265,7 +284,8 @@ def stage(path, cfg, train, val, sampler, fingerprints, *, prefix=None):
 
 def run(root, output, seed, device):
     if device.type == "cuda":
-        torch.cuda.set_device(device)
+        if device.index is not None:
+            torch.cuda.set_device(device)
         if not torch.cuda.is_bf16_supported():
             raise ValueError("CUDA BF16 required")
         torch.backends.cudnn.deterministic = True
