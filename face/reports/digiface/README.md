@@ -1,5 +1,7 @@
 # Does graph supervision add information beyond ArcFace?
 
+**[Full training and matched late switches](image/README.md).** The new four-seed study separates conditional KL from same-identity mass after 30 shared epochs. [Epoch probes and embedding geometry](image/MECHANISM.md) distinguish the fading training signal from representation collapse. [Compact projections](image/COMPACT.md) test transfer to CNNs.
+
 **Density and coverage.** [E3–E5](../../reviews/distance/README.md) compare full diffusion distances, a fixed reference chain and arrival scores. [Counterfactual verification](../../reviews/distance/decisions/README.md) changes gallery membership while preserving the evaluated images and thresholds.
 
 **Mechanism review.** [The combined audit](../../reviews/README.md) checks the math, training logs and reference dependence. [Paired encoder updates](../../reviews/transfer/README.md) test training transfer. [Conditional gallery use](../../reviews/routing/README.md) measures a separate inference setting.

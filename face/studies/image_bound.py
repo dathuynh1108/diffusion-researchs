@@ -1,6 +1,6 @@
 """Check teacher.md §§2.1–2.2 on unflipped train and calibration embeddings.
 
-Every scalar is a mean of per-anchor values, including the reentry share.
+Metrics are means over anchors, apart from KL quantiles and the upper tail share.
 Draws are paired across arms and seeds, not independent identity samples.
 """
 
@@ -114,6 +114,20 @@ def bounds(batch):
     return results
 
 
+def _concentration(values):
+    """Fraction of KL carried by the largest ceil(1%) of anchor observations."""
+    ordered = np.sort(np.concatenate(values))
+    n = (len(ordered) + 99) // 100
+    total = ordered.sum()
+    median, p90, p99 = np.quantile(ordered, (0.5, 0.9, 0.99))
+    return {
+        "kl_median": median,
+        "kl_p90": p90,
+        "kl_p99": p99,
+        "kl_top1_share": ordered[-n:].sum() / total if total > 0 else None,
+    }
+
+
 def _summaries(z, shape, rng):
     if (
         z.shape != shape
@@ -122,12 +136,15 @@ def _summaries(z, shape, rng):
     ):
         raise ValueError(f"Expected finite unit embeddings of shape {shape}")
     means = {t: defaultdict(list) for t in DEPTHS}
+    samples = defaultdict(list)
     for draw in _draws(shape, rng):
         for t, values in bounds(z[draw]).items():
+            samples[t].append(values["conditional_kl"].numpy().ravel())
             for key, metric in values.items():
                 means[t][key].append(metric.mean().item())
     for t, columns in means.items():
         metrics = {key: np.mean(column) for key, column in columns.items()}
+        metrics.update(_concentration(samples[t]))
         yield dict(depth=t, batches=BATCHES, rows=BATCHES * OWNERS * VIEWS, **metrics)
 
 

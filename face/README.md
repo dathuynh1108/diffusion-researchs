@@ -1,6 +1,8 @@
 # ArcFace with graph diffusion
 
-[Full-image training plan](IMAGE_PLAN.md) · [Training status and reproduction](IMAGE_STATUS.md)
+**[Full image results](reports/digiface/image/README.md)** · [Teacher signal by epoch](reports/digiface/image/MECHANISM.md) · [Plan](IMAGE_PLAN.md) · [Reproduce](IMAGE_STATUS.md)
+
+Four seeds, 77 epochs and two disjoint DigiFace panels. The conditional term fell below 1% of the auxiliary loss from epoch 32 in the pooled probes. Keeping it after epoch 30 raised TAR by 0.163 and 0.020 percentage points at a target FMR of 0.1%. The practical margin was sensitive to resampling on the primary panel. Moving the return mass did not outperform uniform positive targets.
 
 **[Training-only graph for single-image verification](reviews/teacher_study/SINGLE.md)** — A two-step walk can return to the same photo even without self-loops. Reassigning that mass raised mean TAR across FMR 0.01–0.1% by 2.77 percentage points for a 128-dimensional ViT projection. The CNN did not show this gain. Uniform positive targets remained competitive. Only a fixed projection and cosine are needed after the encoder. [Inference](reviews/teacher_study/analysis/compact_head.py) · [Reproduce](reviews/teacher_study/REPRODUCE.md#compact)
 

@@ -1,5 +1,7 @@
 # Khi nào teacher đồ thị giúp xác minh khuôn mặt?
 
+**[Cập nhật từ 28 encoder DigiFace học đủ 77 epoch](../../reports/digiface/image/README.md)** · [Đo lại tín hiệu theo epoch](../../reports/digiface/image/MECHANISM.md). Thử nghiệm mới đã tách riêng KL trong lớp sau 30 epoch chung. Phần dưới ghi lại đánh giá trước can thiệp trên ảnh.
+
 **Tổng quan, kiểm tra mã và thí nghiệm bổ sung · 31/12/2026 UTC**
 
 **Tín hiệu riêng của teacher A5v2 gần như biến mất cuối lịch, trong khi embedding vẫn phân biệt được người.** Nó chiếm 59,70% loss phụ ở epoch 3 và chỉ 0,00639% ở epoch 77. Với phép chuyển một bước, phần KL bên trong đúng lớp bằng 0 ngay từ đầu do cách dựng teacher. Với nhiều bước, quá trình học khiến hướng cập nhật ngày càng giống A3. Chưa thấy lợi ích xác minh ổn định trên người mới từ các cách khuếch đại tín hiệu này.

@@ -1,5 +1,7 @@
 # Tín hiệu nào còn lại sau khi ArcFace đã khớp dữ liệu huấn luyện?
 
+**[Kiểm chứng tiếp trên DigiFace](../../../reports/digiface/image/MECHANISM.md)** đã đo các cận bằng FP64 và [tách ba nhánh tại epoch 30](../../../reports/digiface/image/README.md). Phân tích bên dưới sử dụng các log cũ, trước lần huấn luyện này.
+
 *Phụ lục về teacher, cơ chế tối ưu và các thí nghiệm đối chứng. Phạm vi là kho [diffusion-researchs, phiên bản 7741fb8](https://github.com/dathuynh1108/diffusion-researchs/tree/7741fb8ec7dd2406cbb14daf4178d6f85c94385b/face). Các đường dẫn trong bài lấy gốc tại `face/`. Ký hiệu đpt chỉ điểm phần trăm.*
 
 **Nhận định “teacher đóng góp gần như bằng 0” đúng với phần hình học bổ sung của A5v2 ở cuối quá trình học.** Tại epoch 77, sau khi đã nhân 10, phần này chiếm **0,00639%** loss phụ. Gần như toàn bộ phần còn lại là âm logarit của xác suất kết thúc tại đúng danh tính, tức đại lượng A3 đã tối ưu. Gradient của phần bổ sung trên embedding bằng **0,02012%** chuẩn gradient ArcFace trong phép đo độc lập. Quan sát đặc biệt quan trọng đến từ đối chứng A0. Khi tính thử hai loss trên cùng embedding của A0 ở epoch 77, tỷ lệ đó cũng chỉ **0,01806%**, dù A0 chưa hề học với teacher. Vì vậy, quá trình học phân biệt danh tính thông thường đã đủ tạo ra hiện tượng này trong thí nghiệm.

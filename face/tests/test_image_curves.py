@@ -128,7 +128,7 @@ def test_every_training_probe_is_exported():
         assert exported[key] == float(value)
 
 
-def test_figure_uses_mean_of_seed_ratios_and_correct_arms(run_tree):
+def test_figure_uses_pooled_ratio_and_correct_arms(run_tree):
     pytest.importorskip("matplotlib")
     rows = curves.collect(run_tree)
     for row in rows:
@@ -138,8 +138,9 @@ def test_figure_uses_mean_of_seed_ratios_and_correct_arms(run_tree):
             row["conditional_fraction"] = row["a5_a3_cos"] = 0
     fig = curves.figure(rows)
     assert len(fig.axes) == 4
+    assert fig.axes[0].get_yscale() == "log"
     expected = (
-        np.mean([s / (s + 1) for s in (2, 3, 4, 5)]),
+        3.5 / 4.5,
         0.9 + 0.001 * 77,
         0.99 - 0.0001 * 77,
         0.97 - 0.0005 * 3.5 * 77,
@@ -217,3 +218,23 @@ def test_invalid_inputs_do_not_publish_partial_outputs(run_tree, tmp_path, probl
     with pytest.raises(FileNotFoundError if problem == "missing" else ValueError):
         curves.run(run_tree, out)
     assert not out.exists()
+
+
+def test_late_curves_require_the_same_first_thirty_epochs(run_tree, tmp_path):
+    late = tmp_path / "late"
+    for seed in curves.SEEDS:
+        for arm in ("A3", "A0"):
+            path = late / f"seed-{seed}" / arm / "history.json"
+            path.parent.mkdir(parents=True)
+            document = _document(arm, seed)
+            document["history"][30]["arc"] = 2.0
+            path.write_text(json.dumps(document))
+    rows = curves.collect_late(run_tree, late)
+    assert len(rows) == 4 * 2 * 47
+    assert rows[0]["epoch"] == 31 and rows[0]["arc"] == 2.0
+    assert rows[-1]["epoch"] == 77
+    assert not any(row["shared_prefix"] for row in rows)
+    document["history"][29]["arc"] = 2.0
+    path.write_text(json.dumps(document))
+    with pytest.raises(ValueError, match="epoch 30 prefix"):
+        curves.collect_late(run_tree, late)

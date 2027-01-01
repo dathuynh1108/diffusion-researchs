@@ -75,6 +75,15 @@ def test_endpoint_and_path_bounds_match_explicit_walks():
             assert metrics[key][0, 0].item() == pytest.approx(value, abs=1e-12)
 
 
+def test_concentration_uses_all_anchors_before_taking_quantiles():
+    assert study._concentration([np.zeros(128)])["kl_top1_share"] is None
+    rows = [np.zeros(100), np.ones(99), np.array([101.0])]
+    result = study._concentration(rows)
+    assert result["kl_top1_share"] == pytest.approx(102 / 200)
+    assert result["kl_median"] == 0.5
+    assert result["kl_p90"] == result["kl_p99"] == 1
+
+
 def test_pk_draws():
     draws = list(study._draws(study.TRAIN_SHAPE, np.random.default_rng(7812)))
     assert len(draws) == 100

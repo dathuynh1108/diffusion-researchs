@@ -1,5 +1,7 @@
 # Khi nào đường quay về ảnh gốc làm giảm chất lượng xác minh khuôn mặt?
 
+**[Kiểm chứng tiếp trên ảnh DigiFace](../../reports/digiface/image/COMPACT.md).** Mức tăng 2,77 điểm của ViT trên CFP không lặp lại trên bốn iResNet-18 mới. [Thử nghiệm toàn encoder](../../reports/digiface/image/README.md) đánh giá trực tiếp giá trị của teacher. Báo cáo dưới đây giới hạn ở thí nghiệm đầu chiếu trước đó.
+
 **Câu hỏi luận án.** Khi dùng đồ thị các ảnh cùng người để dạy một bộ mã hóa gọn, bao nhiêu tín hiệu đến từ quan hệ giữa các ảnh khác nhau, bao nhiêu đến từ việc quay lại cùng ảnh? Có thể phát hiện và sửa hiện tượng này trong giai đoạn học, rồi bỏ hẳn đồ thị khi triển khai hay không?
 
 **Kết quả chính.** Với LVFace-B (ViT) 128 chiều, chuyển xác suất quay về ở bước hai sang các ảnh khác cùng người tăng TAR trung bình từ **91,79% lên 94,56%**. Chênh lệch **+2,77 điểm phần trăm**, khoảng 95% **[+1,89, +3,72]**. Ở cùng 99 lượt nhận nhầm, số cặp thật được nhận đúng tăng từ 5.614 lên 5.877. Trên CNN, chênh lệch trung bình là −0,17 điểm [−0,42, +0,04]. Cùng một cơ chế đồ thị có tác động khác nhau tùy bộ đặc trưng.
@@ -107,4 +109,4 @@ Với cùng khởi tạo đã sửa, A5v2 hơn A3 khoảng 0,00015 điểm và h
 
 Tên đề tài gợi ý là **Ảnh hưởng của xác suất quay về trong chưng cất qua đồ thị cho xác minh khuôn mặt một ảnh**. Mạch thực nghiệm gồm phân rã tín hiệu A5v2, can thiệp vào đích tĩnh, kiểm soát số ảnh và số chiều rồi kiểm tra hiệu ứng sau tối ưu. Kết quả có thể dùng để viết phần nghiên cứu cơ chế và đánh giá một cách khởi tạo không cần kho phụ khi suy luận.
 
-Đánh giá hiện tại giới hạn ở hai checkpoint, một giao thức CFP và các đầu chiếu. Không thể đồng nhất khác biệt hai checkpoint với đặc tính mọi CNN và ViT. Chưa loại trừ người từng xuất hiện trong pretraining. Không có kết quả tái huấn luyện backbone DigiFace 77 epoch từ thí nghiệm này. Chưa có cơ sở chi tiền cho lần huấn luyện đó chỉ để tăng số bước hoặc hệ số KL. Một tuyên bố cải thiện thuật toán tổng quát còn cần vượt chuyển đều và LDA điều chuẩn cùng số chiều trên dữ liệu độc lập.
+Đánh giá hiện tại giới hạn ở hai checkpoint, một giao thức CFP và các đầu chiếu. Không thể đồng nhất khác biệt hai checkpoint với đặc tính mọi CNN và ViT. Chưa loại trừ người từng xuất hiện trong pretraining. Các phép đo trong bài này được thực hiện trước thí nghiệm toàn encoder trên DigiFace. Một tuyên bố cải thiện thuật toán tổng quát còn cần vượt chuyển đều và LDA điều chuẩn cùng số chiều trên dữ liệu độc lập.
