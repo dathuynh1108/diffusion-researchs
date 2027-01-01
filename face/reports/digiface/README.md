@@ -1,5 +1,11 @@
 # Does graph supervision add information beyond ArcFace?
 
+**[Which changes in a face embedding predict mistakes across cameras?](pose/README.md)** · [A7 and pose](pose/TEACHER.md) · [Reproduction](pose/REPRODUCE.md)
+
+With each MUCT camera held out in turn, a 512-D metric fit on original and mirrored training images gained 3.27 percentage points in log-TAR over within-class covariance normalization on original images. A matched crop augmentation came within 0.37 points. At the transferred threshold, mean FMR rose from 0.128% to 0.144%. The adapted metric lost to raw ArcFace on DigiFace. These results concern camera adaptation with 69 labeled people and one encoder pass at inference.
+
+[Flip agreement at inference](quality/README.md) · [Hard-pair loss, exposure and ensemble controls](quality/EVIDENCE.md)
+
 **[When does a compact graph help face verification?](camera/README.md)** · [Research gap](camera/PRIOR.md) · [Reproduction](camera/REPRODUCE.md)
 
 On two DigiFace panels with equal image frequencies, the 128-D graph improved log-TAR over WCCN by 0.486 and 0.470 percentage points overall. It lost on same-block pairs. Against validation-selected uniform averaging over 15 neighbors it gained 0.165 points on part 5. A real-camera test on MUCT found no verification gain. This closes the multi-step teacher and direct transfer trials.
