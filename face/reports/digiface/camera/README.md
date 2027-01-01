@@ -66,6 +66,8 @@ Trên phần 5, mức tăng vận hành so với 15 láng giềng tương đươ
 
 ![TAR vận hành của đồ thị trừ WCCN theo tỷ trọng cặp khác khối và theo camera](composition.png)
 
+[Giữ đủ 512 chiều và kiểm tra từng cặp sau khi nén](width/README.md). Graph 512 tăng 0,547 và 0,405 điểm log-TAR so với gốc ở hai phần. Graph 128 tăng thêm 0,059 và 0,055 điểm. Vẫn có cặp nhận đúng ở 512 chiều bị từ chối tại 128 chiều.
+
 ## 5. Có thể dự báo lúc nào nên dùng đồ thị?
 
 Đặt $p$ là tỷ lệ cặp thật khác khối. Nếu giữ cố định phân phối điểm giả và phân phối bên trong mỗi nhóm thật, chênh lệch log-TAR ở thành phần mới bằng
