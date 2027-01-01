@@ -1,0 +1,110 @@
+"""Extract the five final encoders' ordered validation and test embeddings."""
+
+import argparse
+import json
+import re
+from pathlib import Path, PureWindowsPath
+from tempfile import TemporaryDirectory
+
+import numpy as np
+import torch
+
+from ..artifacts import inference_model, load_snapshot
+from . import image_panel, image_train
+from .image_batches import Resident
+from .prepare_eval import PILOT_FINGERPRINTS
+
+_SPLITS = ("val", "test")
+
+
+def _models(folder: Path, seed: int):
+    """Validate the entire matched run before opening the verification panel."""
+    done = json.loads((folder / "done.json").read_text(encoding="utf-8"))
+    if not isinstance(done, dict) or set(done) != set(image_train.ARMS):
+        raise ValueError("Expected the five completed arms")
+    fingerprints = {k: PILOT_FINGERPRINTS[k] for k in ("train", "val")}
+    models = {}
+    prefix = None
+    for arm in image_train.ARMS:
+        path = folder / arm / "final.pt"
+        if image_train.sha(path) != done[arm]:
+            raise ValueError(f"{arm} checkpoint digest mismatch")
+        state = load_snapshot(path)
+        expected = image_train.recipe(folder, arm, seed)
+        # The training machine's resolved data root need not exist locally.
+        root = state["config"]["data"]["root"]
+        if not isinstance(root, str) or not (
+            Path(root).is_absolute() or PureWindowsPath(root).is_absolute()
+        ):
+            raise ValueError(f"{arm} requires an absolute training root")
+        expected["data"]["root"] = root
+        if state["config"] != expected or state.get("fingerprints") != fingerprints:
+            raise ValueError(f"{arm} training recipe or pilot fingerprints differ")
+        history = state.get("history")
+        if (
+            state.get("epoch") != 77
+            or not isinstance(history, list)
+            or len(history) != 77
+        ):
+            raise ValueError(f"{arm} requires a complete 77-epoch history")
+        digest = state.get("prefix")
+        if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError(f"{arm} has no valid shared prefix digest")
+        if prefix is not None and digest != prefix:
+            raise ValueError("The five arms must share the same prefix")
+        prefix = digest
+        models[arm] = inference_model(state)
+    return models
+
+
+def _vectors(model, data: Resident) -> np.ndarray:
+    z = torch.cat([model(x) for x, _ in data.ordered(128)]).cpu().numpy()
+    n, views = image_panel.PER_SPLIT, image_panel.VIEWS
+    if (
+        z.shape != (n * views, 512)
+        or z.dtype != np.float32
+        or not np.allclose(np.linalg.norm(z, axis=1), 1, rtol=0, atol=1e-6)
+    ):
+        raise ValueError("Expected one finite unit float32 embedding per panel image")
+    return z.reshape(n, views, 512)
+
+
+@torch.inference_mode()
+def run(root: Path, panel: Path, out: Path, seed: int, device: torch.device):
+    """Publish a seed directory only after all five pairs of arrays pass checks."""
+    dest = out / f"seed-{seed}"
+    if dest.exists():
+        raise FileExistsError("Seed embeddings already exist")
+    models = _models(root / f"seed-{seed}", seed)
+    data = {
+        name: Resident(split, device)
+        for name, split in image_panel.load_panel(panel).items()
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out, prefix=".extract-") as tmp:
+        stage = Path(tmp)
+        for arm in image_train.ARMS:
+            model = models.pop(arm).to(device)
+            arrays = {name: _vectors(model, data[name]) for name in _SPLITS}
+            np.savez(stage / f"{arm}.npz", **arrays)
+            del model
+        stage.rename(dest)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("root", "panel", "out"):
+        parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--seed", type=int, required=True, choices=image_train.SEEDS)
+    parser.add_argument("--device", default="cuda:0")
+    args = parser.parse_args()
+    try:
+        run(args.root, args.panel, args.out, args.seed, torch.device(args.device))
+    except (OSError, ValueError, RuntimeError, KeyError, EOFError) as error:
+        # Decoder and filesystem exceptions can disclose individual image paths.
+        parser.exit(1, f"Embedding extraction failed ({type(error).__name__}).\n")
+    print(f"Seed {args.seed} completed for {len(image_train.ARMS)} arms.")
+
+
+if __name__ == "__main__":
+    main()
