@@ -1,5 +1,7 @@
 # When do extra views improve face verification?
 
+**[Graph supervision with one photo per side](teacher_study/SINGLE.md).** An intervention on return probabilities isolates when a training graph favors same-photo information. [Paired results](teacher_study/results/compact/contrasts.csv) · [Standalone inference](teacher_study/analysis/compact_head.py)
+
 **[Teacher signal and gallery coverage](teacher_study/README.md).** New CFP probes test what a student can learn from additional views. When only one person in a pair has references, both endpoints can still pass the support gate. [Matched thresholds](teacher_study/AGREEMENT.md) · [Earlier controls](teacher_study/GALLERY.md) · [Related work](teacher_study/SOURCES.md)
 
 **[Independent audit of two-photo scoring](robust/README.md).** On 32,000 fresh probes the gain repeated at a fixed pooled budget. False accepts more than doubled in the fifth with the least similar enrollment photos. At a fixed allowance per template, the scalar term had no effect and the remaining +21 was uncertain. [Geometry](robust/GEOMETRY.md) · [Profile failures](robust/profile/README.md) · [Reproduce](robust/REPRODUCE.md)

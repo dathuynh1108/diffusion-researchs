@@ -1,6 +1,6 @@
 # Tái lập các bảng kết quả
 
-Các lệnh dưới đây chạy trong cùng một phiên Bash hoặc Zsh, bắt đầu tại thư mục gốc của kho có `face/reviews/teacher_study`. Các phép tính dùng đặc trưng CFP đã có, riêng [mục 11](#state) dùng thêm LFW. Các báo cáo huấn luyện DigiFace có sẵn trong kho là nguồn đối chiếu riêng.
+Các lệnh dưới đây chạy trong cùng một phiên Bash hoặc Zsh, bắt đầu tại thư mục gốc của kho có `face/reviews/teacher_study`. Các phép tính dùng đặc trưng CFP đã có, [mục 11](#state) và [mục 12](#compact) dùng thêm LFW. Các báo cáo huấn luyện DigiFace có sẵn trong kho là nguồn đối chiếu riêng.
 
 ## 1. Môi trường và kiểm tra không cần dữ liệu CFP
 
@@ -232,3 +232,49 @@ def verify_pair(x, y, refs, encoder):
 ~~~
 
 `verify` dựng lại đồ thị để kiểm tra độc lập từng cặp. `predict` trong cùng mô-đun dùng chung đồ thị cho cả lô và trả thêm các đối chứng. Các phép thử dùng NumPy/SciPy trên CPU, không cần thuê GPU.
+
+<a id="compact"></a>
+## 12. Teacher chỉ dùng khi học và xác minh một ảnh mỗi phía
+
+Dùng môi trường và hai biến `CACHE`, `LFW` của mục 1, 2 và 11. Lần đo này dùng Python 3.12.0, NumPy 2.5.4, PyTorch 2.10.0 và Matplotlib 3.11.2, CPU hai luồng. Đặt `OUT` vào một thư mục mới. CSV và trọng số được tạo mới, chương trình từ chối ghi đè. Tất cả lệnh chạy trong `face/reviews/teacher_study`.
+
+### Chỉ học mô hình chính
+
+Không cần CFP khi học. Bộ nạp theo định dạng cache ghép đôi. Mỗi lần học dưới đây chỉ lấy đặc trưng của một encoder. Lệnh đầu tạo đầu chiếu ViT 128 chiều tương ứng `two_move_plain`. Lệnh thứ hai tạo ứng viên `mix_move_rank`.
+
+~~~bash
+OUT="$(mktemp -d)"
+python -m analysis.fit_compact "$LFW" "$OUT/two.npz" --encoder vit
+python -m analysis.fit_compact "$LFW" "$OUT/mix.npz" --encoder vit --graph mix_move --rank
+~~~
+
+Ở lúc xác minh, chỉ cần [compact_head.py](analysis/compact_head.py), NumPy, tệp trọng số và encoder đã sinh đặc trưng. Mỗi đầu là một vector từ một ảnh, cùng phiên bản encoder với đầu chiếu. Đổi biến `path` theo tệp đầu đã học.
+
+~~~python
+from analysis.compact_head import CompactHead
+
+def verify_score(path, x, y):
+    model = CompactHead.load(path)
+    u = model.encode(x)
+    v = model.encode(y)
+    return float(u @ v)
+~~~
+
+Điểm cao hơn tương ứng độ tương đồng cao hơn. Ngưỡng hiệu chỉnh của từng nhánh nằm trong bảng `scores.csv`. Không dùng ngưỡng của đầu khác. Không có thao tác tra kho, phân loại người hoặc tính lại đồ thị.
+
+### Tái tạo cả thí nghiệm
+
+~~~bash
+python -m analysis.run_compact --lfw "$LFW" --cfp "$CACHE" --out "$OUT" --heads "$OUT/spectral"
+python -m analysis.compact_sensitivity --lfw "$LFW" --cfp "$CACHE" --out "$OUT"
+python -m analysis.compact_diagnostic --lfw "$LFW" --out "$OUT"
+python -m analysis.compact_degree --cfp "$CACHE" --out "$OUT"
+python -m analysis.compact_train --lfw "$LFW" --cfp "$CACHE" --out "$OUT" --heads "$OUT/ft"
+python -m analysis.compact_replay --cfp "$CACHE" --out "$OUT" --heads "$OUT/ft"
+for src in results/compact/*.csv; do cmp "$src" "$OUT/$(basename "$src")" || break; done
+python -m analysis.plot_compact
+~~~
+
+`run_compact` ghi sáu tệp cục bộ cho ứng viên trung bình bốn bước đã sửa ở ba số chiều và hai encoder. Các nhánh chỉ khác phép chiếu, các cặp đánh giá giống nhau. `random0–2` là ba phép chiếu trực chuẩn liên tiếp từ seed 2017. `lda01` và `lda1` thêm 0,1 hoặc 1 lần trung bình trị riêng của phương sai nội lớp vào đường chéo. `centroids` dùng tán xạ giữa lớp có trọng số số ảnh. `pls`, `cca` và `rrr` dùng cả hai encoder khi học, chỉ dùng một khi chấm. `plain` có hệ số 0, `rank` theo hạng hiệu dụng và `fixed` có hệ số 0,5. Trong `contrasts.csv`, cộng các phương pháp cách nhau bởi dấu cộng trong từng vế rồi lấy trái trừ phải. Cột chênh lệch ở đơn vị tỷ lệ. Nhân 100 để có điểm phần trăm.
+
+`compact_train` ghi 48 đầu cuối đã loại bộ phân loại. `compact_replay` nạp từng tệp, kiểm tra mã hóa một ảnh riêng với mã hóa theo lô, tái lập các thống kê và tính khoảng ghép theo người. `plot_compact` luôn đọc bảng công bố trong `results/compact`. Khác thư viện đại số tuyến tính có thể làm đổi dấu vector riêng. Điều đó giữ nguyên cosine của phép chiếu tĩnh nhưng có thể thay đổi tối ưu với bộ phân loại khởi tạo ngẫu nhiên. Các bảng lưu giá trị đầy đủ để đối chiếu. Không đưa trọng số, ảnh hay vector theo người lên Git.

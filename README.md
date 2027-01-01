@@ -1,5 +1,7 @@
 # Diffusion research
 
+[**Single-image face verification with a training-only graph**](face/reviews/teacher_study/SINGLE.md) · [Locked experiment](face/reviews/teacher_study/SINGLE_PLAN.md) · [Reproduce](face/reviews/teacher_study/REPRODUCE.md#compact)
+
 [Teacher signal, partial gallery coverage and new CFP experiments](face/reviews/teacher_study/README.md) · [Matched error counts](face/reviews/teacher_study/AGREEMENT.md) · [Literature and open questions](face/reviews/teacher_study/SOURCES.md)
 
 | Project | Research question | Status |

@@ -1,10 +1,12 @@
-# Khi nào teacher và đồ thị tham chiếu giúp xác minh khuôn mặt?
+# Khi nào teacher đồ thị giúp xác minh khuôn mặt?
 
 **Tổng quan, kiểm tra mã và thí nghiệm bổ sung · 31/12/2026 UTC**
 
 **Tín hiệu riêng của teacher A5v2 gần như biến mất cuối lịch, trong khi embedding vẫn phân biệt được người.** Nó chiếm 59,70% loss phụ ở epoch 3 và chỉ 0,00639% ở epoch 77. Với phép chuyển một bước, phần KL bên trong đúng lớp bằng 0 ngay từ đầu do cách dựng teacher. Với nhiều bước, quá trình học khiến hướng cập nhật ngày càng giống A3. Chưa thấy lợi ích xác minh ổn định trên người mới từ các cách khuếch đại tín hiệu này.
 
-**Hướng luận án đã kiểm chứng trên hai benchmark.** Học độ tin cậy của lân cận khi kho phụ không có nhãn và chỉ phủ một phần danh tính. Ở ngưỡng khóa từ CFP, trên hai nửa LFW bù nhau, số nhận nhầm giảm 72,87% và 72,31% so với điểm chéo dùng cùng kho. Hai phương pháp cùng giữ 7.308/7.320 lượt đúng. Khi khớp số nhận nhầm, TAR trên LFW bằng nhau. Trên CFP chính diện–nghiêng, giữ độ tin cậy liên tục có lợi so với cắt cứng. Mã lân cận tĩnh cạnh tranh được với bản khuếch tán.
+**[Hướng chính với một ảnh mỗi phía](SINGLE.md).** Teacher và đồ thị chỉ dùng lúc học. Với ViT 128 chiều, chuyển xác suất quay về sang các ảnh khác cùng người nâng TAR trung bình từ 91,79% lên 94,56% ở FMR 0,01–0,1%. Sau 6 epoch học đầu chiếu bằng A5v2, chênh lệch giữa hai khởi tạo còn +1,17 điểm. CNN không lặp lại kết quả này. Chuyển đều giữa các ảnh cùng người và LDA điều chuẩn vẫn cạnh tranh được. [Bảng số liệu](results/compact/) · [Mã xác minh không dùng kho](analysis/compact_head.py) · [Tái lập](REPRODUCE.md#compact)
+
+**Nhánh cũ cần kho phụ khi suy luận.** Học độ tin cậy của lân cận khi kho phụ không có nhãn và chỉ phủ một phần danh tính. Ở ngưỡng khóa từ CFP, trên hai nửa LFW bù nhau, số nhận nhầm giảm 72,87% và 72,31% so với điểm chéo dùng cùng kho. Hai phương pháp cùng giữ 7.308/7.320 lượt đúng. Khi khớp số nhận nhầm, TAR trên LFW bằng nhau. Trên CFP chính diện–nghiêng, giữ độ tin cậy liên tục có lợi so với cắt cứng. Mã lân cận tĩnh cạnh tranh được với bản khuếch tán.
 
 [**Mô hình, đối chứng và phạm vi đóng góp**](STATE.md) · [Hệ số đã khóa](results/state/heads.json) · [Chấm một cặp](REPRODUCE.md#state) · [Thử nghiệm nhị phân trước đó](AGREEMENT.md) · [Tổng quan bài báo](SOURCES.md) · [Kết quả huấn luyện thử](PILOT.md)
 
