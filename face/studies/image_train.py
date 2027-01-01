@@ -22,6 +22,7 @@ from .prepare_eval import PILOT_FINGERPRINTS
 ARMS = ("A0", "Move", "U", "Cut", "A5v2")
 SEEDS = (42, 43, 44, 45)
 DIRECT = {"Move": "move", "U": "uniform", "Cut": "cut"}
+FORK_EPOCH = 30
 
 
 def recipe(root, name, seed):
@@ -43,7 +44,7 @@ def penalty(raw, labels, cfg):
     name = cfg["experiment"]
     if name in DIRECT:
         return student_loss(raw, cfg["train"]["k"], DIRECT[name])
-    if name == "A5v2":
+    if name in ("A5v2", "A3"):
         return auxiliary(raw, labels, cfg["graph"])[0]
     if name == "A0":
         return raw.sum() * 0
@@ -202,7 +203,18 @@ def sha(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def stage(path, cfg, train, val, sampler, fingerprints, *, prefix=None):
+def stage(
+    path,
+    cfg,
+    train,
+    val,
+    sampler,
+    fingerprints,
+    *,
+    prefix=None,
+    save_fork=None,
+    from_a5=False,
+):
     """Only resume at committed epoch boundaries, from the matching fork."""
     path.mkdir(parents=True, exist_ok=True)
     device = train.images.device
@@ -235,9 +247,12 @@ def stage(path, cfg, train, val, sampler, fingerprints, *, prefix=None):
             return
     elif prefix is not None:
         state = load_snapshot(prefix)
+        parent = "A5v2" if from_a5 else "A0"
+        boundary = FORK_EPOCH if from_a5 else cfg["graph"]["start_epoch"]
         if (
-            state["config"]["experiment"] != "A0"
-            or state["epoch"] != cfg["graph"]["start_epoch"]
+            state["config"]["experiment"] != parent
+            or state["epoch"] != boundary
+            or len(state["history"]) != boundary
         ):
             raise ValueError("Invalid warmup")
         if any(
@@ -280,9 +295,14 @@ def stage(path, cfg, train, val, sampler, fingerprints, *, prefix=None):
                 )
             save_snapshot(final if epoch + 1 == end else last, snapshot)
             write_json(path / "history.json", {**common, "history": history})
+            if save_fork is not None and epoch + 1 == FORK_EPOCH:
+                # Both files above are replaced atomically on subsequent saves.
+                save_fork.mkdir(parents=True, exist_ok=False)
+                for name in ("resume.pt", "history.json"):
+                    (save_fork / name).hardlink_to(path / name)
 
 
-def run(root, output, seed, device):
+def inputs(root, seed, device):
     if device.type == "cuda":
         if device.index is not None:
             torch.cuda.set_device(device)
@@ -300,18 +320,22 @@ def run(root, output, seed, device):
         ds["train"].labels, t["p"], t["k"], t["batches_per_epoch"], seed
     )
     train, val = (Resident(ds[name], device) for name in ("train", "val"))
-    del ds
+    return train, val, sampler, fingerprints
+
+
+def run(root, output, seed, device, late=None):
+    data = inputs(root, seed, device)
     folder = output / f"seed-{seed}"
-    stage(folder / "prefix", cfg, train, val, sampler, fingerprints)
+    stage(folder / "prefix", recipe(root, "A0", seed), *data)
     for name in ARMS:
         stage(
             folder / name,
             recipe(root, name, seed),
-            train,
-            val,
-            sampler,
-            fingerprints,
+            *data,
             prefix=folder / "prefix/final.pt",
+            save_fork=late / folder.name / "fork"
+            if name == "A5v2" and late is not None
+            else None,
         )
     write_json(
         folder / "done.json", {arm: sha(folder / arm / "final.pt") for arm in ARMS}
@@ -322,7 +346,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", default=Path("data/face-pilot-v1"), type=Path)
     p.add_argument("--output", required=True, type=Path)
+    p.add_argument(
+        "--late", type=Path, help="Retain the epoch-30 A5v2 fork on the same filesystem"
+    )
     p.add_argument("--seed", type=int, required=True, choices=SEEDS)
     p.add_argument("--device", default="cuda:0")
     args = p.parse_args()
-    run(args.data, args.output, args.seed, torch.device(args.device))
+    run(args.data, args.output, args.seed, torch.device(args.device), args.late)

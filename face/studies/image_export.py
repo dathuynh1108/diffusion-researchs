@@ -1,4 +1,4 @@
-"""Audit the matched run offline and export the five seed-42 CPU encoders."""
+"""Audit an image study offline and export its seed-42 CPU encoders."""
 
 import argparse
 import csv
@@ -104,9 +104,19 @@ def _compare(actual, expected, *, scripted=False):
     return errors
 
 
-def _audit(folder, seed, images, embeddings, stage):
-    models = image_extract._models(folder, seed)
-    _check_fork(folder)
+def _audit(folder, seed, images, embeddings, stage, primary=None):
+    replay = {}
+    if primary is None:
+        models = image_extract._models(folder, seed)
+        _check_fork(folder)
+    else:
+        from . import image_late
+
+        models = image_late.verify(primary / folder.name, folder, seed)
+        errors = json.loads((folder / "replay.json").read_text(encoding="utf-8"))
+        if not errors or any(not np.isfinite(e) or e < 0 for e in errors.values()):
+            raise ValueError("Invalid epoch 31 replay differences")
+        replay = {"epoch31_max_error": max(errors.values())}
     for arm, model in models.items():
         cpu = _infer(model, images)
         saved = _saved(embeddings / f"{arm}.npz")
@@ -122,12 +132,15 @@ def _audit(folder, seed, images, embeddings, stage):
             "arm": arm,
             "images": 8,
             "pairs": 12,
+            **replay,
             **errors,
             **{f"script_{key}": script.get(key) for key in errors},
         }
 
 
-def run(root: Path, panel: Path, embeddings: Path, out: Path) -> None:
+def run(
+    root: Path, panel: Path, embeddings: Path, out: Path, primary: Path | None = None
+) -> None:
     """Publish scripts and aggregate errors together only after all checks pass."""
     if out.exists():
         raise FileExistsError("Export destination already exists")
@@ -138,7 +151,9 @@ def run(root: Path, panel: Path, embeddings: Path, out: Path) -> None:
         rows = []
         for seed in image_train.SEEDS:
             name = f"seed-{seed}"
-            rows.extend(_audit(root / name, seed, images, embeddings / name, stage))
+            rows.extend(
+                _audit(root / name, seed, images, embeddings / name, stage, primary)
+            )
         with (stage / "audit.csv").open("x", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
@@ -150,6 +165,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "panel", "embeddings", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument(
+        "--primary", type=Path, help="Original results for auditing late switches only"
+    )
     args = parser.parse_args()
     try:
         run(**vars(args))
