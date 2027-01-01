@@ -1,17 +1,23 @@
 """Train complete, matched iResNet-18 encoders for the image return study."""
 
+import argparse
 import copy
+import hashlib
 import time
+from pathlib import Path
 
 import torch
 import torch.nn.functional as F
 
-from ..artifacts import Embedding
+from ..artifacts import Embedding, load_snapshot, save_snapshot, write_json
+from ..data import PKBatchSampler, build_data
 from ..experiments import coefficient
 from ..long_study import config, trial
 from ..losses import auxiliary
 from ..models import build_model
+from .image_batches import Resident
 from .image_walk import student_loss, targets
+from .prepare_eval import PILOT_FINGERPRINTS
 
 ARMS = ("A0", "Move", "U", "Cut", "A5v2")
 SEEDS = (42, 43, 44, 45)
@@ -170,3 +176,133 @@ def development(model, data):
         "cut": float(threshold),
         "tar": float((pos > threshold).float().mean()),
     }
+
+
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def stage(path, cfg, train, val, sampler, fingerprints, *, prefix=None):
+    """Only resume at committed epoch boundaries, from the matching fork."""
+    path.mkdir(parents=True, exist_ok=True)
+    device = train.images.device
+    prefix_hash = sha(prefix) if prefix is not None else None
+    end = cfg["train"]["epochs"] if prefix is not None else cfg["graph"]["start_epoch"]
+    last = path / "resume.pt"
+    final = path / "final.pt"
+    common = {
+        "format": "face-v1",
+        "config": cfg,
+        "prefix": prefix_hash,
+        "fingerprints": fingerprints,
+        "gpu": torch.cuda.get_device_name(device)
+        if device.type == "cuda"
+        else device.type,
+        "torch": str(torch.__version__),
+        "cuda": torch.version.cuda,
+        "precision": "bf16" if device.type == "cuda" else "fp32",
+    }
+    if final.exists() or last.exists():
+        state = load_snapshot(final if final.exists() else last)
+        if any(state[key] != value for key, value in common.items()) or state[
+            "epoch"
+        ] != len(state["history"]):
+            raise ValueError("Incompatible run")
+        if final.exists():
+            if state["epoch"] != end:
+                raise ValueError("Truncated final snapshot")
+            write_json(path / "history.json", {**common, "history": state["history"]})
+            return
+    elif prefix is not None:
+        state = load_snapshot(prefix)
+        if (
+            state["config"]["experiment"] != "A0"
+            or state["epoch"] != cfg["graph"]["start_epoch"]
+        ):
+            raise ValueError("Invalid warmup")
+        if any(
+            state[key] != common[key]
+            for key in ("precision", "torch", "gpu", "cuda", "fingerprints")
+        ):
+            raise ValueError("Warmup inputs or runtime changed")
+    else:
+        state = None
+    components = setup(cfg, len(sampler.groups), device, state)
+    model, opt, sched = components
+    history = [] if state is None else state["history"]
+    del state
+    for epoch in range(len(history), end):
+        row = epoch_step(components, train, sampler, cfg, epoch)
+        if epoch + 1 in (2, 10, 30, 50, end):
+            row["dev"] = development(model, val)
+        history.append(row)
+        print(
+            cfg["experiment"],
+            cfg["seed"],
+            epoch + 1,
+            round(row["loss"], 4),
+            round(row["images_sec"]),
+            row.get("dev", ""),
+            flush=True,
+        )
+        if (epoch + 1) % 5 == 0 or epoch + 1 == end:
+            snapshot = {
+                **common,
+                "history": history,
+                "epoch": epoch + 1,
+                "encoder": model.encoder.state_dict(),
+            }
+            if epoch + 1 < end or prefix is None:
+                snapshot.update(
+                    head=model.head.state_dict(),
+                    optimizer=opt.state_dict(),
+                    scheduler=sched.state_dict(),
+                )
+            save_snapshot(final if epoch + 1 == end else last, snapshot)
+            write_json(path / "history.json", {**common, "history": history})
+
+
+def run(root, output, seed, device):
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
+        if not torch.cuda.is_bf16_supported():
+            raise ValueError("CUDA BF16 required")
+        torch.backends.cudnn.deterministic = True
+    torch.set_num_threads(3)
+    cfg = recipe(root, "A0", seed)
+    ds = build_data(cfg["data"], cfg["data"]["seed"])
+    fingerprints = {name: d.fingerprint for name, d in ds.items()}
+    if fingerprints != {name: PILOT_FINGERPRINTS[name] for name in ("train", "val")}:
+        raise ValueError("Pilot inputs differ")
+    t = cfg["train"]
+    sampler = PKBatchSampler(
+        ds["train"].labels, t["p"], t["k"], t["batches_per_epoch"], seed
+    )
+    train, val = (Resident(ds[name], device) for name in ("train", "val"))
+    del ds
+    folder = output / f"seed-{seed}"
+    stage(folder / "prefix", cfg, train, val, sampler, fingerprints)
+    for name in ARMS:
+        stage(
+            folder / name,
+            recipe(root, name, seed),
+            train,
+            val,
+            sampler,
+            fingerprints,
+            prefix=folder / "prefix/final.pt",
+        )
+    write_json(
+        folder / "done.json", {arm: sha(folder / arm / "final.pt") for arm in ARMS}
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--data", default=Path("data/face-pilot-v1"), type=Path)
+    p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--seed", type=int, required=True, choices=SEEDS)
+    p.add_argument("--device", default="cuda:0")
+    args = p.parse_args()
+    run(args.data, args.output, args.seed, torch.device(args.device))
