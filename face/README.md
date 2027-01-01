@@ -1,5 +1,9 @@
 # ArcFace with graph diffusion
 
+**[When do same-person neighborhoods help compression?](reports/digiface/metric/README.md)** · [Study design](METRIC_PLAN.md) · [Reproduction](reports/digiface/metric/REPRODUCE.md)
+
+The 128-D head improved low-FMR verification over the original 512-D ArcFace on four synthetic panels. WCCN remained stronger on both five-view panels. A real-feature transfer check illustrates the limits of the projection.
+
 **[Testing the value of conditional KL](reports/digiface/risk/README.md)** · [Previous work](reports/digiface/risk/PRIOR.md) · [Reproduce](reports/digiface/risk/REPRODUCE.md)
 
 Across three DigiFace panels, pre-switch KL was associated with false rejections. It added little predictive value beyond simple controls and did not reliably identify pairs that benefited from the KL term. A fixed-teacher intervention reduced conditional KL while lowering the probability of ending on the correct identity.

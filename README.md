@@ -1,5 +1,9 @@
 # Diffusion research
 
+[**Compact face verification with a train-only graph**](face/reports/digiface/metric/README.md) · [Locked design](face/METRIC_PLAN.md) · [Export and replay](face/reports/digiface/metric/REPRODUCE.md)
+
+On 400 reserved DigiFace identities the 128-D head gained 0.344 percentage points in log-TAR over 512-D ArcFace. Its advantage over WCCN reversed between cross-block and same-block pairs. The compressed model lost accuracy on real CFP features.
+
 [**Does conditional KL predict who benefits from graph supervision?**](face/reports/digiface/risk/README.md) · [Evidence and related work](face/reports/digiface/risk/PRIOR.md)
 
 [**Late graph supervision on three DigiFace panels**](face/reports/digiface/activation/README.md) · [Replacing photos while keeping identities fixed](face/reports/digiface/activation/PHOTOS.md) · [Reproduction](face/reports/digiface/activation/REPRODUCE.md)

@@ -1,5 +1,7 @@
 # Does graph supervision add information beyond ArcFace?
 
+**[Compact one-image verification](metric/README.md).** A 128-D projection learned from within-person local averages gained 0.344 percentage points in log-TAR over ArcFace on 400 reserved identities. The effect relative to WCCN changed sign between same-block and cross-block pairs. [Export and replay](metric/REPRODUCE.md).
+
 **[Risk and benefit of conditional KL](risk/README.md).** This study holds both verification photos out of the graph and checks the added value of pre-switch KL over within-identity similarity and walk statistics.
 
 **[Activating graph supervision after 30 epochs of ArcFace](activation/README.md).** The four-seed test includes a new five-view panel. [Matched changes to photos of the same identities](activation/PHOTOS.md) isolate how the images in each batch affect agreement with the teacher.

@@ -1,0 +1,12 @@
+{
+  "seed": 42,
+  "images": 8,
+  "dimension": 128,
+  "model_bytes": 96538091,
+  "encoder_sha256": "419923c9eaab093024f10710aa052b3def3384eb6040c3fba4ad4bc20890f4a8",
+  "head_sha256": "154027870849a7e67004c11b5538263a7146e56e51d0c9513dd432ad53c73cd6",
+  "model_sha256": "0420cce66cf52ff2cc2551f3ff5f69822b7b37701a28dde4109ebfac2cd69b24",
+  "max_l2_vs_mps_numpy": 2.695966941246297e-06,
+  "max_cosine_error": 5.960464477539062e-07,
+  "max_single_vs_batch_l2": 1.5509845070482697e-06
+}
