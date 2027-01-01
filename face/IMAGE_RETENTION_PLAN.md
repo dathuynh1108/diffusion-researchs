@@ -1,0 +1,9 @@
+# Giữ nguyên teacher và mức đi đúng người trung bình
+
+Đối chứng cơ chế bổ sung sau khi quan sát [kết quả đổi ảnh](reports/digiface/activation/PHOTOS.md) và dự báo lỗi trên phần 4. Không thay quy tắc dừng của [thí nghiệm dự báo](IMAGE_RISK_PLAN.md). Chỉ chạy suy luận cục bộ trên checkpoint đã có.
+
+Với từng hàng chuyển tiếp student, viết $P_i=p_i T_i+(1-p_i)N_i$. Hai phân phối có hỗ trợ rời nhau. $T_i$ là teacher có điều kiện cùng người, $N_i$ là phân phối có điều kiện khác người. Thay $p_i$ bằng trung bình số học trên tám ảnh của người đó. Toàn bộ $T_i$, $N_i$ và xác suất bước một trung bình từng người được giữ nguyên. Tính lại lũy thừa bốn trên toàn đồ thị đã thay. Đây là can thiệp số trên ma trận chuyển tiếp, chưa phải một kernel có thể sinh ra từ các vector đơn vị của CNN.
+
+- Dùng lại hai nhóm 288 người học, hai bộ tám ảnh đã học hoặc chưa dùng của cùng người theo [cách chia trước](IMAGE_NOVELTY_PLAN.md). Mỗi lần thay cả lô. Chạy A0 và A5v2 gốc ở epoch 77, seed 42–45, không lật, đồ thị FP64. Kiểm tra lại các giá trị gốc của nhóm đầu.
+- Với mỗi encoder và nhóm, tính chênh trung bình $D=C_4(\text{ảnh mới})-C_4(\text{ảnh học})$ và $D'$ sau thay đổi. Báo tỷ lệ còn lại $D'/D$, KL trung vị, $m_4$ và số lô có chênh lệch giảm. Lấy trung bình thống kê seed trước khi chia. Chỉ mô tả ảnh hưởng mạnh và lặp lại nếu $D'/D<0,5$ trong cả hai nhóm ở cả hai encoder và chênh lệch giảm ở đa số lô của mỗi seed. Nếu dấu đổi hoặc tỷ số âm phải báo trực tiếp.
+- Với đường đi không bao giờ rời người ban đầu, ma trận con mới là $\bar p T$. Sau chuẩn hóa, phân phối điểm cuối ở bước bốn chính xác là $T^4$. KL tương ứng phải bằng 0 trong dung sai số. KL toàn phần còn lại có thể đến từ đường đi rời rồi quay lại. Đại lượng $m_4$ có thể thay đổi. Không diễn giải tỷ lệ giảm thành tỷ lệ nhân quả độc lập của một thành phần loss.
