@@ -1,5 +1,7 @@
 # ArcFace with graph diffusion
 
+[Full-image training plan](IMAGE_PLAN.md) · [Paused run and local recovery notes](IMAGE_STATUS.md)
+
 **[Training-only graph for single-image verification](reviews/teacher_study/SINGLE.md)** — A two-step walk can return to the same photo even without self-loops. Reassigning that mass raised mean TAR across FMR 0.01–0.1% by 2.77 percentage points for a 128-dimensional ViT projection. The CNN did not show this gain. Uniform positive targets remained competitive. Only a fixed projection and cosine are needed after the encoder. [Inference](reviews/teacher_study/analysis/compact_head.py) · [Reproduce](reviews/teacher_study/REPRODUCE.md#compact)
 
 **[Earlier teacher and gallery study](reviews/teacher_study/README.md)** — By epoch 77 the conditional term accounts for 0.00639% of the auxiliary loss. On a custom LFW protocol with half the identities represented, a verifier frozen on CFP reduced false matches by 72–73% versus cross scoring at separately fixed thresholds. Both accepted the same genuine pairs. Static reference codes remained competitive. [Transfer results and limitations](reviews/teacher_study/STATE.md) · [Frozen heads](reviews/teacher_study/results/state/heads.json) · [Training probes](reviews/teacher_study/PILOT.md) · [Coverage experiment](reviews/teacher_study/AGREEMENT.md) · [Reproduce](reviews/teacher_study/REPRODUCE.md)
