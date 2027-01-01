@@ -1,0 +1,84 @@
+{
+  "device": "cpu",
+  "seed": 42,
+  "encoder": "A0",
+  "weight": "0.5*max(r,floor)^2",
+  "calibration": {
+    "panel": "mirror",
+    "split": "val",
+    "images": 10000,
+    "quantile": 0.5,
+    "floor": 0.9722965824441937
+  },
+  "split": "fresh/val",
+  "images": 16,
+  "pairs": 120,
+  "dimension": 512,
+  "model_bytes": 96278209,
+  "model_sha256": "b02f4680939aa88850c00b19e822fa4e85b27fa19c27e12bdf3a53f0ad293a55",
+  "encoder_sha256": "419923c9eaab093024f10710aa052b3def3384eb6040c3fba4ad4bc20890f4a8",
+  "training_sha256": "167dbd1516bce6a154dea9cc84456187d31467236e4bc856c5e4197d1b594afa",
+  "axis_fp32_sha256": "f3a410d36ff3297b1a520dcfce635c68e6528f6ae43ece121831420ac01e70b6",
+  "original_vs_cache": {
+    "max_l2": 4.85374506869963e-06,
+    "max_cosine_error": 1.5547238407936925e-06
+  },
+  "naive_vs_cold": {
+    "max_l2": 1.0092672759092784e-07,
+    "max_cosine_error": 7.606862171410933e-09
+  },
+  "vs_cpu_numpy": {
+    "max_l2": 1.6300769924835204e-07,
+    "max_cosine_error": 8.04096986772862e-08
+  },
+  "vs_cached_original_cpu_flip": {
+    "max_l2": 1.2716032472382372e-06,
+    "max_cosine_error": 1.5736042979774822e-07
+  },
+  "vs_cold_recompute": {
+    "max_l2": 1.6300769933584292e-07,
+    "max_cosine_error": 8.04096986772862e-08
+  },
+  "single_vs_batch": {
+    "max_l2": 1.8320606889197386e-06,
+    "max_cosine_error": 2.387292583616585e-07
+  },
+  "horizontal_flip": {
+    "max_l2": 0.0,
+    "max_cosine_error": 0.0
+  },
+  "forward_latency": {
+    "torch": "2.10.0",
+    "machine": "arm64",
+    "threads": 2,
+    "batch": 1,
+    "warmup_per_method": 6,
+    "trials_per_method": 24,
+    "order": "all six permutations, repeated four times",
+    "single_ms": {
+      "p25": 15.66081225,
+      "median": 23.0055005,
+      "p75": 24.4155725
+    },
+    "naive_ms": {
+      "p25": 32.26030175,
+      "median": 41.523729,
+      "p75": 43.82787525
+    },
+    "angular_ms": {
+      "p25": 30.88630225,
+      "median": 40.114125,
+      "p75": 44.2542295
+    },
+    "angular_over_single": {
+      "p25": 1.7619742648989096,
+      "median": 1.8969029443525978,
+      "p75": 1.968272261402219
+    },
+    "angular_over_naive": {
+      "p25": 0.9491292018101066,
+      "median": 0.9931864554507803,
+      "p75": 1.0466203135594179
+    }
+  }
+}

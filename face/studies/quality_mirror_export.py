@@ -15,7 +15,14 @@ from torch import nn
 from torch.nn import functional as F
 
 from ..artifacts import write_json
-from . import image_export, image_fit_data, image_train, quality_export, quality_mirror
+from . import (
+    image_export,
+    image_fit_data,
+    image_train,
+    quality_export,
+    quality_limit,
+    quality_mirror,
+)
 
 MODEL = "arcface-mirror512.pt"
 
@@ -57,7 +64,45 @@ class Mirror(nn.Module):
         return F.normalize(b * d + torch.sqrt(1 - b.square()) * self.axis, dim=1)
 
 
-def _cold_reference(runs, x):
+class MedianMirror(Mirror):
+    """Clamp the radius only for the angular weight. Keep the unit mean intact."""
+
+    def __init__(self, encoder, axis, floor):
+        super().__init__(encoder, axis)
+        if not 0 < floor <= 1:
+            raise ValueError("Expected a median radius in (0, 1]")
+        self.floor = float(floor)
+
+    def forward(self, rgb: torch.Tensor) -> torch.Tensor:
+        d, r = self._geometry(rgb)
+        b = 0.5 * r.clamp_min(self.floor).square()
+        return F.normalize(b * d + torch.sqrt(1 - b.square()) * self.axis, dim=1)
+
+
+def _calibration(runs, panel):
+    if panel not in ("mirror", "part5"):
+        raise ValueError("Expected mirror or part5 calibration")
+    # The verified loader returns both splits. Only calibration rows fit the floor.
+    original, flipped = quality_limit.panel_data(runs, 42, panel)[0]
+    _, r = quality_mirror.geometry(original, flipped)
+    floor = float(np.quantile(r, 0.5))
+    # Compute the median independently from cosines, before squaring the radius.
+    a, b = original.astype(float), flipped.astype(float)
+    cosine = np.sum(a * b, axis=-1) / (
+        np.linalg.norm(a, axis=-1) * np.linalg.norm(b, axis=-1)
+    )
+    median = np.median(np.sqrt(np.clip((1 + cosine) / 2, 0, 1)))
+    np.testing.assert_allclose(floor, median, atol=1e-12, rtol=0)
+    return {
+        "panel": panel,
+        "split": "val",
+        "images": r.size,
+        "quantile": 0.5,
+        "floor": floor,
+    }
+
+
+def _cold_reference(runs, x, floor=0.0):
     """Reload A0, run two separate forwards and recompute the axis from scratch."""
     base = runs / "graph_full/results/seed-42"
     model = image_fit_data._encoder(base, 42, "A0").eval()
@@ -77,6 +122,8 @@ def _cold_reference(runs, x):
     # Independent formula: r² = (1 + cos(x, flip)) / 2.
     a, b = unit(original), unit(reflected)
     weight = (1 + np.sum(a * b, axis=1, keepdims=True)) / 4
+    if floor:
+        weight = np.maximum(weight, 0.5 * floor**2)
     naive = unit(a + b)
     angular = unit(weight * naive + np.sqrt(1 - weight**2) * u)
     return original, reflected, naive, angular
@@ -123,10 +170,17 @@ def _latency(model, x):
     return results
 
 
-def _verify(loaded, runs, x, cached, axis):
-    original, flipped, naive, cold = _cold_reference(runs, x)
-    expected = quality_mirror.encode(original[None], flipped[None], axis)[0]
-    mixed = quality_mirror.encode(cached[None], flipped[None], axis)[0]
+def _verify(loaded, runs, x, cached, axis, floor=0.0):
+    original, flipped, naive, cold = _cold_reference(runs, x, floor)
+
+    def encode(z):
+        if not floor:
+            return quality_mirror.encode(z[None], flipped[None], axis)[0]
+        d, r = quality_mirror.geometry(z[None], flipped[None])
+        return quality_mirror.lift(d, 0.5 * np.maximum(r, floor) ** 2, axis)[0]
+
+    expected = encode(original)
+    mixed = encode(cached)
     shape = (len(x), 512)
 
     def checked(y):
@@ -147,7 +201,7 @@ def _verify(loaded, runs, x, cached, axis):
 
 
 @torch.inference_mode()
-def run(runs: Path, out: Path):
+def run(runs: Path, out: Path, calibration: str | None = None):
     if out.exists():
         raise FileExistsError(out)
     base = runs / "graph_full/results/seed-42"
@@ -155,7 +209,10 @@ def run(runs: Path, out: Path):
     digest = image_train.sha(base / "A0/final.pt")
     axis = quality_mirror.axis(runs, 42)
     x, cached = quality_export._sample(runs / "quality", digest)
-    model = Mirror(backbone, axis).eval()
+    record = _calibration(runs, calibration) if calibration is not None else None
+    floor = record["floor"] if record else 0.0
+    model = MedianMirror(backbone, axis, floor) if record else Mirror(backbone, axis)
+    model.eval()
     out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out.parent, prefix=".mirror-export-") as temp:
         stage = Path(temp)
@@ -163,11 +220,14 @@ def run(runs: Path, out: Path):
         torch.jit.save(torch.jit.script(model), str(path))
         loaded = torch.jit.load(str(path), map_location="cpu").eval()
         np.testing.assert_array_equal(loaded.axis.numpy(), axis.astype(np.float32))
+        if record and loaded.floor != floor:
+            raise ValueError("Serialized calibration floor mismatch")
         audit = {
             "device": "cpu",
             "seed": 42,
             "encoder": "A0",
-            "weight": "0.5*r^2",
+            "weight": "0.5*max(r,floor)^2" if record else "0.5*r^2",
+            **({"calibration": record} if record else {}),
             "split": "fresh/val",
             "images": len(x),
             "pairs": len(x) * (len(x) - 1) // 2,
@@ -179,7 +239,7 @@ def run(runs: Path, out: Path):
             "axis_fp32_sha256": hashlib.sha256(
                 loaded.axis.numpy().tobytes()
             ).hexdigest(),
-            **_verify(loaded, runs, x, cached, axis),
+            **_verify(loaded, runs, x, cached, axis, floor),
             "forward_latency": _latency(loaded, x),
         }
         write_json(stage / "audit.json", audit)
@@ -191,5 +251,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("runs", "out"):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--calibration", choices=("mirror", "part5"))
     torch.set_num_threads(2)
     print(json.dumps(run(**vars(parser.parse_args())), indent=2))
