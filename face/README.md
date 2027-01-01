@@ -1,5 +1,9 @@
 # ArcFace with graph diffusion
 
+**[When does a compact graph help face verification?](reports/digiface/camera/README.md)** · [Research gap](reports/digiface/camera/PRIOR.md) · [Reproduction](reports/digiface/camera/REPRODUCE.md)
+
+On two DigiFace panels with equal image frequencies, the 128-D graph improved log-TAR over WCCN by 0.486 and 0.470 percentage points overall. It lost on same-block pairs. Against validation-selected uniform averaging over 15 neighbors it gained 0.165 points on part 5. A real-camera test on MUCT found no verification gain. This closes the multi-step teacher and direct transfer trials.
+
 **[When do same-person neighborhoods help compression?](reports/digiface/metric/README.md)** · [Study design](METRIC_PLAN.md) · [Reproduction](reports/digiface/metric/REPRODUCE.md)
 
 The 128-D head improved low-FMR verification over the original 512-D ArcFace on four synthetic panels. WCCN remained stronger on both five-view panels. A real-feature transfer check illustrates the limits of the projection.

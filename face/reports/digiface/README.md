@@ -1,5 +1,9 @@
 # Does graph supervision add information beyond ArcFace?
 
+**[When does a compact graph help face verification?](camera/README.md)** · [Research gap](camera/PRIOR.md) · [Reproduction](camera/REPRODUCE.md)
+
+On two DigiFace panels with equal image frequencies, the 128-D graph improved log-TAR over WCCN by 0.486 and 0.470 percentage points overall. It lost on same-block pairs. Against validation-selected uniform averaging over 15 neighbors it gained 0.165 points on part 5. A real-camera test on MUCT found no verification gain. This closes the multi-step teacher and direct transfer trials.
+
 **[Compact one-image verification](metric/README.md).** A 128-D projection learned from within-person local averages gained 0.344 percentage points in log-TAR over ArcFace on 400 reserved identities. The effect relative to WCCN changed sign between same-block and cross-block pairs. [Export and replay](metric/REPRODUCE.md).
 
 **[Risk and benefit of conditional KL](risk/README.md).** This study holds both verification photos out of the graph and checks the added value of pre-switch KL over within-identity similarity and walk statistics.

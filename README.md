@@ -1,5 +1,9 @@
 # Diffusion research
 
+**[When does a compact graph help face verification?](face/reports/digiface/camera/README.md)** · [Research gap](face/reports/digiface/camera/PRIOR.md) · [Reproduction](face/reports/digiface/camera/REPRODUCE.md)
+
+On two DigiFace panels with equal image frequencies, the 128-D graph improved log-TAR over WCCN by 0.486 and 0.470 percentage points overall. It lost on same-block pairs. Against validation-selected uniform averaging over 15 neighbors it gained 0.165 points on part 5. A real-camera test on MUCT found no verification gain. This closes the multi-step teacher and direct transfer trials.
+
 [**Compact face verification with a train-only graph**](face/reports/digiface/metric/README.md) · [Locked design](face/METRIC_PLAN.md) · [Export and replay](face/reports/digiface/metric/REPRODUCE.md)
 
 On 400 reserved DigiFace identities the 128-D head gained 0.344 percentage points in log-TAR over 512-D ArcFace. Its advantage over WCCN reversed between cross-block and same-block pairs. The compressed model lost accuracy on real CFP features.

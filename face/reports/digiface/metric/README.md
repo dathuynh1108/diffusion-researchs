@@ -1,5 +1,7 @@
 # Khi nào đồ thị ảnh cùng người giúp nén embedding khuôn mặt?
 
+**[Kết quả tiếp theo trên hai mẫu cân bằng và MUCT](../camera/README.md).** Đã thực hiện phép kiểm tra chuyển miền đề xuất ở cuối báo cáo. Hiệu so WCCN đổi dấu trên cả hai mẫu DigiFace. Chưa ghi nhận lợi ích trên MUCT.
+
 **Tiếp tục nghiên cứu biến thiên nội lớp khi xác minh một ảnh.** Trên 400 danh tính DigiFace dự trữ, phép chiếu 128 chiều tăng log-TAR **0,344 điểm phần trăm** so với ArcFace 512 và **0,360 điểm** so với chuẩn hóa hiệp phương sai nội lớp (WCCN) 128. Cả bốn seed đều tăng. Khi hai ảnh đến từ cùng khối số tệp, WCCN lại tốt hơn. **Trên ảnh thật CFP, lợi thế của đồ thị chưa lặp lại ổn định.** Kết quả ủng hộ một câu hỏi về điều kiện áp dụng. Chưa đủ cơ sở khuyến nghị thay bộ xác minh hiện có trên ảnh thật.
 
 [Kế hoạch đã khóa trước khi chấm](https://github.com/dathuynh1108/diffusion-researchs/blob/28086a3f304cba2a2d072ee1a1b100336db3b6a2/face/METRIC_PLAN.md) · [Mô hình](../../../studies/metric_head.py) · [Xuất mô hình](../../../studies/metric_export.py) · [Tái lập và kiểm tra](REPRODUCE.md)

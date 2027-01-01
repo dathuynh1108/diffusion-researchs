@@ -1,0 +1,66 @@
+{
+  "source_images": 3755,
+  "duplicate_rgb": 0,
+  "subjects": 276,
+  "selected_images": 2760,
+  "failed_detections": 0,
+  "failures_by_light_camera": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "excluded_subjects": 0,
+  "complete_people": 276,
+  "retained_images": 2760,
+  "archive_sha256": {
+    "a": "17567acbf244c6b3cb15382c268a1c581593b1a8b3f3a38fde08be1f2dac0414",
+    "b": "69a8c97801e115619ac0bc03e40f41e12c610fdd3fdc04ca772f4d2d8ee81951",
+    "c": "7c78d093b7105e7b0b95420c9c8609faec2423a3e208772e21b79365cc35f4d9",
+    "d": "f12ae82d90687b0928efb8038e0aa272153af727b07f907586cb9b9b345f61a4",
+    "e": "2b8aae193a6c7dc21ebfe1e1da2d1fdc4d0af853c7d88ef5b5f39cfd2b721775"
+  },
+  "buffalo_sc_sha256": "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72",
+  "order": "numeric subject, first/last available light alphabetically, camera a-e",
+  "threshold": 0.5,
+  "detector": "det_500m top-1, portrait RGB at top left of zero-padded 640 square",
+  "alignment": "five-point similarity, RGB 112x112, linear interpolation",
+  "encoder": "w600k_mbf, RGB (x-127.5)/127.5, L2 normalized",
+  "versions": {
+    "onnxruntime": "1.32.0",
+    "opencv": "5.0.0",
+    "numpy": "2.5.4"
+  },
+  "crops": {
+    "shape": [
+      276,
+      2,
+      5,
+      112,
+      112,
+      3
+    ],
+    "dtype": "uint8",
+    "file_sha256": "6539575ef6418edec3711c5b85cca619e0757625e3486114dbbc0215bbc83df8"
+  },
+  "mobile": {
+    "shape": [
+      276,
+      2,
+      5,
+      512
+    ],
+    "dtype": "float32",
+    "file_sha256": "74594a83ff151ea6c013cdb0ca1efa8c282eb3d677a2be62a3cb1f7fc5224b57"
+  }
+}
