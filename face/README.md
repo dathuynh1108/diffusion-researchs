@@ -1,5 +1,7 @@
 # ArcFace with graph diffusion
 
+[**Face research status**](DIRECTIONS.md) · Open questions, baselines and closed experiments
+
 **[Predicting within-person change from convolutional channels](reports/digiface/transfer/README.md)** · [Reproduction](reports/digiface/transfer/REPRODUCE.md) · [Matched error counts](reports/digiface/transfer/tail/README.md)
 
 A one-pass 512-D residual model gained 1.80 percentage points in log-TAR on MUCT over WCCN with identical training images, including a 1.53-point gain when holding out cameras. On FEI the main difference was −0.48 points. The prespecified two-dataset criterion failed. MUCT false match rates still exceeded the 0.1% calibration target.
