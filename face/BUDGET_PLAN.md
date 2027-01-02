@@ -1,0 +1,26 @@
+# Thích nghi với ít danh tính đích có nhãn
+
+Thiết kế khóa sau khi so sánh trên tập phát triển và trước khi chấm các cấu hình mới trên phần kiểm tra. MUCT và FEI từng được dùng để thiết kế phương pháp. Mọi mẫu Pgu-Face đã từng được chấm trong bài toán [chuyển trực tiếp](reports/digiface/transfer/readout/README.md). Lần này tách lại Pgu-Face để học riêng trên miền đích. Cả ba phép đánh giá là kiểm tra trên người tách biệt với tập học, có tái sử dụng dữ liệu nghiên cứu.
+
+## Hai câu hỏi chính
+
+1. **Vị trí học.** Nếu cùng học hồi quy có điều chuẩn để giảm phân tán nội lớp trước WCCN, dùng bản đồ trước lớp chiếu (`spatial`) có tốt hơn dùng đầu ra affine 512 chiều (`output`)? Kiểm tra thêm `pool` dùng trung bình 49 vị trí mỗi kênh để phân biệt lợi ích của việc truy cập đặc trưng sớm với lợi ích của từng vị trí không gian. `matched` và `affine` là WCCN trên đầu ra sau và trước chuẩn hóa L2.
+2. **So với học phân biệt.** Cập nhật đồng thời toàn bộ trọng số lớp chiếu cuối và trọng số phân lớp ArcFace (`joint`) có giải thích hết lợi ích của `spatial`? So sánh phụ giữa khởi tạo spatial với khởi tạo gốc khi dùng cùng lưới mở rộng (`warm` và `long`).
+
+Dùng cùng dữ liệu ảnh, cùng bốn A0 iResNet-18 epoch 77 seed 42–45, giữ cố định phần tích chập và BN. Mỗi ảnh qua encoder một lần, trả một vector đơn vị 512 chiều, so cosine. WCCN được học riêng trên các ảnh fit của từng phương pháp.
+
+## Chọn tham số
+
+- MUCT 68/68/138 người và FEI 49/50/99 người theo phân chia [có lọc mã](reports/digiface/transfer/centering/README.md) cũ. Bộ lọc đã nhìn đặc trưng của mô hình ngoài trên toàn danh sách. Mỗi người có 10 ảnh, chấm 5 × 5 cặp khác nhóm. Pgu-Face có 206 người sau lọc, hoán vị NumPy 9211, chia 50/56/100 người. Mỗi người có 4 ảnh chia 2 phiên, chấm toàn bộ 2 × 2 cặp liên phiên. Ảnh học gồm gốc, lật ngang và zoom. Chỉ chấm ảnh gốc. Không nhập validation vào tập học sau khi chọn tham số.
+- [Lưới chính](studies/readout_budget.py) có 12 cấu hình cho từng cách học. Với `spatial`, `pool` và `output`, hệ số ridge bằng $2^k$ với $k=-3,\ldots,8$ nhân trung bình bình phương chuẩn đặc trưng nội nhóm người × phép biến đổi. Với `joint`, chọn độ dịch chuyển đầu tiên 0,2%, 1% hoặc 5% và mốc 1, 4, 16 hoặc 32 bước. Dùng 8 hệ số WCCN 0 / 0,1 / 1 / 10 / 30 / 100 / 300 / 1.000. Mỗi nhánh có 96 lựa chọn, mỗi đối chứng chỉ WCCN có 8 lựa chọn. Ngân sách bằng nhau tính theo số cấu hình chấm validation, thời gian và số phép tính có thể khác.
+- [Fine-tune](studies/readout_joint.py) dùng SGD toàn tập, momentum 0,9. Logit ArcFace có scale 64 và biên 0,5. Tâm khởi tạo bằng hướng trung bình của các vector đơn vị trong lớp. Trừ tâm chung trên ảnh gốc lúc học lớp chiếu, không học bias riêng. Bước đầu khớp riêng độ dịch chuyển tương đối theo chuẩn Frobenius của đầu ra tập học và trọng số phân lớp. Giữ hai tốc độ học đó ở các bước sau. Dùng ma trận Gram để thực hiện đúng cập nhật tuyến tính, đã kiểm thử với hai lớp tuyến tính tường minh.
+- `joint` chọn 5% và 32 bước ở cả MUCT và FEI, chạm hai biên lưới. Bổ sung 10% và các mốc 64, 128 bước. Hai nhánh 192 lựa chọn là `long` bắt đầu từ lớp gốc và `warm` bắt đầu từ spatial với ridge 4, trước WCCN. Giữ nguyên kết quả chọn trên lưới chính. Tối đa hóa log-TAR validation trung bình bốn seed cho từng phương pháp và bộ. Khi hòa ưu tiên ridge, tốc độ, số bước và hệ số WCCN nhỏ hơn theo thứ tự. [Bảng đã chọn](reports/digiface/transfer/budget/dev/selection.csv).
+- Đã thử [giữ nguyên tâm trên tập học](reports/digiface/transfer/budget/anchor/summary.csv) và [8, 16, 32 người](reports/digiface/transfer/budget/size/summary.csv) trên validation. Nhánh bảo toàn dừng ở đó. Chọn 16 người cho kiểm tra bổ sung vì ở mức này spatial hơn output ở cả tám lượt trên cả ba bộ phát triển. Dùng cùng tám tập con từ [hoán vị 9212](studies/readout_size.py) cho mọi phương pháp, cố định ridge 4 và WCCN 30. Chỉ so năm cách không dùng SGD. Đây là số người dùng để tính trọng số. Đặt ngưỡng vẫn cần tập hiệu chỉnh riêng.
+
+## Quy tắc đọc kết quả
+
+Chỉ tiêu chính là diện tích TAR theo trục log FMR từ 0,01% đến 0,1%. Khoảng phân vị 95% từng hiệu dùng 2.000 bootstrap ghép theo người kiểm tra, seed 9213. Trong mỗi lượt lấy trung bình bốn seed và thêm tám tập con nếu xét 16 người. Tập con có giao nhau, không coi là tám nghiên cứu độc lập. Khoảng chỉ phản ánh bất định lấy mẫu người kiểm tra. Đo thêm TAR theo ROC ở 0,1%, TAR và FMR khi chuyển ngưỡng từ validation với mục tiêu 0,1% và 0,05%.
+
+- Ở quy mô đầy đủ, chỉ ghi nhận lợi thế **so với output trên MUCT và FEI** khi cả hai cận dưới dương. Xét độc lập từng yêu cầu tương tự với matched, affine và pool. Muốn kết luận vượt fine-tune trên hai bộ phải vượt cả joint và long theo cùng tiêu chí. Muốn kết luận khởi tạo mới hữu ích phải có cận dưới dương của warm trừ long ở cả hai. Không chọn phương pháp có điểm test cao nhất làm ứng viên thay thế.
+- Đánh giá Pgu-Face riêng theo từng hiệu với cùng tiêu chí. Kết quả có nhãn trên miền này không thay thế kết quả chuyển thẳng. Nhóm 16 người là phân tích phụ, báo riêng độ dao động giữa tám lượt chọn người học.
+- Các kết quả chỉ xét encoder A0 và dữ liệu đã nêu. Không diễn giải giảm phương sai thành tách riêng tư thế, hoặc diễn giải khoảng có chứa 0 thành chứng minh tương đương.

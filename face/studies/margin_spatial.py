@@ -26,7 +26,7 @@ STRENGTHS = {"muct": 100, "fei": 10}
 def centered_kernel(block):
     """(X - mu)(X_train - mu)^T with mu the training originals' global mean."""
     gram = block.space
-    anchors = np.arange(30 * block.owners).reshape(-1, 3, 10)[:, 0].ravel()
+    anchors = np.arange(block.fit_size).reshape(-1, 3, block.views)[:, 0].ravel()
     mean = gram[anchors].mean(0)
     return gram - gram[:, anchors].mean(1, keepdims=True) - mean + mean[anchors].mean()
 
