@@ -4,6 +4,8 @@
 
 [Thiết kế đã khóa](https://github.com/dathuynh1108/diffusion-researchs/blob/658601a/face/CHANNEL_TRANSFER.md) · [Công thức và mã](../../../studies/channel_transfer.py) · [Tái lập và xuất mô hình](REPRODUCE.md) · [Đối chiếu với A7](../pose/TEACHER.md)
 
+**[Kiểm tra bổ sung về tâm người và nhãn](centering/README.md).** Mỗi bộ có một cặp mã rất giống nhau nằm ở hai tập khác nhau. Chưa xác nhận trùng người. Khi loại cả hai mã rồi học và hiệu chỉnh lại, chênh lệch log-TAR vẫn là +1,70 điểm trên MUCT và −0,70 trên FEI. Phần bị trừ còn tín hiệu phân biệt. Giữ nguyên mọi tâm khi học bằng một ràng buộc tuyến tính chung buộc phép trừ về 0 nếu ma trận tâm có hạng đầy đủ.
+
 ![Hiệu log-TAR ghép theo người trên MUCT và FEI](effects.png)
 
 ## 1. Vấn đề còn lại sau ArcFace

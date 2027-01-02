@@ -149,6 +149,18 @@ def calibrate(scores):
 
 def select(panel, data, held, method):
     train, val, _ = split(panel)
+    return select_owners(panel, data, held, method, train, val)
+
+
+def select_owners(panel, data, held, method, train, val):
+    """Allow a sensitivity analysis to remove rows without reassigning owners."""
+    for rows, allowed in zip((train, val), split(panel)[:2], strict=True):
+        if (
+            not len(rows)
+            or len(np.unique(rows)) != len(rows)
+            or not np.isin(rows, allowed).all()
+        ):
+            raise ValueError("Invalid subset of the locked partition")
     keep, seen, _ = layout(panel, held)
     models, records = {}, []
     grid = (0,) if method == "raw" else GRID
