@@ -6,6 +6,10 @@
 
 With labeled adaptation on each dataset, a single-pass 512-D head gained 2.02 points of log-TAR on MUCT and 2.27 on FEI over WCCN after L2 normalization. Both gains held against WCCN before L2. Direct transfer to Pgu-Face failed to beat WCCN. The threshold calibrated for 0.1% FMR on MUCT gave 38.44% FMR on Pgu-Face.
 
+**[Testing diffusion-informed angular margins](reports/digiface/margin/README.md)** · [Locked comparisons](MARGIN_PLAN.md) · [Reproduction](reports/digiface/margin/REPRODUCE.md)
+
+Reducing the margin for rivals with high two-step transition probability gained 0.141 and 0.097 log-TAR points on two earlier DigiFace panels. On a fresh draw with 2,000 calibration and 2,000 test identities, the change was −0.004 points versus a fixed 0.5 margin and −0.054 versus a hard-pair loss. This head-only experiment failed the criteria for scaling up.
+
 **[Predicting within-person change from convolutional channels](reports/digiface/transfer/README.md)** · [Reproduction](reports/digiface/transfer/REPRODUCE.md) · [Matched error counts](reports/digiface/transfer/tail/README.md)
 
 A one-pass 512-D residual model gained 1.80 percentage points in log-TAR on MUCT over WCCN with identical training images, including a 1.53-point gain when holding out cameras. On FEI the main difference was −0.48 points. The prespecified two-dataset criterion failed. MUCT false match rates still exceeded the 0.1% calibration target.
