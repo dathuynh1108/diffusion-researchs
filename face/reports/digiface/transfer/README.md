@@ -1,5 +1,7 @@
 # Khi nào trừ biến thiên dự đoán từ kênh giúp xác minh khuôn mặt?
 
+**[Thí nghiệm tiếp theo trên bản đồ không gian](readout/README.md)** vượt hai đối chứng WCCN trên MUCT và FEI sau khi học riêng từng bộ. Chuyển thẳng sang Pgu-Face không vượt WCCN. Các số liệu bên dưới thuộc đầu kênh ban đầu.
+
 **Kết quả chính.** Trên MUCT, dùng trung bình các kênh tích chập để dự đoán và trừ một phần biến thiên của embedding giúp nhận đúng thêm trung bình **63,5 trong 3.450 cặp thật** ở cùng 472 lần nhận nhầm. Trên FEI, phép đó làm mất 15 trong 2.500 cặp thật ở cùng 247 lần nhận nhầm. Tiêu chí tăng log-TAR trên cả hai bộ đã **không đạt**. Bằng chứng mạnh nhất thuộc về thích nghi giữa các đợt chụp trên MUCT. Chưa đủ bằng chứng cho khả năng khử pose tổng quát.
 
 [Thiết kế đã khóa](https://github.com/dathuynh1108/diffusion-researchs/blob/658601a/face/CHANNEL_TRANSFER.md) · [Công thức và mã](../../../studies/channel_transfer.py) · [Tái lập và xuất mô hình](REPRODUCE.md) · [Đối chiếu với A7](../pose/TEACHER.md)

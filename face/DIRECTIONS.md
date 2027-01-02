@@ -1,16 +1,16 @@
 # Trạng thái các hướng nghiên cứu xác minh khuôn mặt
 
-**Ưu tiên một hướng chính và hai câu hỏi phụ.** Các khoảng trong ngoặc vuông là khoảng tin cậy 95%. Mục tiêu là cải thiện xác minh 1:1 trên người mới với embedding 512 chiều, mỗi ảnh qua encoder một lần, so cosine và không cần kho ảnh phụ. Cập nhật theo [kiểm tra phép trừ và phân chia dữ liệu](reports/digiface/transfer/centering/README.md). Các đề xuất kiểm tra tiếp theo là quyết định nghiên cứu, chưa phải kết quả.
+**Ưu tiên một hướng chính và hai câu hỏi phụ.** Các khoảng trong ngoặc vuông là khoảng tin cậy 95%. Mục tiêu là cải thiện xác minh 1:1 trên người mới với embedding 512 chiều, mỗi ảnh qua encoder một lần, so cosine và không cần kho ảnh phụ. Cập nhật theo [thí nghiệm hiệu chỉnh lớp cuối](reports/digiface/transfer/readout/README.md) và [kiểm tra phép trừ và phân chia dữ liệu](reports/digiface/transfer/centering/README.md). Các đề xuất kiểm tra tiếp theo là quyết định nghiên cứu, chưa phải kết quả.
 
 ## Đang mở
 
 | Ưu tiên | Bằng chứng đã có | Câu hỏi còn phải trả lời |
 |---|---|---|
-| **1. Hiệu chỉnh biến thiên nội danh tính có chọn lọc** | [Trừ phần embedding dự đoán từ trung bình kênh](reports/digiface/transfer/README.md) hơn WCCN cùng 30 ảnh học mỗi người **+1,80 điểm log-TAR** [0,54 đến 2,95] trên MUCT, **+1,53** [0,28 đến 2,61] khi bỏ từng camera. Trên FEI là **−0,48** [−2,72 đến 1,28]. Sau khi loại các cặp mã nghi vấn, hiệu còn +1,70 và −0,70 điểm. Chưa đạt tiêu chí hai bộ. | Khi thay đổi điều kiện chụp, phần biến thiên nào giúp xếp cặp thật trên các cặp giả sát ngưỡng? Cần lặp trên dữ liệu thật có phiên chụp độc lập, đối chiếu WCCN và đầu kênh hiện tại với cùng ảnh, cùng encoder và cùng ngân sách nhận nhầm. |
-| **2. Người dễ nhầm có lặp lại qua lần chụp khác?** | [Trên MUCT](reports/digiface/pose/README.md), tỷ lệ dự đoán đúng người khác đứng đầu ở đợt sau là 10,30% khi giữ cặp camera, 7,62% khi đổi cả hai, 0,99% khi đổi người truy vấn. Đây là xếp hạng trên danh sách cố định. | Dùng ảnh độc lập để kiểm tra liệu thông tin về biến thiên có dự báo nhầm lẫn tốt hơn cosine giữa các tâm người. Tâm năm ảnh đã đạt 11,78% khi giữ cặp camera. Chỉ mở nhánh loss nếu vượt đối chứng này. |
+| **1. Thích nghi lớp chiếu cuối với ít người có nhãn** | [Đầu không gian](reports/digiface/transfer/readout/README.md) vượt WCCN sau L2 **+2,02 điểm log-TAR** [0,45 đến 3,82] trên MUCT và **+2,27** [0,92 đến 3,57] trên FEI. Cũng vượt WCCN trước L2 ở cả hai. So với đầu kênh cũ, lợi thế rõ trên FEI, chưa rõ trên MUCT. | Lợi thế còn giữ được so với fine-tune lớp cuối có giám sát phân biệt trên cùng ảnh và backbone mạnh hơn không? Các kết quả hiện có dùng A0 học trên DigiFace và thích nghi riêng trên từng bộ. |
+| **2. Tính ổn định của ngưỡng khi thay đổi miền** | [Chuyển thẳng sang Pgu-Face](reports/digiface/transfer/readout/check/effects.csv) không vượt WCCN. Với ngưỡng validation nhắm FMR 0,1%, FMR thực đạt 38,44% từ MUCT và 13,79% từ FEI. [Phép trừ tâm](reports/digiface/transfer/readout/check/shift.csv) đã gây lệch lớn ngay trên đối chứng. | Phần nào của lợi ích trong miền còn lại khi yêu cầu cả thứ hạng và FMR ổn định qua phiên chụp? Cần tập độc lập mới nếu dùng kết quả Pgu-Face để thiết kế phương pháp. |
 | **3. Ảnh mới của cùng người khi học quan hệ** | [Đổi nguồn ảnh dương](reports/digiface/quality/EVIDENCE.md) tăng 0,152 điểm log-TAR trên tập DigiFace mới. Chọn cặp khó so với dùng toàn bộ cặp dương chỉ hơn 0,023 điểm, khoảng 95% chứa 0. | Hoán đổi tập ảnh học backbone và tập ảnh học quan hệ, giữ người và tổng số ảnh cố định. Phân biệt tác dụng của ảnh mới với tác dụng của cách tính loss. |
 
-Nhánh 2 kiểm tra cơ chế của nhánh 1. Nhánh 3 là phương án dự phòng về cách học. Chưa có phương pháp nào đạt đủ bằng chứng để tuyên bố tăng chất lượng trên nhiều miền.
+Nhánh 1 đã qua tiêu chí trong miền trên hai bộ. Nhánh 2 giới hạn phạm vi áp dụng. Nhánh 3 là phương án dự phòng. Chưa có bằng chứng về lợi thế khi chuyển thẳng sang miền mới.
 
 ## Đã có ích, giữ làm đối chứng hoặc phép đo
 
@@ -23,6 +23,7 @@ Nhánh 2 kiểm tra cơ chế của nhánh 1. Nhánh 3 là phương án dự ph�
 
 | Nhánh | Lý do dừng |
 |---|---|
+| [Chọn cặp âm bằng dự báo người dễ nhầm](reports/digiface/transfer/confusers/README.md) | Khi dùng bộ giữa dự báo cặp đầu–cuối ở 98 người MUCT, trộn vector theo camera tăng top-5 1,70 điểm nhưng top-1 giảm 0,07 điểm so với tâm. Chưa chứng minh cải thiện xác minh. Tạm dừng nhánh loss này. |
 | [Giữ nguyên mọi tâm bằng ràng buộc tuyến tính chung](reports/digiface/transfer/centering/README.md) | Khi ma trận tâm có hạng 512, điều kiện $CB=0$ buộc $B=0$. Quan sát đủ hạng trên 640 mã DigiFace ở cả bốn seed. Trên validation FEI đã loại mã nghi vấn, giảm mất phương sai giữa tâm từ 13,02% xuống 3,67% vẫn cho log-TAR 84,03%, dưới WCCN 84,79%. |
 | [Cộng lại 10% phần dự đoán](reports/digiface/transfer/centering/addback/summary.csv) | Trên mười lượt chia tập phát triển, cộng vào vector cho −0,163 điểm MUCT và +0,103 FEI. Trộn 10% cosine của phần dự đoán kém đầu kênh cả mười lượt ở mỗi bộ. Dừng hai cấu hình này. |
 | [A7, tăng số bước](reports/digiface/pose/TEACHER.md), [tăng KL hoặc đổi lịch A5v2](reports/digiface/activation/README.md) | Sau 77 epoch, Cut tương ứng A7 kém SupCon 0,303 và 0,100 điểm TAR trên hai tập. Bật A5v2 muộn không qua tiêu chí trên ba tập. [KL cao](reports/digiface/risk/README.md) chưa dự báo ổn định cặp nào hưởng lợi. |

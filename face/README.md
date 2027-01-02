@@ -2,6 +2,10 @@
 
 [**Face research status**](DIRECTIONS.md) · Open questions, baselines and closed experiments
 
+**[Adapting the final spatial readout](reports/digiface/transfer/readout/README.md)** · [Locked evaluation](READOUT_PLAN.md) · [Reproduction and export](reports/digiface/transfer/readout/REPRODUCE.md)
+
+With labeled adaptation on each dataset, a single-pass 512-D head gained 2.02 points of log-TAR on MUCT and 2.27 on FEI over WCCN after L2 normalization. Both gains held against WCCN before L2. Direct transfer to Pgu-Face failed to beat WCCN. The threshold calibrated for 0.1% FMR on MUCT gave 38.44% FMR on Pgu-Face.
+
 **[Predicting within-person change from convolutional channels](reports/digiface/transfer/README.md)** · [Reproduction](reports/digiface/transfer/REPRODUCE.md) · [Matched error counts](reports/digiface/transfer/tail/README.md)
 
 A one-pass 512-D residual model gained 1.80 percentage points in log-TAR on MUCT over WCCN with identical training images, including a 1.53-point gain when holding out cameras. On FEI the main difference was −0.48 points. The prespecified two-dataset criterion failed. MUCT false match rates still exceeded the 0.1% calibration target.
