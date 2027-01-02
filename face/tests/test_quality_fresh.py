@@ -34,14 +34,26 @@ def test_original_permutation_skips_all_previous_panels():
         "val": sorted(people[16000:18000]),
         "test": sorted(people[18000:20000]),
     }
-    groups = (five._subjects(), reserve._subjects(), fresh._subjects(), confirm, mirror)
-    assert len({i for g in groups for split in g.values() for i in split}) == 20000
+    margin = fresh._subjects("margin")
+    assert margin == {
+        "val": sorted(people[20000:22000]),
+        "test": sorted(people[22000:24000]),
+    }
+    groups = (
+        five._subjects(),
+        reserve._subjects(),
+        fresh._subjects(),
+        confirm,
+        mirror,
+        margin,
+    )
+    assert len({i for g in groups for split in g.values() for i in split}) == 24000
 
 
 def _pixels(owner, slot):
     image = Image.new("RGB", (112, 112), (owner, slot, 90))
     # The toy encoder reads the top left pixel. Only a width flip moves this marker there.
-    image.putpixel((111, 0), (owner + 20, slot, 90))
+    image.putpixel((111, 0), (owner + 24, slot, 90))
     return image
 
 
@@ -53,7 +65,7 @@ def _png(owner, slot):
 
 @pytest.fixture
 def sample(tmp_path, monkeypatch):
-    monkeypatch.setattr(five, "SUBJECTS", range(100000, 100020))
+    monkeypatch.setattr(five, "SUBJECTS", range(100000, 100024))
     monkeypatch.setattr(five, "PER_SPLIT", 2)
     monkeypatch.setattr(reserve, "PER_SPLIT", 2)
     archive = tmp_path / five.ARCHIVE
@@ -117,16 +129,27 @@ def test_duplicate_subjects_across_draws(sample, monkeypatch, origin):
 
 @pytest.mark.parametrize("fault", ["identity", "pixels", "fingerprint", "wrong_draw"])
 @pytest.mark.parametrize(
-    "draw,earlier", [("confirm", "fresh"), ("mirror", "fresh"), ("mirror", "confirm")]
+    "draw,earlier",
+    [
+        ("confirm", "fresh"),
+        ("mirror", "fresh"),
+        ("mirror", "confirm"),
+        ("margin", "fresh"),
+        ("margin", "confirm"),
+        ("margin", "mirror"),
+    ],
 )
 def test_draw_verifies_and_excludes_previous(
     sample, monkeypatch, tmp_path, fault, draw, earlier
 ):
     fresh.prepare(*sample)
     prior = {"previous_fresh": sample[-1]}
-    if draw == "mirror":
+    if draw in ("mirror", "margin"):
         fresh.prepare(*sample[:-1], tmp_path / "confirm", **prior)
         prior["previous_confirm"] = tmp_path / "confirm"
+    if draw == "margin":
+        fresh.prepare(*sample[:-1], tmp_path / "mirror", **prior)
+        prior["previous_mirror"] = tmp_path / "mirror"
     key = f"previous_{earlier}"
     previous = prior[key]
     out = tmp_path / draw
@@ -164,6 +187,17 @@ def test_draw_verifies_and_excludes_previous(
 def test_mirror_requires_all_preceding_draws(sample, tmp_path):
     with pytest.raises(ValueError, match="requires --previous-fresh"):
         fresh.prepare(*sample, previous_confirm=tmp_path / "confirm")
+
+
+@pytest.mark.parametrize("missing", ["fresh", "confirm", "both"])
+def test_margin_requires_all_preceding_draws(sample, tmp_path, missing):
+    with pytest.raises(ValueError, match="requires --previous-fresh"):
+        fresh.prepare(
+            *sample,
+            previous_fresh=tmp_path / "fresh" if missing == "confirm" else None,
+            previous_confirm=tmp_path / "confirm" if missing == "fresh" else None,
+            previous_mirror=tmp_path / "mirror",
+        )
 
 
 @pytest.mark.parametrize("fault", ["name", "size", "sha", "crc", "five", "reserve"])
@@ -204,11 +238,11 @@ def _toy_encoder(folder, seed, arm):
     return _Toy()
 
 
-@pytest.mark.parametrize("draw", ["fresh", "confirm", "mirror"])
+@pytest.mark.parametrize("draw", ["fresh", "confirm", "mirror", "margin"])
 def test_fresh_manifest_and_cpu_replay(sample, monkeypatch, tmp_path, draw):
     manifest = fresh.prepare(*sample)
     source = sample[-1]
-    if draw in ("confirm", "mirror"):
+    if draw in ("confirm", "mirror", "margin"):
         source = tmp_path / "confirm"
         manifest = fresh.prepare(*sample[:-1], source, previous_fresh=sample[-1])
         assert manifest["subject_slices"] == {"val": [12, 14], "test": [14, 16]}
@@ -217,7 +251,7 @@ def test_fresh_manifest_and_cpu_replay(sample, monkeypatch, tmp_path, draw):
     else:
         assert manifest["subject_slices"] == {"val": [8, 10], "test": [10, 12]}
         assert "fresh_images_checked" not in manifest
-    if draw == "mirror":
+    if draw in ("mirror", "margin"):
         source = tmp_path / "mirror"
         manifest = fresh.prepare(
             *sample[:-1],
@@ -227,6 +261,19 @@ def test_fresh_manifest_and_cpu_replay(sample, monkeypatch, tmp_path, draw):
         )
         assert manifest["subject_slices"] == {"val": [16, 18], "test": [18, 20]}
         for earlier in ("fresh", "confirm"):
+            assert manifest[f"{earlier}_identities_checked"] == 4
+            assert manifest[f"{earlier}_images_checked"] == 20
+    if draw == "margin":
+        source = tmp_path / "margin"
+        manifest = fresh.prepare(
+            *sample[:-1],
+            source,
+            previous_fresh=sample[-1],
+            previous_confirm=tmp_path / "confirm",
+            previous_mirror=tmp_path / "mirror",
+        )
+        assert manifest["subject_slices"] == {"val": [20, 22], "test": [22, 24]}
+        for earlier in ("fresh", "confirm", "mirror"):
             assert manifest[f"{earlier}_identities_checked"] == 4
             assert manifest[f"{earlier}_images_checked"] == 20
     assert manifest == json.loads((source / "manifest.json").read_text())
@@ -249,7 +296,7 @@ def test_fresh_manifest_and_cpu_replay(sample, monkeypatch, tmp_path, draw):
             assert float(row[key]) == 0
         variants = [("vectors", "", 0)]
         if draw == "mirror":
-            variants.append(("flipped", "-flip", 20))
+            variants.append(("flipped", "-flip", 24))
         else:
             assert "flipped" not in row
             assert not (out / f"seed-{seed}-flip.npz").exists()
@@ -299,7 +346,7 @@ def test_bad_cpu_replay_never_publishes_vectors(
 
     def swapped(model, pixels, device):
         z = encode(model, pixels, device)
-        if flipped_only and pixels[0, 0, 0, 0, 0] < 20:
+        if flipped_only and pixels[0, 0, 0, 0, 0] < 24:
             return z
         return z[::-1].copy()
 

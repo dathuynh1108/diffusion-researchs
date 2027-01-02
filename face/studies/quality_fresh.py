@@ -1,4 +1,4 @@
-"""Prepare or encode the third through fifth disjoint draws without scoring."""
+"""Prepare or encode the third through sixth disjoint draws without scoring."""
 
 import argparse
 import copy
@@ -17,7 +17,7 @@ from . import image_fit_data, image_train, metric_encode, metric_study
 from . import image_five_panel as five
 from . import image_reserve as reserve
 
-_DRAWS = ("fresh", "confirm", "mirror")
+_DRAWS = ("fresh", "confirm", "mirror", "margin")
 
 
 def _ranges(draw="fresh"):
@@ -74,6 +74,7 @@ def prepare(
     out: Path,
     previous_fresh: Path | None = None,
     previous_confirm: Path | None = None,
+    previous_mirror: Path | None = None,
 ) -> dict:
     """Verify the complete ZIP and all previous panels before publishing this draw."""
     if out.exists():
@@ -85,6 +86,12 @@ def prepare(
         if previous_fresh is None:
             raise ValueError("--previous-confirm requires --previous-fresh")
         previous["confirm"] = previous_confirm
+    if previous_mirror is not None:
+        if previous_confirm is None:
+            raise ValueError(
+                "--previous-mirror requires --previous-fresh and --previous-confirm"
+            )
+        previous["mirror"] = previous_mirror
     draw = _DRAWS[len(previous)]
     if archive.name != five.ARCHIVE or archive.stat().st_size != five.ARCHIVE_SIZE:
         raise ValueError("Unexpected DigiFace archive name or size")
@@ -188,12 +195,17 @@ def main():
     extract.add_argument(
         "--previous-fresh",
         type=Path,
-        help="Verify the third draw before preparing the fourth or fifth.",
+        help="Verify the third draw before preparing a later draw.",
     )
     extract.add_argument(
         "--previous-confirm",
         type=Path,
-        help="Verify the fourth draw too and prepare the fifth with mirror encoding.",
+        help="Verify the fourth draw too before preparing the fifth or sixth.",
+    )
+    extract.add_argument(
+        "--previous-mirror",
+        type=Path,
+        help="Verify draws three through five and prepare the sixth (margin).",
     )
     embed = commands.add_parser("encode")
     for name in ("original", "source", "out"):
