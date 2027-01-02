@@ -6,6 +6,8 @@
 
 ![Hiệu log-TAR của spatial so với WCCN trước và sau L2 theo nguồn học và bộ kiểm tra](effects.png)
 
+[Thí nghiệm tiếp theo](../budget/README.md) bổ sung đối chứng fine-tune đồng thời lớp chiếu và bộ phân lớp, khảo sát 16 người học và đánh giá riêng khi có nhãn đích trên Pgu-Face.
+
 ## 1. Vấn đề và phương pháp
 
 Sau phép chiếu của encoder A0 học với ArcFace từ 25.088 giá trị về 512 chiều, mọi biến thiên trong hạt nhân của phép chiếu đều cho thay đổi đầu ra bằng 0. Một ma trận học trên 512 đầu ra chỉ có thể kết hợp lại các hướng đã được đọc. Câu hỏi thực nghiệm là liệu thay đổi các hướng mà lớp cuối đọc được có cải thiện xác minh khi điều kiện chụp thay đổi.

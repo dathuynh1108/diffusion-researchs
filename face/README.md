@@ -2,6 +2,10 @@
 
 [**Face research status**](DIRECTIONS.md) · Open questions, baselines and closed experiments
 
+**[Where should a face encoder adapt with few labeled identities?](reports/digiface/transfer/budget/README.md)** · [Study design](BUDGET_PLAN.md) · [Reproduction and models](reports/digiface/transfer/budget/REPRODUCE.md)
+
+Moving within-person regression from the 512-D output to the last spatial map gained 2.10, 1.83 and 1.49 log-TAR points on MUCT, FEI and Pgu-Face with separate target supervision. With 16 training identities, the paired intervals remained positive on MUCT and FEI. Joint ArcFace fine-tuning achieved higher mean scores on those two datasets with its longer schedule.
+
 **[Adapting the final spatial readout](reports/digiface/transfer/readout/README.md)** · [Locked evaluation](READOUT_PLAN.md) · [Reproduction and export](reports/digiface/transfer/readout/REPRODUCE.md)
 
 With labeled adaptation on each dataset, a single-pass 512-D head gained 2.02 points of log-TAR on MUCT and 2.27 on FEI over WCCN after L2 normalization. Both gains held against WCCN before L2. Direct transfer to Pgu-Face failed to beat WCCN. The threshold calibrated for 0.1% FMR on MUCT gave 38.44% FMR on Pgu-Face.
