@@ -1,0 +1,93 @@
+{
+  "subjects": 224,
+  "source_images": 896,
+  "missing_images": 0,
+  "duplicate_jpeg": 4,
+  "duplicate_rgb": 4,
+  "duplicate_crops": 4,
+  "duplicates": {
+    "rgb": {
+      "extra_images": 4,
+      "groups": 4,
+      "same_owner_pairs": 0,
+      "cross_owner_pairs": 4,
+      "cross_session_pairs": 0
+    },
+    "crops": {
+      "extra_images": 4,
+      "groups": 4,
+      "same_owner_pairs": 0,
+      "cross_owner_pairs": 4,
+      "cross_session_pairs": 0
+    }
+  },
+  "duplicate_people": 2,
+  "dropped_complete_people": 2,
+  "clean_people": 206,
+  "ordered_rgb_hashes_sha256": "4bd5c56d4515368e0e890c9d368228ff794cec1343edd6863741b6b4f88d837b",
+  "failed_detections": 33,
+  "failures_by_view": [
+    7,
+    8,
+    7,
+    11
+  ],
+  "complete_people": 208,
+  "incomplete_people": 16,
+  "source": "https://data.mendeley.com/datasets/znpyrgbfdr/1",
+  "license": "CC BY 4.0",
+  "citation": "Salari and Rostami (2016), https://doi.org/10.1016/j.dib.2016.09.002",
+  "purpose": "external evaluation only",
+  "archive_sha256": {
+    "Pgu-Face_Part1.zip": "3910cc3ae7c2466b51eff097b8db4091e83d30f6b13c95784321d0978c21ccbe",
+    "Pgu-Face_Part2.zip": "bfec7172e1ee96cc503f64648d8ccb0cbc584625a6f3bb0f681d5c05fd81ff8e",
+    "Pgu-Face_Part3.zip": "dd4b45583bb82a746b251b065ac459ad1ae03cd48f038a6a5e84ad89e82640fe",
+    "Pgu-Face_Part4.rar": "d903072d42a114b6cc5542ca7ae1a74f4a09f66b91f15596682bdf6411092559",
+    "Pgu-Face_Part5.zip": "a5dcb54fc9ddcdee9fdd6608d4e39f73d75511cec8b539fa5dbb5e55dd0bb457"
+  },
+  "buffalo_sc_sha256": "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72",
+  "order": "numeric subject, img01-02 session 1, img03-04 session 2, without/with sunglasses in each",
+  "missing": "failed detections keep a zero RGB slot and mask=False",
+  "selection": "complete requires all four detections. clean also excludes all rows in any duplicate decoded RGB or valid crop group",
+  "detector": "det_500m top-1, RGB long side 640 INTER_AREA, zero padding bottom/right",
+  "threshold": 0.5,
+  "alignment": "five-point similarity on original RGB, 112x112 INTER_LINEAR",
+  "versions": {
+    "opencv": "5.0.0",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.5.4"
+  },
+  "crops": {
+    "shape": [
+      224,
+      4,
+      112,
+      112,
+      3
+    ],
+    "dtype": "uint8",
+    "file_sha256": "344791c2d6b0706437869718ab475300e4a9b5e920fde606077a91397b8b6a21"
+  },
+  "mask": {
+    "shape": [
+      224,
+      4
+    ],
+    "dtype": "bool",
+    "file_sha256": "343b0a528bb9f62c57ad7241bb0ce28e37facefe7e2abc30c9d71517d026cd9b"
+  },
+  "complete": {
+    "shape": [
+      224
+    ],
+    "dtype": "bool",
+    "file_sha256": "795319923177f16bfc7142d85dd283251b907a5dfdc061d7c53bcf90cf1ba502"
+  },
+  "clean": {
+    "shape": [
+      224
+    ],
+    "dtype": "bool",
+    "file_sha256": "eec6ec26dd5f63ecf9eee852023345d5604bda20377fa979e8aecef367b7e097"
+  }
+}
